@@ -1,7 +1,5 @@
 <p align="right"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
 
-<img src="docs/images/hero.en.jpg" alt="A cinema app before and after undefault: the home screen and the ticket, with the same content redesigned" width="100%">
-
 # undefault
 
 **An agent skill that takes the AI look out of an interface and keeps everything it says.**
@@ -32,29 +30,6 @@ Or copy [`skills/undefault`](skills/undefault) into your agent's skills folder. 
 Then say what you want in your own words:
 
 > This page looks AI-generated. Fix it.
-
-## Before and after
-
-One sentence each: *"This page reeks of AI, clean it up for me."* Nobody retouched the results.
-
-| Before | After |
-|---|---|
-| <img src="docs/images/dino-before.jpg" alt="Dinosaur exhibition, before: navy page, pills, a small moon in a circle"> | <img src="docs/images/dino-after.jpg" alt="Dinosaur exhibition, after: a moonlit forest with dinosaurs fills the first screen"> |
-| <img src="docs/images/hotpot-before.jpg" alt="Hotpot restaurant, before: dark red gradient and a small pot"> | <img src="docs/images/hotpot-after.jpg" alt="Hotpot restaurant, after: a large copper pot with horns as handles"> |
-| <img src="docs/images/adopt-before.jpg" alt="Pet adoption, before: cream page, terracotta buttons, a small framed picture"> | <img src="docs/images/adopt-after.jpg" alt="Pet adoption, after: a street in autumn with the cat and dog walking home"> |
-| <img src="docs/images/inn-before.jpg" alt="Seaside inn, before: blurred sunset gradient"> | <img src="docs/images/inn-after.jpg" alt="Seaside inn, after: a sun setting on a drawn sea"> |
-
-Phone apps: a smart home, a trip to Kyoto, and a cinema's seat map and ticket.
-
-**Before**
-
-<img src="docs/images/apps-before.jpg" alt="Four app screens before" width="100%">
-
-**After**
-
-<img src="docs/images/apps-after.jpg" alt="Four app screens after" width="100%">
-
-You can open and click all eleven pairs yourself: clone the repository and open the files in [`examples/`](examples).
 
 ## Why it works this way
 
@@ -134,7 +109,7 @@ $ python3 compare.py before.html after.html
 
 ## What has been tested, and what has not
 
-- **Twenty pages** went through the Remake: nine websites and eleven phone apps. A separate session wrote each original without knowing what it was for. Another session redesigned it from that one sentence. None are real client pages.
+- **Twenty pages** went through the Remake: nine websites and eleven phone apps. A separate session wrote each original without knowing what it was for. Another session redesigned it from one sentence: *"This page reeks of AI, clean it up for me."* None are real client pages.
 - **Part of the difference is the model.** The originals came from smaller Claude models (Haiku and Sonnet), the redesigns from Claude Opus 5.6. These pages were not redesigned without the skill for comparison.
 - **Content held up.** No button or fact was lost. A few hints, legends and repeated labels were dropped or merged.
 - **Ten of the twenty were looked at again** by the same session after the tools learned something new. No result was edited by hand.

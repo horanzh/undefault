@@ -1,7 +1,5 @@
 <p align="right"><a href="README.md">English</a> · <b>简体中文</b></p>
 
-<img src="docs/images/hero.zh.jpg" alt="同一个购票 App 改版前后：首页和电子票，内容一样，设计重做" width="100%">
-
 # undefault · 去味
 
 **一个给 AI 编程助手用的 Skill：去掉界面里的 AI 味，内容都留着。**
@@ -32,29 +30,6 @@ npx skills add horanzh/undefault
 装好后，照平时说话的方式说就行：
 
 > 这个页面 AI 味太重了，帮我一键去掉
-
-## 改版前后
-
-每一页都只给了上面那一句话，结果没有人手工修过。
-
-| 原版 | 改后 |
-|---|---|
-| <img src="docs/images/dino-before.jpg" alt="恐龙特展原版：藏青底、胶囊标签、圆圈里一个小月亮"> | <img src="docs/images/dino-after.jpg" alt="恐龙特展改后：月光下的森林和恐龙铺满首屏"> |
-| <img src="docs/images/hotpot-before.jpg" alt="牛肉火锅店原版：暗红渐变和一口小锅"> | <img src="docs/images/hotpot-after.jpg" alt="牛肉火锅店改后：一口大铜锅，牛角做锅耳"> |
-| <img src="docs/images/adopt-before.jpg" alt="流浪动物领养原版：米白底、陶土色按钮、一张小插图"> | <img src="docs/images/adopt-after.jpg" alt="流浪动物领养改后：秋天的街道，猫和狗走在回家的路上"> |
-| <img src="docs/images/inn-before.jpg" alt="海边民宿原版：模糊的日落渐变"> | <img src="docs/images/inn-after.jpg" alt="海边民宿改后：太阳落在画出来的海面上"> |
-
-手机 App：智能家居、京都行程，以及电影购票的选座和电子票。
-
-**原版**
-
-<img src="docs/images/apps-before.jpg" alt="四个 App 画面，原版" width="100%">
-
-**改后**
-
-<img src="docs/images/apps-after.jpg" alt="四个 App 画面，改后" width="100%">
-
-十一组页面都能自己点开试：把仓库下载下来，打开 [`examples/`](examples) 里的文件。
 
 ## 为什么这样做
 
@@ -134,7 +109,7 @@ $ python3 compare.py before.html after.html
 
 ## 测过什么，没测过什么
 
-- **二十个页面**走完了“重做”：九个网站，十一个手机 App。原版由一个独立会话写，写的时候不知道用途；再由另一个会话按那一句话去改。没有真实客户的页面。
+- **二十个页面**走完了“重做”：九个网站，十一个手机 App。原版由一个独立会话写，写的时候不知道用途；再由另一个会话去改，只给它一句话：“这个页面 AI 味太重了，帮我一键去掉”。没有真实客户的页面。
 - **差别里有一部分来自模型。** 原版由较小的 Claude 模型（Haiku 和 Sonnet）写，改版由 Claude Opus 5.6 做。这些页面没有再做一份“不装 Skill”的改版来对照。
 - **内容保住了。** 没有丢按钮，也没有丢信息；少数操作提示、图例和重复的标签被省掉或合并。
 - **其中十页看过不止一次**：工具学到新东西后，同一个会话又回去看了一遍。没有一页是手工修的。

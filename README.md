@@ -116,7 +116,7 @@ $ python3 compare.py before.html after.html
 - **One designer judged them.** The refused pages and the reasons are in [`judged.md`](skills/undefault/references/judged.md), because they teach more than the accepted ones.
 - **With and without the skill:** an early version met 18 of 19 criteria, against 14 of 19 without it, and used 37% more tokens. That was three cases, one run each, graded by the skill's own author. It is a hint, not proof.
 - **Dense dashboards are the weakest spot.** The rules were rewritten after several refused rounds. The accepted dashboards were drawn by hand, and the skill has not yet repeated that alone.
-- **Not tested:** models other than Claude, native code from start to finish, and real phones. All examples are in Chinese, with drawn art instead of photographs.
+- **Not tested:** models other than Claude, native code from start to finish, and real phones. All test pages were in Chinese, with drawn art instead of photographs.
 
 A first Remake took between 11 and 24 minutes per page in these runs.
 
@@ -128,7 +128,6 @@ skills/undefault/
 ├── references/         tells, styles, mobile, type and motion values, judged pages, sources
 ├── scripts/            scan, census, gate, compare, look
 └── assets/             phone app kit, 90 icons, DESIGN.md template, judged pictures
-examples/               eleven before and after pairs
 evals/                  four test cases for the skill itself
 tests/                  tests for the scripts
 ```

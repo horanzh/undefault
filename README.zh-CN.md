@@ -97,12 +97,14 @@ npx skills add horanzh/undefault
 **`undefault.py scan`** 列出源码里的 AI 味特征，每条都写了怎么改、什么情况下可以留：
 
 ```text
-$ python3 undefault.py scan src/
+$ python3 undefault.py scan before.html
+…
 Defaults nobody chose
   C3  Gradient text x4
       before.html:139, before.html:139, before.html:484, ...
       fix: Solid ink. Emphasise with size, weight or a line break.
       keep if: A running-state shimmer on live text (an agent working) that stops when the state ends.
+…
 ```
 
 **`undefault.py census`** 数一数实际用了多少种字号、圆角、颜色和阴影。用到十七种字号，通常说明没有规范。
@@ -122,7 +124,7 @@ Gate failed: 2 new off-system values.
 ```text
 $ python3 compare.py before.html after.html
 == 1920px: 40 controls clicked, 41 states compared
-  font sizes: 16 (12 13 13.3 14 15 16 17 18 18.7 20 22 24 26 30 34 72) before, 9 (13 15 17 19 22 26 34 44 60) now
+  …
   nothing missing, nothing added, checks pass
 ```
 

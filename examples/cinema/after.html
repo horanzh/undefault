@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0f0d0e" />
+<title>开场</title>
+<style>
+/* 设计口径：影厅里只有银幕在发光。底色近黑、略暖；颜色只来自当前这部片子（--glow），金色只属于会员卡，主按钮是银幕白。 */
+:root{
+  --ground:#0f0d0e; --ink:#f6f3f1; --ink-2:#aaa3a5;
+  --glow:#8a83ee; --top:#0b0a0e;                       /* 由 render() 按片子设置 */
+  --card:rgb(255 255 255/.07); --fill:rgb(255 255 255/.09); --fill-2:rgb(255 255 255/.17); --line:rgb(255 255 255/.1);
+  --lift:inset 0 .5px 0 rgb(255 255 255/.2),inset 0 0 0 .5px rgb(255 255 255/.05);
+  --float:inset 0 .5px 0 rgb(255 255 255/.26),inset 0 0 0 .5px rgb(255 255 255/.09),0 14px 34px rgb(0 0 0/.5);
+  --glass:rgb(32 29 31/.76);
+  --on:#f6f3f1; --on-ink:#171415;
+  --paper:#f1eeeb; --paper-ink:#1b1718; --paper-2:#6a6163;
+  --love:#ff6a70;
+  --s:.8125rem; --m:.9375rem; --h:1.0625rem; --l:1.375rem; --xl:1.75rem; --lead:2.75rem;
+  --r:22px; --r2:12px; --pad:20px;
+  --safe:env(safe-area-inset-top,0px); --foot:env(safe-area-inset-bottom,0px);
+  --face:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --num:Futura,var(--face);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{display:flex;justify-content:center;align-items:center;background:var(--ground);color:var(--ink);font:400 var(--m)/1.45 var(--face);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0;appearance:none;-webkit-appearance:none}
+button{cursor:pointer;text-align:left;touch-action:manipulation}
+button:disabled{cursor:not-allowed}
+h1,h2,b{font-weight:600}
+small{font-size:.68em;font-weight:400}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.i{width:22px;height:22px;flex:none;display:block}
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.strip{position:fixed;inset:0 0 auto;height:12px;z-index:9;pointer-events:none;background-color:var(--top);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+#app{position:relative;width:100%;height:100vh;height:100dvh;background:var(--ground);overflow:hidden;isolation:isolate}
+#scroll{position:absolute;inset:0;z-index:1;overflow:hidden auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:calc(var(--safe) + 10px) var(--pad) calc(116px + var(--foot))}
+#scroll::-webkit-scrollbar,.shelf::-webkit-scrollbar{display:none}
+#app.flow #scroll{padding:0;display:flex;flex-direction:column}
+#app.flow #nav,#app.flow .under{display:none}
+.fl{flex:1 0 auto;padding:4px var(--pad) 32px}
+@media (min-width:500px){
+  body{background:radial-gradient(46% 62% at 50% 42%,color-mix(in oklab,var(--glow) 15%,#080707),#080707)}
+  .strip{display:none}
+  #app{width:402px;height:min(calc(100dvh - 32px),874px);border-radius:44px;box-shadow:0 0 0 1px rgb(255 255 255/.12),0 40px 90px rgb(0 0 0/.6)}
+}
+
+/* 文字：大小四级，先靠灰度分主次，再靠字重 */
+.title{font-size:var(--l);font-weight:600;line-height:1.3}
+.s{font-size:var(--s);color:var(--ink-2)}
+.t{font-weight:500}
+.n{font-family:var(--num);font-weight:500}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mt4{margin-top:4px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.grow{flex:1;min-width:0}
+.yen{font-family:var(--num);font-weight:500;font-size:var(--h);white-space:nowrap}
+.yen small{font-size:var(--s);margin-right:1px;color:var(--ink-2)}
+.yen.big{font-size:var(--l)}.yen.big small{font-size:var(--m)}
+.score{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.score .i{width:13px;height:13px;margin-top:-1px}
+.stars{display:inline-flex;gap:2px}.stars .i{width:14px;height:14px;opacity:.28}.stars .i.lit{opacity:1}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:32px 0 12px;min-height:24px}
+.sec h2{font-size:var(--h);line-height:1.4}
+.sec>span{font-size:var(--s);color:var(--ink-2)}
+.more{display:inline-flex;align-items:center;gap:2px;font-size:var(--s);color:var(--ink-2);position:relative}
+.more::after{content:"";position:absolute;inset:-13px -10px}
+.more .i{width:14px;height:14px}
+
+/* 按钮与小控件 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:99px;font-size:var(--m);font-weight:600;white-space:nowrap;background:var(--on);color:var(--on-ink);transition:scale .15s}
+.btn:active{scale:.97}
+.btn.soft{background:var(--fill-2);color:var(--ink)}
+.btn:disabled{background:var(--fill);color:var(--ink-2)}
+.round,.cap{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:99px;background:var(--glass);box-shadow:var(--lift);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);flex:none}
+.round{width:44px}
+.cap{padding:0 14px;font-weight:500}
+.cap .i{width:18px;height:18px}
+.cap.sm{height:36px;padding:0 12px;font-size:var(--s);position:relative}.cap.sm::after{content:"";position:absolute;inset:-4px}
+.cap.sm .i{width:15px;height:15px}
+.round:active,.cap:active{background:var(--fill-2)}
+.seg{display:flex;padding:3px;border-radius:99px;background:var(--fill)}
+.seg>button{flex:1;min-height:40px;border-radius:99px;text-align:center;font-size:var(--s);font-weight:500;line-height:1.3;color:var(--ink-2);position:relative}
+.seg>button::after{content:"";position:absolute;inset:-3px 0}
+.seg>[aria-pressed=true]{background:rgb(255 255 255/.19);color:var(--ink);box-shadow:inset 0 .5px 0 rgb(255 255 255/.25),0 2px 8px rgb(0 0 0/.3)}
+.seg span{display:block;font-weight:400}
+.tag{font-size:var(--s);line-height:1;padding:6px 9px;border-radius:8px;background:var(--fill);color:var(--ink);white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.switch{width:50px;height:30px;border-radius:99px;background:var(--fill-2);position:relative;flex:none}
+.switch::before{content:"";position:absolute;inset:-7px -4px}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgb(0 0 0/.35)}
+.switch[aria-checked=true]{background:var(--on)}.switch[aria-checked=true]::after{left:23px;background:var(--on-ink)}
+.step{display:flex;align-items:center;gap:2px}
+.step button{width:32px;height:32px;border-radius:50%;background:var(--fill-2);display:grid;place-items:center;position:relative}
+.step button::after{content:"";position:absolute;inset:-6px}
+.step .i{width:16px;height:16px}
+.step b{min-width:28px;text-align:center;font-family:var(--num);font-weight:500}
+.tick{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.3);flex:none;display:grid;place-items:center}
+.tick .i{width:14px;height:14px;display:none}
+[aria-checked=true]>.tick{background:var(--on);color:var(--on-ink);box-shadow:none}[aria-checked=true]>.tick .i{display:block}
+
+/* 成组的行：一张卡，不是一行一张卡 */
+.group{background:var(--card);border-radius:var(--r);box-shadow:var(--lift);overflow:hidden}
+.pad{padding:16px}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:12px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;right:16px;left:var(--in,16px);height:.5px;background:var(--line)}
+button.row:active,.row[data-a]:active{background:var(--fill)}
+.row .chev{width:16px;height:16px;color:var(--ink-2);opacity:.7}
+.row:disabled,.sb:disabled{opacity:.42}
+.tile{width:40px;height:40px;border-radius:var(--r2);display:grid;place-items:center;background:var(--fill);box-shadow:inset 0 .5px 0 rgb(255 255 255/.16);flex:none}
+.tile .i{width:21px;height:21px}
+.face{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:var(--s);font-weight:500;background:var(--fill-2);flex:none}
+.empty{text-align:center;padding:32px 16px;color:var(--ink-2);font-size:var(--s)}
+.empty b{display:block;color:var(--ink);font-size:var(--m);margin-bottom:4px}
+
+/* 片子的画面 */
+.poster{display:block;position:relative;width:var(--w,56px);aspect-ratio:5/7;border-radius:10px;overflow:hidden;flex:none;container-type:inline-size;background:#1a1719}
+.poster svg{display:block;width:100%;height:100%}
+.poster::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px rgb(255 255 255/.22)}
+.pt{position:absolute;font-weight:600;line-height:1.14}
+.pt1{left:9cqw;top:8cqw;width:2.05em;font-size:25cqw;color:#d9f5ee}
+.pt2{right:8cqw;top:8cqw;writing-mode:vertical-rl;font-size:16cqw;letter-spacing:.06em;color:#ffe2c0}
+.pt3{left:0;right:0;top:12cqw;text-align:center;font-size:14cqw;letter-spacing:.42em;text-indent:.42em;color:#ece8ff}
+.pt4{left:9cqw;top:8cqw;writing-mode:vertical-rl;font-size:13.500cqw;letter-spacing:.12em;color:#ffdf9f}
+.pt5{left:0;right:0;top:14cqw;text-align:center;font-size:21cqw;color:#fff}
+.shelf{display:flex;gap:12px;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);scrollbar-width:none;scroll-padding:0 var(--pad)}
+.film{width:114px;flex:none;display:block}
+.film .poster{--w:114px;border-radius:14px;margin-bottom:8px}
+.film .t,.film .s{display:block}
+.grain{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:soft-light;opacity:.3;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* 首页：坐在厅里看银幕，前面是两排椅背 */
+.hall{position:relative;isolation:isolate;margin:calc((var(--safe) + 10px)*-1) calc(var(--pad)*-1) 0;padding:calc(var(--safe) + 10px) var(--pad) 0;height:calc(var(--safe) + 352px);overflow:hidden}
+.hall .scene{position:absolute;inset:0 0 auto;width:100%;height:calc(var(--safe) + 400px);z-index:-3}
+.hall .shade{position:absolute;inset:0;z-index:-2;background:linear-gradient(color-mix(in srgb,var(--ground) 72%,transparent),color-mix(in srgb,var(--ground) 34%,transparent) 46%,transparent 68%)}
+.hall .chairs{position:absolute;left:0;bottom:-14px;width:100%;height:66px;z-index:-1}
+.hall.bare{height:auto}
+.mark{flex:1;text-align:center;font-weight:600;white-space:nowrap}
+.mark small{font-family:var(--num);font-size:.6875rem;font-weight:500;margin-left:5px;color:var(--ink-2)}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.side{width:108px;display:flex}.side.r{justify-content:flex-end}
+.hall .s{color:#d5cfd0}
+.search{display:flex;align-items:center;gap:10px;height:46px;margin-top:12px;padding:0 16px;border-radius:99px;background:var(--glass);box-shadow:var(--lift);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+.search:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.search input{flex:1;min-width:0;height:100%;font-size:1rem;outline:0}
+.search input::placeholder{color:#c3bcbd;opacity:1}
+.search .i{width:19px;height:19px;color:#c3bcbd}
+.hall .sec{margin:12px 0 0}
+.pick{padding-top:6px;cursor:pointer}
+.pick .name{font-size:var(--xl);font-weight:600;line-height:1.25}
+.pick p{margin-top:12px;color:#cfc8c9;line-height:1.55;text-wrap:pretty}
+
+/* 场次、影院、优惠券、电子票都是票：左右两片，中间一道齿孔 */
+.when{width:78px;flex:none}
+.when .n{display:block;font-size:var(--l);line-height:1.2}
+.stub{display:flex;width:100%;border-radius:var(--r)}
+.stub>*{background:var(--card);box-shadow:inset 0 .5px 0 rgb(255 255 255/.2)}
+.stub>:first-child{flex:1;min-width:0;border-radius:var(--r) 0 0 var(--r);-webkit-mask:radial-gradient(circle 8px at 100% 0,#0000 97%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 8px at 100% 100%,#0000 97%,#000) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle 8px at 100% 0,#0000 97%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 8px at 100% 100%,#0000 97%,#000) 0 100%/100% 51% no-repeat}
+.stub>:last-child{flex:none;position:relative;border-radius:0 var(--r) var(--r) 0;-webkit-mask:radial-gradient(circle 8px at 0 0,#0000 97%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 8px at 0 100%,#0000 97%,#000) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle 8px at 0 0,#0000 97%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 8px at 0 100%,#0000 97%,#000) 0 100%/100% 51% no-repeat}
+.stub>:last-child::before{content:"";position:absolute;left:-1px;top:13px;bottom:13px;width:2px;background:radial-gradient(circle 1px at 1px 3px,rgb(255 255 255/.34) 98%,#0000) 0 0/2px 6px}
+.cin+.cin{margin-top:12px}
+.cin .stub>:first-child{padding:16px}
+.cin .stub>:last-child{width:88px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.cin .name{font-size:var(--h);font-weight:500;line-height:1.35;display:block}
+.cin .tags{margin:12px 0}
+.cin .go{display:flex;align-items:center;gap:6px;font-size:var(--s);color:var(--ink-2)}
+.cin .go .n{color:var(--ink);font-size:var(--m)}
+.cin .go .i{width:16px;height:16px;transition:rotate .2s}
+.cin [aria-expanded=true] .go .i{rotate:180deg}
+.cin .group{margin-top:8px}
+.cin .row{min-height:52px;--in:16px}
+.cin .row .n{width:46px;font-size:var(--h)}
+.cp{width:224px;flex:none;--r:18px}
+.cp>:first-child{flex:0 0 88px!important;padding:14px 0;text-align:center}
+.cp>:last-child{flex:1!important;padding:14px;display:flex;flex-direction:column;justify-content:center}
+.cp .t,.cp .s{display:block}
+
+/* 会员卡 */
+.vip{display:block;width:100%;position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r);padding:18px;color:#231806;
+  background:radial-gradient(90% 120% at 12% -10%,#fff3cf,transparent 60%),linear-gradient(118deg,#e2c078,#cda258 38%,#ecd29a 56%,#b98d45);box-shadow:inset 0 1px 0 rgb(255 255 255/.7),inset 0 0 0 .5px rgb(255 255 255/.3),0 18px 34px -14px rgb(0 0 0/.6)}
+.vip .s{color:#3d2c10}
+.vip .name{font-size:var(--l);font-weight:600;margin-top:14px;display:block}
+.vip .perks{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px;font-weight:500}
+.bar2{display:block;height:5px;border-radius:9px;background:rgb(60 40 8/.22);margin:16px 0 8px;overflow:hidden}
+.bar2 i{display:block;height:100%;border-radius:9px;background:#231806}
+.me{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.avatar{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:var(--l);font-weight:600;color:#231806;background:radial-gradient(circle at 32% 24%,#fff3cf,#e2c078 46%,#a87c38);box-shadow:inset 0 1px 0 rgb(255 255 255/.6);flex:none}
+.stats{display:flex;margin-top:20px}
+.stats>div{flex:1}
+.stats b{display:block;font:500 var(--l)/1.2 var(--num)}
+.light{position:absolute;inset:0 0 auto;height:320px;z-index:-1;pointer-events:none;background:radial-gradient(110% 80% at 70% -18%,color-mix(in oklab,var(--glow) 34%,transparent),transparent 66%);-webkit-mask-image:linear-gradient(#000 20%,transparent);mask-image:linear-gradient(#000 20%,transparent)}
+
+/* 顶栏与底栏 */
+.nav{position:absolute;left:50%;translate:-50% 0;bottom:max(14px,var(--foot));z-index:6;display:flex;gap:2px;padding:4px;width:min(calc(100% - 40px),390px);border-radius:99px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:var(--float)}
+.ni{flex:1;min-width:0;height:52px;border-radius:99px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.6875rem;line-height:1.2;font-weight:500;color:#bdb6b8}
+.ni .i{width:24px;height:24px}.ni .i.on,.ni[aria-current] .i.off{display:none}.ni[aria-current] .i.on{display:block}
+.ni[aria-current]{background:var(--fill-2);color:var(--ink)}
+.under{position:absolute;inset:auto 0 0;height:calc(96px + var(--foot));z-index:5;pointer-events:none;background:linear-gradient(transparent,var(--ground) 80%)}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(var(--safe) + 10px) var(--pad) 10px;flex:none}
+.topbar::before{content:"";position:absolute;inset:0 0 -14px;z-index:-1;pointer-events:none;background:linear-gradient(var(--ground) 72%,transparent);transition:opacity .2s}
+.topbar h1{flex:1;min-width:0;text-align:center;font-size:var(--h);transition:opacity .2s}
+.topbar .end{min-width:44px;display:flex;justify-content:flex-end}
+.topbar.clear{margin-bottom:calc((var(--safe) + 64px)*-1)}
+.topbar.clear:not(.on)::before,.topbar.clear:not(.on) h1{opacity:0}
+.foot{position:sticky;bottom:0;z-index:5;flex:none;padding:20px 12px max(14px,var(--foot));background:linear-gradient(transparent,var(--ground) 62%);pointer-events:none}
+.dock{pointer-events:auto;padding:10px 10px 10px 22px;display:flex;align-items:center;gap:12px;border-radius:34px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:var(--float)}
+.dock .btn{min-width:136px}
+.dock .yen{line-height:1.2;display:block}
+
+/* 影片页 */
+.hero{position:relative;isolation:isolate;height:calc(var(--safe) + 396px);flex:none;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--pad)}
+.hero .scene{position:absolute;inset:-46px 0 0;width:100%;height:100%;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(color-mix(in srgb,var(--ground) 40%,transparent),transparent 26%,transparent 46%,color-mix(in srgb,var(--ground) 74%,transparent) 68%,var(--ground) 87%)}
+.hero .name{font-size:var(--l);font-weight:600;line-height:1.25}
+.rate{display:flex;align-items:center;gap:12px;margin-top:12px}
+.rate .n{font-size:var(--lead);line-height:1}
+.facts{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+.facts dt{font-size:var(--s);color:var(--ink-2)}
+.facts dd{font-weight:500;margin-top:2px;white-space:nowrap}
+.cast{display:flex;align-items:baseline;gap:14px;margin-top:16px}
+.say{line-height:1.7;color:#d9d3d4;text-wrap:pretty}
+.talk{padding:14px 16px;position:relative}
+.talk+.talk::before{content:"";position:absolute;top:0;right:16px;left:16px;height:.5px;background:var(--line)}
+.talk p{margin-top:10px;color:#d9d3d4}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sb{border-radius:14px;padding:9px 4px 8px;text-align:center;background:var(--fill);box-shadow:inset 0 .5px 0 rgb(255 255 255/.16);line-height:1.4}
+.sb>*{display:block}
+.sb .n{font-size:var(--h)}
+.sb:active{background:var(--fill-2)}
+.sb .yen{font-size:var(--m)}
+
+/* 选座：银幕放着这部片子，光落在座位上 */
+.pit{position:relative;margin:16px calc(var(--pad)*-1) 0;padding:0 14px 0 12px}
+.pit::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(72% 64% at 50% 20%,color-mix(in oklab,var(--glow) 40%,transparent),transparent);-webkit-mask-image:linear-gradient(transparent 4%,#000 26%);mask-image:linear-gradient(transparent 4%,#000 26%)}
+.pit .scr{display:block;width:calc(100% - 12px);margin:0 auto}
+.scrn{text-align:center;font-size:var(--s);color:var(--ink-2);margin:2px 0 12px}
+.srow{display:flex;align-items:center;gap:4px;height:40px}
+.rl{width:14px;font-size:.6875rem;color:var(--ink-2);text-align:center;flex:none}
+.sg{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.st,.lg,.mm i{--seat:color-mix(in oklab,var(--glow) var(--far,34%),#79747a);display:block;background:linear-gradient(color-mix(in oklab,var(--seat) 86%,#fff),var(--seat) 66%,color-mix(in oklab,var(--seat) 58%,#000) 67% 72%,color-mix(in oklab,var(--seat) 84%,#000) 73%);border-radius:10px 10px 7px 7px;box-shadow:inset 0 1px 0 rgb(255 255 255/.34)}
+.st{height:32px;position:relative;text-align:center;font-size:var(--s);font-weight:500;color:#fff;transition:scale .12s}
+.st::after{content:"";position:absolute;inset:-4px -2.5px}
+.st:active{scale:.92}
+.st.pair{--seat:color-mix(in oklab,var(--glow) 26%,#5b565c);grid-column:span 2;background:linear-gradient(color-mix(in oklab,var(--seat) 92%,#fff),var(--seat))}
+.st .i{width:18px;height:18px;margin:0 auto;position:relative}
+.st[aria-pressed=true],.lg.on,.mm i.hl{background:var(--on);color:var(--on-ink);box-shadow:0 0 0 2px var(--ground),0 4px 14px rgb(255 255 255/.24)}
+.st.sold,.lg.sold,.mm i{background:rgb(255 255 255/.07);box-shadow:none;color:var(--ink-2);font-weight:400}
+.st.sold:not(.pair)::before{content:"";position:absolute;inset:11px calc(50% - 5px);background:linear-gradient(45deg,#0000 44%,rgb(255 255 255/.34) 45% 55%,#0000 56%),linear-gradient(-45deg,#0000 44%,rgb(255 255 255/.34) 45% 55%,#0000 56%)}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin-top:16px;font-size:var(--s);color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{width:16px;height:16px;border-radius:5px 5px 4px 4px}.lg.pr{--seat:color-mix(in oklab,var(--glow) 26%,#5b565c);width:32px}
+.legend .lg.on{box-shadow:none}
+
+/* 电子票：纸是亮的，画面印在上半截 */
+.tk{display:block;width:100%;color:var(--paper-ink)}
+.tk .s{color:var(--paper-2)}
+.tk .art{position:relative;isolation:isolate;height:var(--ah,150px);border-radius:var(--r) var(--r) 0 0;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:14px 18px}
+.tk .art .scene{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.tk .art::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgb(10 8 9/.5),rgb(10 8 9/.05) 38%,rgb(10 8 9/.2) 50%,rgb(10 8 9/.82))}
+.tk .art .s{color:#ece7e6}
+.tk .art .name{display:block;font-size:var(--l);font-weight:600;line-height:1.3}
+.pill{font-size:var(--s);font-weight:500;line-height:1;padding:7px 10px;border-radius:99px;background:rgb(20 17 18/.62);box-shadow:inset 0 0 0 .5px rgb(255 255 255/.3)}
+.tk .up,.tk .down{background:var(--paper);position:relative}
+.tk .up{padding:16px 18px 18px;-webkit-mask:radial-gradient(circle 9px at 0 100%,#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 9px at 100% 100%,#0000 97%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 9px at 0 100%,#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 9px at 100% 100%,#0000 97%,#000) 100% 0/51% 100% no-repeat}
+.tk .down{padding:18px;margin-top:-.5px;border-radius:0 0 var(--r) var(--r);-webkit-mask:radial-gradient(circle 9px at 0 0,#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 9px at 100% 0,#0000 97%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 9px at 0 0,#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 9px at 100% 0,#0000 97%,#000) 100% 0/51% 100% no-repeat}
+.tk .down::before{content:"";position:absolute;top:-1px;left:16px;right:16px;height:2px;background:radial-gradient(circle 1px at 3px 1px,rgb(27 23 24/.4) 98%,#0000) 0 0/6px 2px}
+.tk .n{font-size:var(--l);line-height:1.25}
+.tk+.tk{margin-top:16px}
+.three{display:flex;gap:12px}.three>div{flex:1}
+.three .v{display:block;font-size:var(--h);font-weight:500;font-family:var(--num);margin-top:2px}
+.qr{width:188px;margin:4px auto 0}.qr svg{display:block;width:100%;height:auto}
+.code{font:500 var(--xl)/1.3 var(--num);word-spacing:.08em}
+.count{font-size:var(--lead);line-height:1.2;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mm{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:10px}
+.mm i{height:16px;border-radius:5px 5px 4px 4px;background:rgb(255 255 255/.14)}
+.mm i.hl{box-shadow:0 0 12px rgb(255 255 255/.35)}
+
+/* 浮层 */
+#overlay{position:absolute;inset:0;z-index:30;display:none}#overlay.open{display:block}
+.scrim{position:absolute;inset:0;background:rgb(6 5 6/.6)}
+.sheet{position:absolute;inset:auto 0 0;background:#211d1f;border-radius:32px 32px 0 0;box-shadow:inset 0 .5px 0 rgb(255 255 255/.24);padding:10px 4px calc(20px + var(--foot));animation:up .3s cubic-bezier(.2,.9,.3,1)}
+.sheet::before{content:"";display:block;width:38px;height:5px;border-radius:9px;background:var(--fill-2);margin:0 auto 12px}
+.sheet h2{font-size:var(--h);padding:0 16px 6px}
+@keyframes up{from{translate:0 40px}}
+#toast{position:absolute;left:50%;top:calc(var(--safe) + 16px);translate:-50% -14px;opacity:0;transition:opacity .25s,translate .25s;z-index:40;pointer-events:none;white-space:nowrap;padding:11px 18px;border-radius:99px;font-size:var(--s);font-weight:500;background:#302c2e;box-shadow:var(--float)}
+#toast.show{opacity:1;translate:-50% 0}
+@media (max-width:350px){:root{--pad:16px}.pick .btn{padding:0 16px}.sg{gap:4px}.st{font-size:.75rem}.seg>button{letter-spacing:-.01em}.dock .btn{min-width:112px}.side{width:auto}.cap{padding:0 11px}.cin .stub>:last-child{width:78px}.facts{gap:8px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+@media (prefers-reduced-transparency:reduce){.round,.cap,.search,.nav,.dock{background:#241f21;-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+</head>
+<body>
+<div class="strip"></div>
+<!-- 图标，和五部片子的画面 a1 到 a5（360 × 360，海报取中间 5:7，银幕和票面各取一段） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.2a2.4 2.4 0 0 1 .9-1.9l5.6-4.4a2.4 2.4 0 0 1 3 0l5.6 4.4a2.4 2.4 0 0 1 .9 1.9v6.4a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 17.600ZM9.4 16.200h5.200" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-home-on" viewBox="0 0 24 24"><path d="M4 11.2a2.4 2.4 0 0 1 .9-1.9l5.6-4.4a2.4 2.4 0 0 1 3 0l5.6 4.4a2.4 2.4 0 0 1 .9 1.9v6.4a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 17.600ZM9.6 17.1A0.9 0.9 0 0 1 9.6 15.3L14.4 15.3A0.9 0.9 0 0 1 14.4 17.1Z" fill="currentColor" fill-rule="evenodd"/><path d="M4 11.2a2.4 2.4 0 0 1 .9-1.9l5.6-4.4a2.4 2.4 0 0 1 3 0l5.6 4.4a2.4 2.4 0 0 1 .9 1.9v6.4a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 17.600Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.900a2.200 2.200 0 0 0 0 4.200V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.900a2.200 2.200 0 0 0 0-4.200ZM14.200 9.500v.01M14.200 12v.01M14.200 14.500v.01" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-ticket-on" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.900a2.200 2.200 0 0 0 0 4.200V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.900a2.200 2.200 0 0 0 0-4.200ZM13.25 9.3a0.95 0.95 0 1 0 1.9 0a0.95 0.95 0 1 0 -1.9 0ZM13.25 12a0.95 0.95 0 1 0 1.9 0a0.95 0.95 0 1 0 -1.9 0ZM13.25 14.7a0.95 0.95 0 1 0 1.9 0a0.95 0.95 0 1 0 -1.9 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.900a2.200 2.200 0 0 0 0 4.200V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.900a2.200 2.200 0 0 0 0-4.200Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M8.3 8.2a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0 -7.4 0ZM4.900 19.700c.7-3.600 3.500-5.500 7.100-5.500s6.400 1.900 7.100 5.500" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-user-on" viewBox="0 0 24 24"><path d="M8.3 8.2a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0 -7.4 0ZM5.200 19.600c.6-3.500 3.300-5.200 6.800-5.200s6.200 1.700 6.800 5.200Z" fill="currentColor" fill-rule="evenodd"/><path d="M8.3 8.2a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0 -7.4 0ZM5.200 19.600c.6-3.500 3.300-5.200 6.800-5.200s6.200 1.700 6.800 5.200Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-pin-on" viewBox="0 0 24 24"><path d="M12 20.500c4.400-4.200 6.700-7.500 6.700-10.700A6.700 6.700 0 0 0 5.300 9.800c0 3.200 2.300 6.500 6.700 10.700ZM9.5 9.9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M12 20.500c4.400-4.200 6.700-7.500 6.700-10.700A6.700 6.700 0 0 0 5.300 9.800c0 3.200 2.300 6.500 6.700 10.700Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 3.800a5.700 5.700 0 0 0-5.700 5.700c0 4.100-1.600 5.600-2.100 6.700-.2.500.1 1 .7 1h14.200c.6 0 .9-.5.7-1-.5-1.100-2.100-2.600-2.100-6.700A5.700 5.700 0 0 0 12 3.800ZM10 20.200c1.200.7 2.800.7 4 0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M4.5 10.8a6.3 6.3 0 1 0 12.6 0a6.3 6.3 0 1 0 -12.6 0ZM15.500 15.500 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M14.500 5.800 8.300 12l6.200 6.200" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9.500 5.800l6.200 6.200-6.200 6.200" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M5.800 9.500l6.200 6.200 6.200-6.200" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.500 5.200v4.200h-4.200M19 9.400a7.600 7.600 0 1 0 .7 4.600" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5.300 12.600l4.300 4.300 9.100-9.700" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-star-on" viewBox="0 0 24 24"><path d="M12 3.900l2.500 5.100 5.600.8-4 4 .9 5.600-5-2.700-5 2.700.9-5.600-4-4 5.600-.8Z" fill="currentColor" fill-rule="evenodd"/><path d="M12 3.900l2.500 5.100 5.600.8-4 4 .9 5.600-5-2.700-5 2.700.9-5.600-4-4 5.600-.8Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.700C6.500 16.300 3.600 13 3.600 9.400A4.500 4.500 0 0 1 8.100 4.900c1.600 0 3 .8 3.900 2.200.9-1.400 2.300-2.200 3.900-2.200a4.500 4.500 0 0 1 4.500 4.500c0 3.600-2.900 6.900-8.400 10.300Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-heart-on" viewBox="0 0 24 24"><path d="M12 19.700C6.500 16.300 3.600 13 3.600 9.400A4.500 4.500 0 0 1 8.100 4.900c1.600 0 3 .8 3.900 2.200.9-1.400 2.300-2.200 3.900-2.200a4.500 4.500 0 0 1 4.500 4.500c0 3.600-2.900 6.900-8.400 10.300Z" fill="currentColor" fill-rule="evenodd"/><path d="M12 19.700C6.500 16.300 3.600 13 3.600 9.400A4.500 4.500 0 0 1 8.100 4.900c1.600 0 3 .8 3.900 2.200.9-1.400 2.300-2.200 3.900-2.200a4.500 4.500 0 0 1 4.500 4.500c0 3.600-2.900 6.900-8.400 10.300Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.19 3.49L13.81 3.49L14.23 5.68L14.91 5.97L16.73 4.7L19.3 7.27L18.05 9.11L18.33 9.79L20.51 10.19L20.51 13.81L18.32 14.23L18.03 14.91L19.3 16.73L16.73 19.3L14.89 18.05L14.21 18.33L13.81 20.51L10.19 20.51L9.77 18.32L9.09 18.03L7.27 19.3L4.7 16.73L5.95 14.89L5.67 14.21L3.49 13.81L3.49 10.19L5.68 9.77L5.97 9.09L4.7 7.27L7.27 4.7L9.11 5.95L9.79 5.67ZM9.2 12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-gear-on" viewBox="0 0 24 24"><path d="M10.19 3.49L13.81 3.49L14.23 5.68L14.91 5.97L16.73 4.7L19.3 7.27L18.05 9.11L18.33 9.79L20.51 10.19L20.51 13.81L18.32 14.23L18.03 14.91L19.3 16.73L16.73 19.3L14.89 18.05L14.21 18.33L13.81 20.51L10.19 20.51L9.77 18.32L9.09 18.03L7.27 19.3L4.7 16.73L5.95 14.89L5.67 14.21L3.49 13.81L3.49 10.19L5.68 9.77L5.97 9.09L4.7 7.27L7.27 4.7L9.11 5.95L9.79 5.67ZM9.1 12a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0 -5.8 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M10.19 3.49L13.81 3.49L14.23 5.68L14.91 5.97L16.73 4.7L19.3 7.27L18.05 9.11L18.33 9.79L20.51 10.19L20.51 13.81L18.32 14.23L18.03 14.91L19.3 16.73L16.73 19.3L14.89 18.05L14.21 18.33L13.81 20.51L10.19 20.51L9.77 18.32L9.09 18.03L7.27 19.3L4.7 16.73L5.95 14.89L5.67 14.21L3.49 13.81L3.49 10.19L5.68 9.77L5.97 9.09L4.7 7.27L7.27 4.7L9.11 5.95L9.79 5.67Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-receipt-on" viewBox="0 0 24 24"><path d="M5.500 5.900a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v14.300l-2.200-1.300-2.150 1.300L12 18.900l-2.150 1.300-2.150-1.300-2.200 1.300ZM9 9.6A0.9 0.9 0 0 1 9 7.8L15 7.8A0.9 0.9 0 0 1 15 9.6ZM9 13.8A0.9 0.9 0 0 1 9 12L13 12A0.9 0.9 0 0 1 13 13.8Z" fill="currentColor" fill-rule="evenodd"/><path d="M5.500 5.900a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v14.300l-2.200-1.300-2.150 1.300L12 18.900l-2.150 1.300-2.150-1.300-2.200 1.300Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-sliders-on" viewBox="0 0 24 24"><path d="M12.7 7.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM6.5 16.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M12.7 7.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM6.5 16.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM4 7.500h8M18.500 7.500H20M4 16.500h1.700M12.300 16.500H20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.500 6.700h15M9.300 6.700V5.300a1.500 1.500 0 0 1 1.500-1.500h2.400a1.500 1.500 0 0 1 1.500 1.500v1.400M6.300 6.700l.8 11.200a2.300 2.300 0 0 0 2.300 2.200h5.200a2.300 2.300 0 0 0 2.300-2.200l.8-11.200M10.200 10.800v5M13.800 10.800v5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-info-on" viewBox="0 0 24 24"><path d="M3.6 12a8.4 8.4 0 1 0 16.8 0a8.4 8.4 0 1 0 -16.8 0ZM11.1 11.5A0.9 0.9 0 0 1 12.9 11.5L12.9 16A0.9 0.9 0 0 1 11.1 16ZM10.9 8.1a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M3.6 12a8.4 8.4 0 1 0 16.8 0a8.4 8.4 0 1 0 -16.8 0Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-door-on" viewBox="0 0 24 24"><path d="M6.200 5.700a1.900 1.900 0 0 1 1.900-1.900h7.800a1.900 1.900 0 0 1 1.900 1.900v14.500H6.200ZM13.6 12.2a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M6.200 5.700a1.900 1.900 0 0 1 1.900-1.900h7.800a1.900 1.900 0 0 1 1.900 1.900v14.500H6.200ZM3.800 20.200h16.400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-timer-on" viewBox="0 0 24 24"><path d="M4.8 13.2a7.2 7.2 0 1 0 14.4 0a7.2 7.2 0 1 0 -14.4 0ZM11.100 9.400a.9.9 0 0 1 1.800 0v3.400l1.700 1.300a.9.9 0 0 1-1.100 1.420l-2.050-1.600a.9.9 0 0 1-.350-.710Z" fill="currentColor" fill-rule="evenodd"/><path d="M4.8 13.2a7.2 7.2 0 1 0 14.4 0a7.2 7.2 0 1 0 -14.4 0ZM9.800 3.200h4.400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-cinema" viewBox="0 0 24 24"><path d="M3.800 5.800c5.400-1.200 11-1.200 16.400 0v8c-5.400-1.200-11-1.200-16.400 0ZM5 20v-1.200a1.400 1.400 0 0 1 2.800 0V20M10.6 20v-1.200a1.400 1.400 0 0 1 2.800 0V20M16.2 20v-1.200a1.400 1.400 0 0 1 2.800 0V20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-cinema-on" viewBox="0 0 24 24"><path d="M3.800 5.800c5.400-1.200 11-1.200 16.400 0v8c-5.400-1.200-11-1.200-16.400 0Z" fill="currentColor"/><path d="M3.800 5.800c5.400-1.200 11-1.200 16.400 0v8c-5.400-1.200-11-1.200-16.400 0ZM5 20v-1.200a1.400 1.400 0 0 1 2.800 0V20M10.6 20v-1.200a1.400 1.400 0 0 1 2.800 0V20M16.2 20v-1.200a1.400 1.400 0 0 1 2.800 0V20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-pop-on" viewBox="0 0 24 24"><path d="M5.200 11h13.600l-1.600 8.300a1.800 1.800 0 0 1-1.800 1.500H8.600a1.800 1.800 0 0 1-1.800-1.500ZM9.300 13l.6 5.800h1.300L10.900 13ZM13.100 13l-.3 5.800h1.300l.6-5.800Z" fill="currentColor" fill-rule="evenodd"/><circle cx="7.700" cy="8" r="2.500" fill="currentColor"/><circle cx="12" cy="6" r="2.900" fill="currentColor"/><circle cx="16.300" cy="8" r="2.500" fill="currentColor"/></symbol>
+<symbol id="i-cola-on" viewBox="0 0 24 24"><path d="M6.700 10.500h10.600l-.9 8.700a1.900 1.900 0 0 1-1.900 1.700h-5a1.900 1.900 0 0 1-1.900-1.700Z" fill="currentColor"/><rect x="5.300" y="6.800" width="13.400" height="2.600" rx="1.300" fill="currentColor"/><path d="M11.800 6.600l.9-3.300h2.800" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<defs><linearGradient id="a1s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04131a"/><stop offset="0.42" stop-color="#0a2b37"/><stop offset="0.66" stop-color="#17596a"/><stop offset="0.76" stop-color="#4499a3"/></linearGradient><radialGradient id="a1h" gradientUnits="userSpaceOnUse" cx="224" cy="184" r="150"><stop offset="0" stop-color="#fdfff2"/><stop offset="0.07" stop-color="#e9fff0" stop-opacity="0.95"/><stop offset="0.2" stop-color="#a6ead9" stop-opacity="0.45"/><stop offset="0.5" stop-color="#5fbfc0" stop-opacity="0.16"/><stop offset="1" stop-color="#5fbfc0" stop-opacity="0"/></radialGradient><linearGradient id="a1b" x1="-20" y1="0" x2="224" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d9fff0" stop-opacity="0"/><stop offset="0.45" stop-color="#b8f3e4" stop-opacity="0.16"/><stop offset="1" stop-color="#f4fff2" stop-opacity="0.85"/></linearGradient><linearGradient id="a1c" x1="224" y1="0" x2="372" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f4fff2" stop-opacity="0.7"/><stop offset="1" stop-color="#b8f3e4" stop-opacity="0"/></linearGradient><linearGradient id="a1t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fd9d2"/><stop offset="0.16" stop-color="#3f7f88"/><stop offset="0.55" stop-color="#12333e"/><stop offset="1" stop-color="#06161c"/></linearGradient><linearGradient id="a1w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d8f9b"/><stop offset="0.2" stop-color="#195a69"/><stop offset="0.7" stop-color="#07262f"/><stop offset="1" stop-color="#03131a"/></linearGradient><linearGradient id="a1k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c2a33"/><stop offset="0.25" stop-color="#051920"/><stop offset="1" stop-color="#020c10"/></linearGradient><linearGradient id="a1l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a6ead9" stop-opacity="0"/><stop offset="0.5" stop-color="#d6fff0" stop-opacity="0.8"/><stop offset="1" stop-color="#a6ead9" stop-opacity="0"/></linearGradient><linearGradient id="a2s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d0d1c"/><stop offset="0.34" stop-color="#4a1f3b"/><stop offset="0.54" stop-color="#b1505f"/><stop offset="0.67" stop-color="#ffa873"/><stop offset="0.74" stop-color="#ffd9a0"/></linearGradient><radialGradient id="a2g" gradientUnits="userSpaceOnUse" cx="184" cy="250" r="130"><stop offset="0" stop-color="#fff3cf"/><stop offset="0.2" stop-color="#ffe0a4" stop-opacity="0.8"/><stop offset="0.55" stop-color="#ff9f6b" stop-opacity="0.3"/><stop offset="1" stop-color="#ff9f6b" stop-opacity="0"/></radialGradient><linearGradient id="a2n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b1f33"/><stop offset="0.5" stop-color="#2b1020"/><stop offset="1" stop-color="#170813"/></linearGradient><linearGradient id="a2m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a3f4e"/><stop offset="1" stop-color="#47192c"/></linearGradient><linearGradient id="a2f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d97a68"/><stop offset="1" stop-color="#99444f"/></linearGradient><linearGradient id="a2w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7ad"/><stop offset="1" stop-color="#ff9b55"/></linearGradient><linearGradient id="a2r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf94"/><stop offset="0.35" stop-color="#b9545a"/><stop offset="1" stop-color="#2a0f1e"/></linearGradient><linearGradient id="a3s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060f"/><stop offset="0.5" stop-color="#0c1030"/><stop offset="1" stop-color="#1b2059"/></linearGradient><radialGradient id="a3n" gradientUnits="userSpaceOnUse" cx="70" cy="300" r="220"><stop offset="0" stop-color="#5a63e8" stop-opacity="0.5"/><stop offset="0.6" stop-color="#3a3aa8" stop-opacity="0.16"/><stop offset="1" stop-color="#3a3aa8" stop-opacity="0"/></radialGradient><radialGradient id="a3m" gradientUnits="userSpaceOnUse" cx="320" cy="150" r="150"><stop offset="0" stop-color="#ff9d8a" stop-opacity="0.22"/><stop offset="1" stop-color="#ff9d8a" stop-opacity="0"/></radialGradient><radialGradient id="a3p" gradientUnits="userSpaceOnUse" cx="166" cy="214" r="104" fx="146" fy="192"><stop offset="0" stop-color="#fff4e2"/><stop offset="0.22" stop-color="#ffd9c0"/><stop offset="0.46" stop-color="#a78be0"/><stop offset="0.7" stop-color="#4038a6"/><stop offset="0.9" stop-color="#12104a"/><stop offset="1" stop-color="#090828"/></radialGradient><radialGradient id="a3a" gradientUnits="userSpaceOnUse" cx="172" cy="224" r="104"><stop offset="0.6" stop-color="#d9c8ff" stop-opacity="0.55"/><stop offset="0.72" stop-color="#a9a2f5" stop-opacity="0.2"/><stop offset="1" stop-color="#8f8bf0" stop-opacity="0"/></radialGradient><linearGradient id="a3r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff0dc" stop-opacity="0.95"/><stop offset="0.4" stop-color="#e4c9f0" stop-opacity="0.75"/><stop offset="0.72" stop-color="#7b74dc" stop-opacity="0.45"/><stop offset="1" stop-color="#7b74dc" stop-opacity="0.12"/></linearGradient><linearGradient id="a3q" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff0dc" stop-opacity="0.7"/><stop offset="0.3" stop-color="#c9b4ee" stop-opacity="0.5"/><stop offset="0.62" stop-color="#1a1860" stop-opacity="0.2"/><stop offset="1" stop-color="#7b74dc" stop-opacity="0.3"/></linearGradient><linearGradient id="a4s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140b06"/><stop offset="0.4" stop-color="#2f1b0d"/><stop offset="0.7" stop-color="#8a5420"/><stop offset="0.84" stop-color="#c98338"/><stop offset="0.9" stop-color="#5b3515"/><stop offset="1" stop-color="#1d1008"/></linearGradient><radialGradient id="a4g" gradientUnits="userSpaceOnUse" cx="180" cy="250" r="140"><stop offset="0" stop-color="#fff0c4"/><stop offset="0.25" stop-color="#ffd587" stop-opacity="0.7"/><stop offset="0.6" stop-color="#e79a45" stop-opacity="0.25"/><stop offset="1" stop-color="#e79a45" stop-opacity="0"/></radialGradient><radialGradient id="a4k"><stop offset="0" stop-color="#ffd48c" stop-opacity=".5"/><stop offset=".82" stop-color="#ffcf80" stop-opacity=".62"/><stop offset=".93" stop-color="#fff0c8" stop-opacity=".8"/><stop offset="1" stop-color="#ffcf80" stop-opacity="0"/></radialGradient><radialGradient id="a4u" gradientUnits="userSpaceOnUse" cx="180" cy="232" r="92" fx="180" fy="226"><stop offset="0" stop-color="#ffdf9d"/><stop offset="0.4" stop-color="#e8953c"/><stop offset="0.8" stop-color="#8c3f14"/><stop offset="1" stop-color="#4c1f0a"/></radialGradient><linearGradient id="a4b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1d0c"/><stop offset="1" stop-color="#120803"/></linearGradient><linearGradient id="a4x" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffcf85" stop-opacity="0"/><stop offset="0.5" stop-color="#ffd898" stop-opacity="0.8"/><stop offset="1" stop-color="#ffcf85" stop-opacity="0"/></linearGradient><linearGradient id="a5s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070406"/><stop offset="0.36" stop-color="#1c080b"/><stop offset="0.55" stop-color="#6b1613"/><stop offset="0.64" stop-color="#e2452a"/><stop offset="0.67" stop-color="#ffb070"/></linearGradient><radialGradient id="a5g" gradientUnits="userSpaceOnUse" cx="180" cy="240" r="130"><stop offset="0" stop-color="#ffe3b8" stop-opacity="0.95"/><stop offset="0.25" stop-color="#ff8a4a" stop-opacity="0.55"/><stop offset="1" stop-color="#ff5a32" stop-opacity="0"/></radialGradient><linearGradient id="a5r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a1a14"/><stop offset="0.2" stop-color="#241012"/><stop offset="1" stop-color="#0c0708"/></linearGradient><linearGradient id="a5a" x1="0" y1="244" x2="0" y2="366" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff1d6"/><stop offset="0.2" stop-color="#ff6a3c" stop-opacity="0.95"/><stop offset="0.6" stop-color="#e01f1f" stop-opacity="0.75"/><stop offset="1" stop-color="#e01f1f" stop-opacity="0.1"/></linearGradient><linearGradient id="a5b" x1="0" y1="244" x2="0" y2="366" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="0.35" stop-color="#ffd9b0" stop-opacity="0.6"/><stop offset="1" stop-color="#ffd9b0" stop-opacity="0"/></linearGradient><linearGradient id="a5d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0d0c"/><stop offset="0.3" stop-color="#12080a"/><stop offset="1" stop-color="#080506"/></linearGradient><linearGradient id="a5c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a1c18"/><stop offset="0.3" stop-color="#1d0b0c"/><stop offset="1" stop-color="#070304"/></linearGradient><radialGradient id="a5h" gradientUnits="userSpaceOnUse" cx="180" cy="262" r="62"><stop offset="0" stop-color="#ff5a40" stop-opacity="0.95"/><stop offset="0.3" stop-color="#ff2a20" stop-opacity="0.5"/><stop offset="1" stop-color="#ff2a20" stop-opacity="0"/></radialGradient>
+<g id="a1"><rect width="360" height="360" fill="url(#a1s)"/>
+<ellipse cx="70" cy="120" rx="150" ry="26" fill="#02090d" opacity=".35"/><ellipse cx="300" cy="86" rx="140" ry="22" fill="#02090d" opacity=".4"/><ellipse cx="250" cy="142" rx="90" ry="9" fill="#02090d" opacity=".25"/>
+<rect y="272" width="360" height="88" fill="url(#a1w)"/><ellipse cx="118" cy="276" rx="64" ry="1.0" fill="url(#a1l)" opacity="0.75"/><ellipse cx="115" cy="284" rx="58" ry="1.2" fill="url(#a1l)" opacity="0.67"/><ellipse cx="124" cy="292" rx="52" ry="1.5" fill="url(#a1l)" opacity="0.59"/><ellipse cx="109" cy="300" rx="46" ry="1.8" fill="url(#a1l)" opacity="0.51"/><ellipse cx="130" cy="308" rx="40" ry="2.0" fill="url(#a1l)" opacity="0.43"/><ellipse cx="103" cy="316" rx="34" ry="2.2" fill="url(#a1l)" opacity="0.35"/><ellipse cx="136" cy="324" rx="28" ry="2.5" fill="url(#a1l)" opacity="0.27"/><ellipse cx="97" cy="332" rx="22" ry="2.8" fill="url(#a1l)" opacity="0.19"/>
+<circle cx="224" cy="184" r="150" fill="url(#a1h)"/>
+<path d="M224 180-20 96v104l244-12Z" fill="url(#a1b)"/><path d="M224 180l150-34v68l-150-26Z" fill="url(#a1c)"/>
+<path d="M172 274v-17l15-11 15 11v17Z" fill="#071d25"/><path d="M169 258l18-13.500 18 13.500" fill="none" stroke="#7cc8c4" stroke-opacity=".5" stroke-width="1.200"/><rect x="183" y="259" width="7" height="8" rx="1" fill="#ffd596"/>
+<path d="M216 198h16l7 78h-30Z" fill="url(#a1t)"/><path d="M214.800 212h18.500l1.200 13h-21Z" fill="#031016" opacity=".55"/><path d="M212.300 240h23.600l1.200 13h-26Z" fill="#031016" opacity=".55"/>
+<path d="M211 192h26v5h-26Z" fill="#06181f"/><rect x="216.500" y="174" width="15" height="18" rx="1.500" fill="#fffef0"/><path d="M220.500 174v18M227.500 174v18" stroke="#0a2b37" stroke-width="1" opacity=".5"/><path d="M214.500 174c1-7 5-10 9.500-10s8.500 3 9.500 10Z" fill="#06181f"/><path d="M224 164v-7" stroke="#06181f" stroke-width="1.600"/>
+<path d="M104 316c26-24 52-39 88-42h56c42 3 72 22 124 30v68H70c8-24 18-42 34-56Z" fill="url(#a1k)"/><path d="M104 316c26-24 52-39 88-42h56c42 3 72 22 124 30" fill="none" stroke="#8fd6d0" stroke-opacity=".35" stroke-width="1.200"/>
+<path d="M82 180l-5.5 16M223 206l-3.8 11M-5 276l-4.9 14M80 329l-6.1 18M312 157l-7.0 20M48 210l-8.3 24M191 245l-7.2 21M15 250l-6.7 19M106 10l-8.3 24M172 237l-8.3 24M265 304l-5.6 16M298 147l-8.6 25M328 32l-4.2 12M74 319l-5.9 17M231 99l-6.3 18M139 116l-6.7 19M215 298l-7.2 21M348 283l-9.0 26M248 54l-8.2 24M361 299l-6.6 19M265 70l-8.1 23M211 94l-3.8 11M319 327l-4.0 11M298 135l-4.3 12M103 254l-8.3 24M7 203l-3.7 11M267 109l-8.3 24M368 167l-9.0 26M109 25l-6.8 20M2 65l-5.7 17M225 52l-3.7 11M324 104l-8.8 25M335 125l-6.0 17M190 212l-6.8 20M205 205l-8.7 25M185 142l-7.5 22M81 99l-8.9 26M191 181l-3.5 10M150 191l-3.6 10M227 209l-3.8 11M232 154l-7.2 21M126 233l-7.5 22M-1 20l-7.2 21M361 83l-6.0 17M218 106l-5.5 16M110 122l-6.8 20M106 124l-7.7 22M0 188l-7.5 22M109 73l-7.9 23M82 62l-5.9 17M259 34l-5.2 15M118 275l-5.9 17M319 56l-5.3 15M240 292l-6.0 17M77 40l-6.4 18M63 266l-8.1 23M61 92l-7.9 23M237 266l-5.4 16M40 96l-7.9 23M94 114l-5.8 17M152 135l-8.6 25M50 2l-8.7 25M329 326l-5.9 17M356 306l-4.7 14M277 276l-7.1 21M190 95l-5.4 15M78 22l-6.7 19M100 267l-3.7 11M338 229l-8.6 25M335 297l-6.7 19M-5 246l-4.4 13M105 219l-6.4 18M149 310l-6.9 20M121 83l-8.2 24M174 258l-5.4 16M66 176l-8.0 23M56 261l-8.6 25M300 272l-3.5 10M232 285l-3.7 11M94 89l-6.4 18M153 156l-7.8 22M-9 18l-4.2 12M38 23l-8.9 26M319 28l-6.2 18M112 104l-5.4 16M239 194l-5.5 16M64 108l-4.1 12M204 236l-5.6 16M21 59l-5.5 16M223 258l-5.6 16" stroke="#d8fff4" stroke-opacity="0.2" stroke-width=".8" fill="none"/></g>
+<g id="a2"><rect width="360" height="360" fill="url(#a2s)"/>
+<ellipse cx="80" cy="150" rx="120" ry="7" fill="#ffb58c" opacity=".22"/><ellipse cx="250" cy="126" rx="110" ry="6" fill="#ffb58c" opacity=".16"/><ellipse cx="170" cy="176" rx="90" ry="5" fill="#ffd9b0" opacity=".28"/>
+<circle cx="184" cy="250" r="130" fill="url(#a2g)"/>
+<path d="M150 236l14-9 12 9v64h-26ZM196 230l16 10v60h-16Z" fill="url(#a2f)"/>
+<path d="M104 204l46 24v90l-46 34ZM262 208l-52 30v78l52 40Z" fill="url(#a2m)"/><path d="M100 188l54 32 3 10-57-27ZM266 192l-60 38-3 10 63-30Z" fill="#3a1427"/>
+<path d="M118 238l14 6v24l-14 1ZM224 248l14-7v28l-14 0Z" fill="url(#a2w)"/>
+<path d="M84 372V340L150 304h60l66 40v28Z" fill="#2a0f1e"/><path d="M100 366 150 306h60l54 60v6H94Z" fill="url(#a2r)"/>
+<path d="M-6 128l112 66v178H-6ZM366 136l-104 64v172h104Z" fill="url(#a2n)"/>
+<path d="M-6 104l122 74q6 4 6 12l-16 4L-6 132ZM366 112 252 184q-6 4-6 12l16 4 104-60Z" fill="#1c0a16"/><path d="M-6 104l122 74q6 4 6 12M366 112 252 184q-6 4-6 12" fill="none" stroke="#ffc391" stroke-opacity=".6" stroke-width="1.300"/>
+<path d="M22 196l34 16v52l-34-6ZM68 218l20 9v42l-20-3ZM334 206l-30 14v48l30-4ZM292 226l-16 8v38l16-2Z" fill="url(#a2w)"/><path d="M39 204v57M22 226l34 9M78 222v44M319 213v53M334 234l-30 8M284 230v41" stroke="#5a2130" stroke-width="1.600" fill="none"/>
+<path d="M112 186Q180 226 254 192" fill="none" stroke="#2a0f1e" stroke-width="1.300"/>
+<path transform="translate(140 200) scale(0.86)" d="M-11 0-17 9-12 13-10 11V31H10V11L12 13 17 9 11 0 4 2Q0 5-4 2Z" fill="#f4d6b4"/><path transform="translate(166 206.5) scale(0.8)" d="M-9 0H9L10 30H2L0 10-2 30H-10Z" fill="#7d3448"/><path transform="translate(192 206.5) scale(0.84)" d="M-12 0H12V26Q0 29-12 26Z" fill="#fff0d6"/><path transform="translate(219 201.5) scale(0.86)" d="M-11 0-17 9-12 13-10 11V31H10V11L12 13 17 9 11 0 4 2Q0 5-4 2Z" fill="#c95d5a"/></g>
+<g id="a3"><rect width="360" height="360" fill="url(#a3s)"/><rect width="360" height="360" fill="url(#a3n)"/><rect width="360" height="360" fill="url(#a3m)"/><g fill="#fff"><circle cx="163" cy="196" r="0.9" opacity="0.62"/><circle cx="308" cy="66" r="1.3" opacity="0.64"/><circle cx="221" cy="65" r="0.9" opacity="0.53"/><circle cx="33" cy="283" r="0.5" opacity="0.71"/><circle cx="143" cy="159" r="1.3" opacity="0.74"/><circle cx="224" cy="291" r="0.5" opacity="0.39"/><circle cx="68" cy="85" r="0.5" opacity="0.82"/><circle cx="117" cy="207" r="0.6" opacity="0.66"/><circle cx="231" cy="175" r="0.5" opacity="0.62"/><circle cx="100" cy="349" r="0.5" opacity="0.77"/><circle cx="113" cy="80" r="0.7" opacity="0.37"/><circle cx="203" cy="38" r="0.5" opacity="0.86"/><circle cx="139" cy="335" r="0.5" opacity="0.48"/><circle cx="334" cy="18" r="0.9" opacity="0.94"/><circle cx="143" cy="26" r="0.6" opacity="0.82"/><circle cx="97" cy="31" r="0.7" opacity="0.36"/><circle cx="148" cy="323" r="0.6" opacity="0.50"/><circle cx="36" cy="21" r="0.9" opacity="0.46"/><circle cx="201" cy="157" r="0.6" opacity="0.94"/><circle cx="277" cy="147" r="0.9" opacity="0.42"/><circle cx="151" cy="75" r="0.7" opacity="0.87"/><circle cx="351" cy="207" r="0.5" opacity="0.48"/><circle cx="142" cy="299" r="1.3" opacity="0.41"/><circle cx="356" cy="75" r="0.7" opacity="0.36"/><circle cx="220" cy="291" r="0.9" opacity="0.39"/><circle cx="32" cy="204" r="0.6" opacity="0.36"/><circle cx="133" cy="218" r="0.6" opacity="0.93"/><circle cx="174" cy="201" r="0.9" opacity="0.46"/><circle cx="55" cy="318" r="1.3" opacity="0.50"/><circle cx="68" cy="259" r="1.3" opacity="0.47"/><circle cx="342" cy="309" r="1.3" opacity="0.40"/><circle cx="17" cy="38" r="1.3" opacity="0.93"/><circle cx="86" cy="247" r="0.7" opacity="0.60"/><circle cx="326" cy="172" r="1.3" opacity="0.46"/><circle cx="259" cy="24" r="0.6" opacity="0.64"/><circle cx="235" cy="216" r="0.5" opacity="0.52"/><circle cx="330" cy="71" r="0.5" opacity="0.39"/><circle cx="148" cy="87" r="0.5" opacity="0.46"/><circle cx="133" cy="200" r="0.6" opacity="0.41"/><circle cx="50" cy="158" r="0.7" opacity="0.74"/><circle cx="249" cy="205" r="0.6" opacity="0.70"/><circle cx="332" cy="166" r="0.7" opacity="0.77"/><circle cx="347" cy="7" r="0.5" opacity="0.64"/><circle cx="263" cy="112" r="0.5" opacity="0.40"/><circle cx="197" cy="258" r="0.6" opacity="0.83"/><circle cx="329" cy="123" r="0.9" opacity="0.89"/><circle cx="314" cy="146" r="0.5" opacity="0.87"/><circle cx="206" cy="219" r="0.9" opacity="0.58"/><circle cx="4" cy="25" r="0.5" opacity="0.73"/><circle cx="358" cy="308" r="0.7" opacity="0.58"/><circle cx="265" cy="203" r="0.9" opacity="0.63"/><circle cx="195" cy="182" r="1.3" opacity="0.37"/><circle cx="216" cy="168" r="0.6" opacity="0.92"/><circle cx="41" cy="273" r="0.9" opacity="0.50"/><circle cx="4" cy="105" r="1.3" opacity="0.47"/><circle cx="61" cy="317" r="0.9" opacity="0.65"/><circle cx="87" cy="142" r="0.7" opacity="0.47"/><circle cx="155" cy="282" r="0.6" opacity="0.88"/><circle cx="138" cy="204" r="0.7" opacity="0.48"/><circle cx="48" cy="123" r="0.5" opacity="0.78"/><circle cx="342" cy="97" r="0.6" opacity="0.42"/><circle cx="170" cy="324" r="0.9" opacity="0.58"/><circle cx="187" cy="235" r="1.3" opacity="0.62"/><circle cx="27" cy="11" r="1.3" opacity="0.37"/><circle cx="255" cy="200" r="0.7" opacity="0.74"/><circle cx="203" cy="224" r="0.9" opacity="0.62"/><circle cx="9" cy="290" r="0.6" opacity="0.82"/><circle cx="287" cy="344" r="0.5" opacity="0.62"/><circle cx="227" cy="229" r="0.7" opacity="0.93"/><circle cx="246" cy="70" r="0.9" opacity="0.50"/><circle cx="257" cy="264" r="1.3" opacity="0.78"/><circle cx="64" cy="95" r="0.7" opacity="0.67"/><circle cx="341" cy="175" r="0.6" opacity="0.59"/><circle cx="285" cy="317" r="0.5" opacity="0.60"/><circle cx="321" cy="136" r="0.9" opacity="0.62"/><circle cx="225" cy="318" r="0.9" opacity="0.68"/><circle cx="235" cy="176" r="0.7" opacity="0.63"/><circle cx="234" cy="72" r="0.5" opacity="0.48"/><circle cx="324" cy="343" r="0.7" opacity="0.67"/><circle cx="285" cy="112" r="0.5" opacity="0.56"/><circle cx="30" cy="154" r="1.3" opacity="0.60"/><circle cx="99" cy="322" r="0.6" opacity="0.84"/><circle cx="23" cy="280" r="0.6" opacity="0.67"/><circle cx="247" cy="321" r="0.9" opacity="0.44"/><circle cx="186" cy="253" r="0.9" opacity="0.92"/><circle cx="177" cy="332" r="0.5" opacity="0.80"/><circle cx="158" cy="196" r="1.3" opacity="0.73"/><circle cx="188" cy="295" r="1.3" opacity="0.50"/><circle cx="242" cy="334" r="1.3" opacity="0.47"/><circle cx="306" cy="339" r="1.3" opacity="0.51"/></g>
+<g transform="rotate(-17 180 232)"><path d="M76 232A104 24.4 0 0 1 284 232" fill="none" stroke="url(#a3q)" stroke-width="3" opacity="0.5"/><path d="M64 232A116 27.3 0 0 1 296 232" fill="none" stroke="url(#a3q)" stroke-width="9" opacity="0.9"/><path d="M50 232A130 30.5 0 0 1 310 232" fill="none" stroke="url(#a3q)" stroke-width="4" opacity="0.75"/><path d="M38 232A142 33.4 0 0 1 322 232" fill="none" stroke="url(#a3q)" stroke-width="7" opacity="0.45"/></g>
+<circle cx="172" cy="224" r="104" fill="url(#a3a)"/><circle cx="180" cy="232" r="66" fill="url(#a3p)"/>
+<g transform="rotate(-17 180 232)" fill="none" stroke-linecap="round"><path d="M122 210q58 14 112-2M116 224q64 16 124 0" stroke="#fff4e2" stroke-opacity=".16" stroke-width="5"/><path d="M119 244q60 15 119 2M130 262q50 11 98 1" stroke="#0c0a3a" stroke-opacity=".22" stroke-width="6"/></g>
+<g transform="rotate(-17 180 232)"><path d="M76 232A104 24.4 0 0 0 284 232" fill="none" stroke="url(#a3r)" stroke-width="3" opacity="0.5"/><path d="M64 232A116 27.3 0 0 0 296 232" fill="none" stroke="url(#a3r)" stroke-width="9" opacity="0.9"/><path d="M50 232A130 30.5 0 0 0 310 232" fill="none" stroke="url(#a3r)" stroke-width="4" opacity="0.75"/><path d="M38 232A142 33.4 0 0 0 322 232" fill="none" stroke="url(#a3r)" stroke-width="7" opacity="0.45"/></g>
+<circle cx="296" cy="172" r="7" fill="#cfc6ff"/><circle cx="299" cy="174" r="7" fill="#12133c" opacity=".78"/></g>
+<g id="a4"><rect width="360" height="360" fill="url(#a4s)"/><circle cx="48" cy="206" r="26" fill="url(#a4k)" opacity="0.55"/><circle cx="92" cy="236" r="16" fill="url(#a4k)" opacity="0.7"/><circle cx="304" cy="196" r="30" fill="url(#a4k)" opacity="0.5"/><circle cx="272" cy="238" r="15" fill="url(#a4k)" opacity="0.75"/><circle cx="334" cy="246" r="20" fill="url(#a4k)" opacity="0.55"/><circle cx="22" cy="256" r="14" fill="url(#a4k)" opacity="0.6"/><circle cx="118" cy="190" r="9" fill="url(#a4k)" opacity="0.5"/><circle cx="246" cy="182" r="8" fill="url(#a4k)" opacity="0.5"/><circle cx="312" cy="268" r="9" fill="url(#a4k)" opacity="0.7"/><circle cx="66" cy="276" r="8" fill="url(#a4k)" opacity="0.7"/><circle cx="180" cy="250" r="140" fill="url(#a4g)"/>
+<rect y="312" width="360" height="48" fill="#1c0f07" opacity=".7"/><ellipse cx="44" cy="317" rx="34" ry="1.1" fill="url(#a4x)" opacity="0.60"/><ellipse cx="42" cy="324" rx="38" ry="1.4" fill="url(#a4x)" opacity="0.52"/><ellipse cx="47" cy="331" rx="42" ry="1.7" fill="url(#a4x)" opacity="0.44"/><ellipse cx="40" cy="338" rx="46" ry="2.0" fill="url(#a4x)" opacity="0.37"/><ellipse cx="50" cy="345" rx="50" ry="2.3" fill="url(#a4x)" opacity="0.29"/><ellipse cx="36" cy="352" rx="54" ry="2.6" fill="url(#a4x)" opacity="0.21"/><ellipse cx="96" cy="317" rx="20" ry="1.1" fill="url(#a4x)" opacity="0.70"/><ellipse cx="94" cy="324" rx="22" ry="1.4" fill="url(#a4x)" opacity="0.61"/><ellipse cx="99" cy="331" rx="25" ry="1.7" fill="url(#a4x)" opacity="0.52"/><ellipse cx="92" cy="338" rx="27" ry="2.0" fill="url(#a4x)" opacity="0.43"/><ellipse cx="102" cy="345" rx="30" ry="2.3" fill="url(#a4x)" opacity="0.34"/><ellipse cx="88" cy="352" rx="32" ry="2.6" fill="url(#a4x)" opacity="0.24"/><ellipse cx="184" cy="317" rx="72" ry="1.1" fill="url(#a4x)" opacity="1.00"/><ellipse cx="182" cy="324" rx="81" ry="1.4" fill="url(#a4x)" opacity="0.87"/><ellipse cx="187" cy="331" rx="89" ry="1.7" fill="url(#a4x)" opacity="0.74"/><ellipse cx="180" cy="338" rx="98" ry="2.0" fill="url(#a4x)" opacity="0.61"/><ellipse cx="190" cy="345" rx="107" ry="2.3" fill="url(#a4x)" opacity="0.48"/><ellipse cx="176" cy="352" rx="115" ry="2.6" fill="url(#a4x)" opacity="0.35"/><ellipse cx="274" cy="317" rx="20" ry="1.1" fill="url(#a4x)" opacity="0.70"/><ellipse cx="272" cy="324" rx="22" ry="1.4" fill="url(#a4x)" opacity="0.61"/><ellipse cx="277" cy="331" rx="25" ry="1.7" fill="url(#a4x)" opacity="0.52"/><ellipse cx="270" cy="338" rx="27" ry="2.0" fill="url(#a4x)" opacity="0.43"/><ellipse cx="280" cy="345" rx="30" ry="2.3" fill="url(#a4x)" opacity="0.34"/><ellipse cx="266" cy="352" rx="32" ry="2.6" fill="url(#a4x)" opacity="0.24"/><ellipse cx="312" cy="317" rx="40" ry="1.1" fill="url(#a4x)" opacity="0.60"/><ellipse cx="310" cy="324" rx="45" ry="1.4" fill="url(#a4x)" opacity="0.52"/><ellipse cx="315" cy="331" rx="50" ry="1.7" fill="url(#a4x)" opacity="0.44"/><ellipse cx="308" cy="338" rx="54" ry="2.0" fill="url(#a4x)" opacity="0.37"/><ellipse cx="318" cy="345" rx="59" ry="2.3" fill="url(#a4x)" opacity="0.29"/><ellipse cx="304" cy="352" rx="64" ry="2.6" fill="url(#a4x)" opacity="0.21"/><path d="M77 318l-3.2 12M261 28l-3.8 14M375 69l-5.5 20M167 150l-4.8 18M64 274l-3.1 11M80 7l-3.8 14M147 298l-4.3 16M34 85l-7.0 26M14 205l-4.3 16M244 112l-5.7 21M182 214l-6.6 24M214 47l-3.0 11M354 161l-3.5 13M354 191l-5.8 22M329 94l-4.2 16M328 45l-6.0 22M28 228l-5.7 21M356 278l-4.9 18M66 50l-5.0 18M186 24l-6.6 24M185 231l-3.6 14M84 4l-4.2 15M93 140l-4.3 16M311 294l-3.4 13M143 55l-5.5 21M365 67l-6.0 22M106 4l-6.0 22M122 56l-4.6 17M79 135l-4.6 17M151 194l-3.9 15M27 28l-3.2 12M191 119l-6.2 23M184 234l-6.9 26M14 6l-3.3 12M139 189l-5.9 22M125 318l-2.7 10M312 69l-6.5 24M3 319l-6.0 22M371 191l-3.5 13M363 146l-3.1 11M223 164l-4.7 18M49 40l-5.2 19M164 42l-4.6 17M269 236l-4.7 18M142 119l-3.7 14M66 147l-3.2 12M269 234l-5.3 20M-1 120l-4.6 17M26 319l-5.9 22M183 233l-3.6 13M78 173l-5.9 22M239 2l-5.3 20M340 245l-6.7 25M368 74l-4.0 15M201 322l-4.3 16M352 281l-4.9 18M231 316l-6.1 23M104 279l-3.5 13M132 316l-6.3 24M110 96l-5.3 20M314 226l-6.7 25M270 271l-5.3 20M129 141l-4.8 18M194 277l-3.9 14M16 242l-3.9 14M152 39l-6.3 23M95 96l-6.2 23M184 92l-6.5 24M149 119l-6.9 25M294 247l-3.8 14M303 197l-6.3 23M132 258l-6.1 23M139 216l-6.1 22M372 304l-6.1 23M43 201l-5.6 21M24 153l-6.4 24M339 305l-3.1 11M224 285l-5.5 20M113 13l-6.7 25M321 216l-4.3 16M309 269l-5.8 22M221 105l-4.0 15M128 108l-4.9 18M34 238l-4.2 16M51 84l-4.4 16M156 258l-3.1 12M76 97l-3.5 13M279 36l-2.9 11M204 243l-6.2 23M205 108l-6.5 24M273 158l-5.1 19M350 329l-6.7 25M41 108l-4.4 17M55 251l-3.0 11M332 193l-5.3 20M150 309l-5.2 19M335 304l-5.7 21M369 162l-4.3 16M315 174l-4.0 15M252 157l-3.2 12M313 165l-6.9 26M195 309l-3.9 15M74 174l-6.0 22M308 214l-3.2 12M142 12l-4.3 16M354 115l-5.7 21M229 47l-5.7 21M21 61l-5.2 19M39 318l-4.5 17M233 318l-3.2 12M375 13l-5.3 20M243 325l-4.2 16M355 215l-4.7 18M55 78l-4.3 16M123 123l-6.2 23M134 207l-2.9 11M44 234l-6.5 24M111 11l-3.7 14M129 121l-5.1 19M106 214l-6.1 23" stroke="#ffe9bd" stroke-opacity="0.34" stroke-width=".8" fill="none"/>
+<path d="M184 232v36" stroke="#1a0c05" stroke-width="2.200"/>
+<path d="M92 234c2-46 44-78 92-80 48 2 88 34 92 80-9-9-22-9-31 0-9-10-24-10-31 0-9-10-24-10-30 0-7-10-21-10-31 0-8-10-22-10-30 0-9-9-22-9-31 0Z" fill="url(#a4u)"/><path d="M184 154c-30 14-54 42-61 80M184 154c-16 18-28 46-30 80M184 154v80M184 154c16 18 28 46 30 80M184 154c30 14 54 42 61 80" fill="none" stroke="#5a260c" stroke-opacity=".55" stroke-width="1.200"/><path d="M92 234c2-46 44-78 92-80 48 2 88 34 92 80" fill="none" stroke="#fff0c4" stroke-opacity=".7" stroke-width="1.300"/><path d="M184 154v-9" stroke="#1a0c05" stroke-width="2.400" stroke-linecap="round"/>
+<path d="M134 316c-2-34 2-52 8-57 5-4 9-5 14-6a12 12 0 1 1 15 0c6 1 11 4 13 9 3 10 3 26 2 54ZM186 316c-1-34 0-58 6-64 4-3 8-4 12-5a12 12 0 1 1 14 0c7 1 13 4 16 9 5 10 7 30 6 60Z" fill="url(#a4b)"/><path d="M142 260c-6 6-9 26-8 56M233 257c6 10 8 34 7 59" fill="none" stroke="#ffd790" stroke-opacity=".7" stroke-width="1.300"/></g>
+<g id="a5"><rect width="360" height="360" fill="url(#a5s)"/><circle cx="180" cy="240" r="130" fill="url(#a5g)"/>
+<path d="M-4 200 128 218v28H-4ZM364 196 232 218v28h132Z" fill="#16080a"/><g fill="#ffd9ae" opacity=".55"><circle cx="8" cy="214.0" r="1.100"/><circle cx="8" cy="221.0" r="1.100"/><circle cx="19" cy="213.4" r="1.100"/><circle cx="19" cy="220.4" r="1.100"/><circle cx="30" cy="212.8" r="1.100"/><circle cx="30" cy="219.8" r="1.100"/><circle cx="41" cy="212.2" r="1.100"/><circle cx="41" cy="219.2" r="1.100"/><circle cx="52" cy="211.6" r="1.100"/><circle cx="52" cy="218.6" r="1.100"/><circle cx="63" cy="211.0" r="1.100"/><circle cx="63" cy="218.0" r="1.100"/><circle cx="74" cy="210.4" r="1.100"/><circle cx="74" cy="217.4" r="1.100"/><circle cx="85" cy="209.8" r="1.100"/><circle cx="85" cy="216.8" r="1.100"/><circle cx="96" cy="209.2" r="1.100"/><circle cx="96" cy="216.2" r="1.100"/><circle cx="107" cy="208.6" r="1.100"/><circle cx="107" cy="215.6" r="1.100"/><circle cx="118" cy="208.0" r="1.100"/><circle cx="118" cy="215.0" r="1.100"/><circle cx="352" cy="210.0" r="1.100"/><circle cx="352" cy="217.0" r="1.100"/><circle cx="341" cy="209.6" r="1.100"/><circle cx="341" cy="216.6" r="1.100"/><circle cx="330" cy="209.2" r="1.100"/><circle cx="330" cy="216.2" r="1.100"/><circle cx="319" cy="208.8" r="1.100"/><circle cx="319" cy="215.8" r="1.100"/><circle cx="308" cy="208.4" r="1.100"/><circle cx="308" cy="215.4" r="1.100"/><circle cx="297" cy="208.0" r="1.100"/><circle cx="297" cy="215.0" r="1.100"/><circle cx="286" cy="207.6" r="1.100"/><circle cx="286" cy="214.6" r="1.100"/><circle cx="275" cy="207.2" r="1.100"/><circle cx="275" cy="214.2" r="1.100"/><circle cx="264" cy="206.8" r="1.100"/><circle cx="264" cy="213.8" r="1.100"/><circle cx="253" cy="206.4" r="1.100"/><circle cx="253" cy="213.4" r="1.100"/><circle cx="242" cy="206.0" r="1.100"/><circle cx="242" cy="213.0" r="1.100"/></g>
+<path d="M30 200v-46M318 198v-50" stroke="#16080a" stroke-width="2.500"/><path d="M18 150h24v8H18ZM306 144h24v8h-24Z" fill="#fff4dc"/>
+<path d="M-4 238c60-5 120-5 180-2s130 0 188-2v20H-4Z" fill="#100607"/>
+<rect y="250" width="360" height="110" fill="url(#a5d)"/><path d="M168 242h24c40 24 110 70 220 130H-52C58 312 128 266 168 242Z" fill="url(#a5r)"/>
+<path d="M150 262C110 290 40 330-40 372h34C54 332 118 292 154 264ZM158 268c-26 26-70 64-128 104h22c46-40 88-78 110-102Z" fill="url(#a5a)"/><path d="M210 262c40 28 110 68 190 110h-34c-60-40-124-80-160-108ZM202 268c26 26 70 64 128 104h-22c-46-40-88-78-110-102Z" fill="url(#a5a)"/>
+<path d="M140 266C90 296 10 336-60 366l6 6C20 340 96 298 143 268ZM220 266c50 30 130 70 200 100l-6 6C340 340 264 298 217 268Z" fill="url(#a5b)"/>
+<circle cx="180" cy="262" r="62" fill="url(#a5h)"/>
+<path d="M143 280c-3-10-1-20 7-25l11-14c3-3 7-4 19-4s16 1 19 4l11 14c8 5 10 15 7 25l-2 6h-13l-2-4h-40l-2 4h-13Z" fill="url(#a5c)"/><path d="M155 253l10-10c2-2 6-2.500 15-2.500s13 .5 15 2.500l10 10Z" fill="#2c0d0d"/><path d="M150 255l11-14c3-3 7-4 19-4s16 1 19 4l11 14" fill="none" stroke="#ffb88a" stroke-width="1.200" opacity=".8"/>
+<path d="M148 262h64" stroke="#ff2f25" stroke-width="4.500" stroke-linecap="round"/><path d="M149 262h14M197 262h14" stroke="#fff0e2" stroke-width="2.400" stroke-linecap="round"/></g></defs>
+</svg>
+<div id="app">
+  <div id="scroll"></div>
+  <div class="under"></div>
+  <nav class="nav" id="nav" aria-label="主导航"></nav>
+  <div id="overlay"></div>
+  <div id="toast" role="status"></div>
+</div>
+<script>
+/* ---------- 基础 ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NOW = 18*60+20;                       // 演示时间 18:20（绵阳，周六）
+const DAYS = [{label:'今天',dl:'12/26 周六'},{label:'明天',dl:'12/27 周日'},{label:'后天',dl:'12/28 周一'}];
+const SLOTS = ['09:40','11:10','12:50','14:30','16:05','17:45','19:20','20:55','22:10'];
+const CITIES = ['绵阳','德阳','宜宾','南充','泸州'];
+const tm = t => (+t.slice(0,2))*60 + (+t.slice(3,5));
+const stars = r => { const n = Math.round(r/2); return `<span class="stars" role="img" aria-label="${n} 星，共 5 星">${[1,2,3,4,5].map(i => ic('star-on', i<=n ? 'lit' : '')).join('')}</span>`; };
+const ic = (k, c='') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${k}"/></svg>`;
+const tb = (t, r='', c='') => `<header class="topbar ${c}"><button class="round" data-a="back" aria-label="返回">${ic('left')}</button><h1>${t}</h1><div class="end">${r}</div></header>`;
+function fmtCD(ms){ if (ms<=0) return '已开场'; const t=Math.floor(ms/1000); const p=n=>String(n).padStart(2,'0'); return `${p(Math.floor(t/3600))}:${p(Math.floor(t%3600/60))}:${p(t%60)}`; }
+function hsh(s){ let h=2166136261; for (const c of s){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return (h>>>0)%100; }
+
+/* ---------- 数据 ---------- */
+const MOVIES = [
+ {id:1,title:'长夜灯塔',genre:'悬疑 / 剧情',len:128,rating:8.6,votes:'18.2万',want:12480,year:2026,dir:'林知远',cast:['周见','苏禾','陈野'],glow:'#3fa3ae',sky:'#04131a',
+  syn:'暴雨夜，海边灯塔的守夜人在旧仓库里发现一封二十年前寄出却从未送达的信。信里提到的名字，和他失踪的妹妹一模一样。他只能沿着灯塔的光，一步步走回那个没有说完的夜晚。'},
+ {id:2,title:'山河小巷',genre:'喜剧 / 生活',len:105,rating:8.1,votes:'9.6万',want:9320,year:2026,dir:'赵小满',cast:['韩木','唐远','许安'],glow:'#e0786a',sky:'#1d0d1c',
+  syn:'一条老巷子即将拆迁，五个住了几十年的邻居决定用最后一个月，拍一部只属于自己的电影。笑声和争吵混在一起，巷子里的故事一件件被翻出来。'},
+ {id:3,title:'星海回声',genre:'科幻 / 冒险',len:139,rating:8.9,votes:'25.6万',want:25610,year:2026,dir:'沈执',cast:['乔宁','梁昼','顾安'],glow:'#8a83ee',sky:'#05060f',
+  syn:'深空信号抵达地球，人类第一次听见来自另一个宇宙的回答。一支跨国小队必须在信号消散前，读懂它说的每一个字。'},
+ {id:4,title:'雨季里的信',genre:'爱情 / 文艺',len:112,rating:7.8,votes:'7.3万',want:7340,year:2026,dir:'方雨桐',cast:['李晚','程默','吴桐'],glow:'#e2a04e',sky:'#140b06',
+  syn:'梅雨季，两个素不相识的人共用一把伞。他们把没说完的话写进旧信里，一直到雨停。'},
+ {id:5,title:'寂静赛道',genre:'动作 / 竞技',len:118,rating:8.4,votes:'11.0万',want:11035,year:2026,dir:'段飞',cast:['石川','江燃','老周'],glow:'#e8452f',sky:'#070406',
+  syn:'一场没有观众的夜间赛车，车手要在最后一圈证明，速度之外还有他必须守住的东西。'}
+];
+const MOVIE = Object.fromEntries(MOVIES.map(m => [m.id, m]));
+const CINEMAS = [
+ {id:0,name:'澜庭 IMAX 影城',area:'涪城区 长虹大道 1 号',km:1.2,tags:['IMAX','杜比全景声'],base:32},
+ {id:1,name:'星河激光影城',area:'游仙区 绵兴路 88 号',km:2.8,tags:['激光厅','儿童厅'],base:28},
+ {id:2,name:'北辰巨幕影院',area:'涪城区 富乐路 36 号',km:3.6,tags:['巨幕','杜比全景声'],base:36},
+ {id:3,name:'嘉宁情侣影城',area:'高新区 科创街 12 号',km:5.4,tags:['情侣厅','4DX'],base:30},
+ {id:4,name:'小河口文艺影院',area:'涪江北岸 滨河路 9 号',km:7.9,tags:['小厅','放映会'],base:25}
+];
+const CIN = Object.fromEntries(CINEMAS.map(c => [c.id, c]));
+const SESS = [];
+for (let d=0; d<3; d++) for (const c of CINEMAS) SLOTS.forEach((t,i) => {
+  SESS.push({id:`c${c.id}d${d}${t.replace(':','')}`, cid:c.id, mid:((c.id*3+i+d*2)%5)+1, day:d, time:t,
+    hall:`${((i+c.id)%6)+1}号厅`, price:c.base+[0,8,16][i%3]});
+});
+const SESS_MAP = Object.fromEntries(SESS.map(s => [s.id, s]));
+const RECS = [
+ {mid:3,why:'你最近常看科幻，附近 3 家影院今晚都有巨幕场次，口碑稳定，适合一个人安静看完。'},
+ {mid:5,why:'节奏紧凑、两小时出头，今晚 19:20 就能开场，下班后直接去看很合适。'},
+ {mid:1,why:'雨夜氛围拉满的悬疑片，评分一直很稳，周末跟朋友一起看最合适。'}
+];
+const COUPONS = [
+ {id:'none',name:'不使用优惠券',min:0,off:0,exp:''},
+ {id:'c80',name:'满 80 减 15',min:80,off:15,exp:'12/31 到期'},
+ {id:'c50',name:'满 50 减 10',min:50,off:10,exp:'01/05 到期'},
+ {id:'c5',name:'无门槛 5 元券',min:0,off:5,exp:'长期有效'}
+];
+const SNACKS = [
+ {k:'pop',name:'经典爆米花桶',sub:'焦糖 / 原味 中桶',price:32},
+ {k:'cola',name:'双人可乐套餐',sub:'2 杯大杯可乐 + 1 份薯片',price:46}
+];
+const PAYS = [{id:'wx',name:'微信支付'},{id:'ali',name:'支付宝'},{id:'bal',name:'会员余额',sub:'余额 ¥120.00'}];
+const COMS = [
+ ['看片的阿橙',5,'结尾那个镜头直接把我看哭了，画面很干净。',238],
+ ['雨天不带伞',4,'节奏偶尔慢，但演员状态很稳，值得进影院看。',97],
+ ['放映室常客',5,'音效很好，建议选中间靠后的情侣座。',61],
+ ['周末去看看',3,'剧情有点绕，二刷会更有感觉。',24],
+ ['小县城影迷',4,'家门口的影院也能有这么好的声音，很满意。',45]
+];
+
+/* 座位：A-G 排每排 10 座，H 排 5 个情侣座（每个占两格，按双人价加 10 元） */
+const ROWS = [];
+'ABCDEFG'.split('').forEach(r => ROWS.push({r, units:Array.from({length:10},(_,i)=>({id:r+(i+1), row:r, cells:[r+(i+1)], label:`${r}排${i+1}座`, n:1, pair:false}))}));
+ROWS.push({r:'H', units:[1,3,5,7,9].map(i=>({id:`H${i}-H${i+1}`, row:'H', cells:[`H${i}`,`H${i+1}`], label:`H排${i}-${i+1}座`, n:2, pair:true}))});
+const UNIT = {};
+ROWS.forEach(rw => rw.units.forEach(u => UNIT[u.id] = u));
+
+/* ---------- 状态 ---------- */
+const S = {
+  tab:'home', view:'home', hist:[], city:'绵阳', q:'', day:0, mid:3, rec:0,
+  sessId:null, seats:[], snacks:{pop:0,cola:0}, coupon:'none', pay:'wx', paying:false,
+  cinemaOpen:null, wish:{3:true,5:true}, booked:{c1d02055:['G4','G5']},
+  ticketId:null, ticketTab:'pending', sheet:null,
+  settings:{remind:true,notify:true,pushMovie:false,wifi:true},
+  level:{lv:3,pts:1280,next:1500},
+  bookings:[
+    {id:'KC100231',mid:SESS_MAP.c1d02055.mid,cid:1,day:0,dl:'12/26 周六',time:'20:55',hall:'3号厅',labels:['G排4座','G排5座'],cells:['G4','G5'],count:2,pay:88,code:'583210',showAt:Date.now()+(2*60+37)*60000,status:'pending'},
+    {id:'KC099812',mid:1,cid:0,day:0,dl:'12/19 周六',time:'19:20',hall:'5号厅',labels:['H排3-4座','H排5-6座'],cells:['H3','H4','H5','H6'],count:4,pay:188,code:'',showAt:0,status:'done'},
+    {id:'KC097406',mid:5,cid:2,day:0,dl:'12/12 周六',time:'21:10',hall:'2号厅',labels:['E排7座','E排8座'],cells:['E7','E8'],count:2,pay:96,code:'',showAt:0,status:'done'},
+    {id:'KC095530',mid:2,cid:4,day:0,dl:'12/05 周六',time:'14:30',hall:'1号厅',labels:['D排9座'],cells:['D9'],count:1,pay:25,code:'',showAt:0,status:'done'}
+  ]
+};
+const FLOW = new Set(['detail','seat','order','ticket','settings']);
+
+/* ---------- 工具函数 ---------- */
+function nearby(){
+  return SESS.filter(s => s.day===0 && tm(s.time)>=NOW && tm(s.time)-NOW<=180 && CIN[s.cid].km<=5)
+    .sort((a,b) => tm(a.time)-tm(b.time) || CIN[a.cid].km-CIN[b.cid].km).slice(0,3);
+}
+function isSold(sid, cell){ return hsh(sid+cell) < 19 || (S.booked[sid]||[]).includes(cell); }
+function unitSold(u, sid){ return u.cells.some(c => isSold(sid, c)); }
+function unitPrice(u, s){ return u.pair ? s.price*2+10 : s.price; }
+function seatCount(){ return S.seats.reduce((a,id) => a+UNIT[id].n, 0); }
+function seatTotal(){ const s = SESS_MAP[S.sessId]; return S.seats.reduce((a,id) => a+unitPrice(UNIT[id], s), 0); }
+function calc(){
+  const tk = seatTotal(), n = seatCount();
+  const memberOff = Math.round(tk*0.1);
+  const ticket = tk - memberOff;
+  const snack = SNACKS.reduce((a,x) => a + S.snacks[x.k]*x.price, 0);
+  const sub = ticket + snack;
+  const cp = COUPONS.find(c => c.id===S.coupon) || COUPONS[0];
+  const cOff = (cp.id!=='none' && sub>=cp.min) ? cp.off : 0;
+  return {n, tk, memberOff, ticket, snack, sub, cOff, pay:Math.max(0, sub-cOff)};
+}
+function qrSVG(code){
+  const N = 25; let seed = 7;
+  for (const ch of code) seed = (Math.imul(seed,31) + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { seed ^= seed<<13; seed ^= seed>>>17; seed ^= seed<<5; return (seed>>>0)/4294967296; };
+  const inF = (x,y) => (x<8&&y<8) || (x>16&&y<8) || (x<8&&y>16);
+  let d = '';
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){ if (inF(x,y)) continue; if (rnd()>.5) d += `M${x} ${y}h1v1h-1z`; }
+  const fin = (x,y) => `<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#f1eeeb"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+  return `<svg viewBox="0 0 ${N} ${N}" role="img" aria-label="取票二维码" shape-rendering="crispEdges"><rect width="${N}" height="${N}" fill="#f1eeeb"/><path d="${d}" fill="#1b1718"/><g fill="#1b1718">${fin(0,0)}${fin(18,0)}${fin(0,18)}</g></svg>`;
+}
+
+/* ---------- 组件 ---------- */
+const poster = (m, w, t) => `<span class="poster" style="--w:${w}px"><svg viewBox="51 0 257 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#a${m.id}"/></svg>${t ? `<span class="pt pt${m.id}" aria-hidden="true">${m.title}</span>` : ''}</span>`;
+const scene = (m, box='0 0 360 360') => `<svg class="scene" viewBox="${box}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#a${m.id}"/></svg>`;
+const yen = (n, c='') => `<span class="yen ${c}"><small>¥</small>${n}</span>`;
+const score = r => `<span class="score">${ic('star-on')}${r}</span>`;
+const seg = btns => `<div class="seg">${btns.map(([on, attrs, label]) => `<button aria-pressed="${on}" ${attrs}>${label}</button>`).join('')}</div>`;
+const choice = (on, attrs, title, sub) => `<button class="row" role="radio" aria-checked="${on}" ${attrs}><span class="grow"><span class="t">${title}</span>${sub ? `<span class="s" style="display:block">${sub}</span>` : ''}</span><span class="tick">${ic('check')}</span></button>`;
+const filmLine = m => `${m.genre}&ensp;${score(m.rating)}`;
+/* 前排椅背：远处一排小，近处一排大，椅背上沿接住银幕的光 */
+const CHAIRS = (() => {
+  const back = (x, y, w, r) => `M${x} 70V${y+r}Q${x} ${y} ${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V70Z`;
+  const line = (w, gap, y, r, bow) => { let d = ''; for (let x = 225-w/2; x > -w; x -= w+gap) d = back(x, y+bow*((x+w/2-225)/225)**2, w, r) + d; for (let x = 225+w/2+gap; x < 450; x += w+gap) d += back(x, y+bow*((x+w/2-225)/225)**2, w, r); return d; };
+  return `<svg class="chairs" viewBox="0 0 450 66" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--glow)"/><stop offset=".5" stop-color="var(--glow)" stop-opacity="0"/></linearGradient><linearGradient id="bk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2527"/><stop offset=".6" stop-color="#0f0d0e"/></linearGradient><linearGradient id="bk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d191b"/><stop offset=".55" stop-color="#0f0d0e"/></linearGradient><linearGradient id="bk3" gradientUnits="userSpaceOnUse" x1="0" y1="22" x2="0" y2="42"><stop offset="0" stop-color="#0f0d0e" stop-opacity="0"/><stop offset="1" stop-color="#0f0d0e"/></linearGradient></defs><path d="M0 22H450V70H0Z" fill="url(#bk3)"/><path d="${line(29,5,6,9,-3)}" fill="url(#bk1)" stroke="url(#rim)" stroke-width="1.1"/><path d="${line(49,8,24,15,-4)}" fill="url(#bk2)" stroke="url(#rim)" stroke-width="1.3"/></svg>`;
+})();
+
+/* ---------- 视图 ---------- */
+function vipCard(home){
+  const pct = Math.min(100, S.level.pts/S.level.next*100);
+  const inner = `<i class="grain"></i>
+      <span class="between"><span class="t">金卡会员 · Lv.${S.level.lv}</span><span class="s">积分 <span class="n">${S.level.pts.toLocaleString()}</span></span></span>
+      ${home ? '<span class="name">影迷小禾</span>' : '<span class="perks"><span>9 折观影</span><span>每月 2 张小食券</span><span>生日免票</span></span>'}
+      <span class="bar2"><i style="width:${pct}%"></i></span>
+      <span class="between s"><span>距 Lv.${S.level.lv+1} 还差 ${S.level.next-S.level.pts} 积分</span><span>${home ? '9 折 · 小食券 ×2' : Math.round(pct)+'%'}</span></span>`;
+  return home ? `<button class="vip" data-a="tab" data-t="me">${inner}</button>` : `<div class="vip">${inner}</div>`;
+}
+function vHome(){
+  const rec = RECS[S.rec], rm = MOVIE[rec.mid], soon = nearby(), searching = !!S.q.trim();
+  const body = searching ? '' : `
+    <div class="pick" data-a="detail" data-m="${rm.id}">
+      <div class="between"><div class="grow"><div class="name">${rm.title}</div><div class="s">${filmLine(rm)}</div></div><button class="btn" data-a="detail" data-m="${rm.id}">查看场次</button></div>
+      <p>${rec.why}</p>
+    </div>
+
+    <div class="sec"><h2>今天在映</h2><span>共 ${MOVIES.length} 部</span></div>
+    <div class="shelf">${MOVIES.map(m => `<button class="film" data-a="detail" data-m="${m.id}">${poster(m, 114, true)}<span class="t">${m.title}</span><span class="s">${score(m.rating)}&ensp;${m.genre.split(' / ')[0]}</span></button>`).join('')}</div>
+
+    <div class="sec"><h2>附近马上开场</h2><span>${soon.length} 场 · 5 公里内</span></div>
+    ${soon.length ? `<div class="group">${soon.map(s => `<button class="row" data-a="sess" data-s="${s.id}">
+      <span class="when"><span class="n">${s.time}</span><span class="s">还有 ${tm(s.time)-NOW} 分钟</span></span>
+      <span class="grow"><span class="t">${MOVIE[s.mid].title}</span><span class="s" style="display:block">${CIN[s.cid].name}</span><span class="s" style="display:block">${s.hall} · ${CIN[s.cid].km} km</span></span>
+      ${yen(s.price)}</button>`).join('')}</div>` : '<div class="group empty">附近暂时没有马上开场的场次</div>'}
+
+    <div class="sec"><h2>我的会员</h2><button class="more" data-a="tab" data-t="me">详情${ic('right')}</button></div>
+    ${vipCard(true)}
+
+    <div class="sec"><h2>我的优惠券</h2><button class="more" data-a="toast" data-msg="下单时可在确认页选用">用法${ic('right')}</button></div>
+    <div class="shelf">${COUPONS.slice(1).map(c => `<button class="stub cp" data-a="toast" data-msg="下单时可在确认页选用"><span>${yen(c.off,'big')}<span class="s">${c.min ? `满${c.min}可用` : '无门槛'}</span></span><span><span class="t ell">${c.name}</span><span class="s">${c.exp}</span></span></button>`).join('')}</div>`;
+  return `
+    <div class="hall${searching ? ' bare' : ''}">
+      ${searching ? '' : scene(rm) + '<i class="shade"></i>' + CHAIRS}
+      <div class="bar">
+        <div class="side"><button class="cap" data-a="city">${ic('pin-on')}<span>${esc(S.city)}</span>${ic('down')}</button></div>
+        <div class="mark">开场<small>KAICHANG</small></div>
+        <div class="side r"><button class="round" data-a="toast" data-msg="暂无新消息" aria-label="消息">${ic('bell')}</button></div>
+      </div>
+      <h1 class="title">今晚看什么</h1>
+      <div class="s">${esc(S.city)} · 18:20 · 离开场还有时间</div>
+      <label class="search">${ic('search')}<input id="q" value="${esc(S.q)}" placeholder="搜片名、影院、演员" autocomplete="off" enterkeyhint="search"></label>
+      ${searching ? '' : `<div class="sec"><h2>AI 为你推荐</h2><button class="cap sm" data-a="rec">${ic('refresh')}换一部</button></div>`}
+    </div>
+    ${searchHTML()}
+    ${body}`;
+}
+function searchHTML(){
+  const q = S.q.trim(); if (!q) return '';
+  const ms = MOVIES.filter(m => [m.title,m.genre,m.dir,...m.cast].some(x => x.includes(q)));
+  const cs = CINEMAS.filter(c => c.name.includes(q) || c.area.includes(q));
+  if (!ms.length && !cs.length) return `<div class="group empty mt16">没有找到相关内容，换个词试试</div>`;
+  return `<div class="group mt16">
+    ${ms.map(m => `<button class="row" style="--in:74px" data-a="detail" data-m="${m.id}">${poster(m, 44)}<span class="grow"><span class="t">${m.title}</span><span class="s" style="display:block">${filmLine(m)}</span></span>${ic('right','chev')}</button>`).join('')}
+    ${cs.map(c => `<button class="row" style="--in:74px" data-a="tab" data-t="cinema"><span class="tile" style="width:44px;height:44px">${ic('cinema-on')}</span><span class="grow"><span class="t">${c.name}</span><span class="s" style="display:block">${c.area}</span></span>${ic('right','chev')}</button>`).join('')}
+  </div>`;
+}
+function sessRow(s){
+  const past = s.day===0 && tm(s.time)<NOW;
+  return `<button class="row" ${past ? 'disabled' : `data-a="sess" data-s="${s.id}"`}><span class="n">${s.time}</span><span class="grow ell"><span class="t">${MOVIE[s.mid].title}</span>&ensp;<span class="s">${s.hall}</span></span>${yen(s.price)}</button>`;
+}
+function sessBtn(s){
+  const past = s.day===0 && tm(s.time)<NOW;
+  return `<button class="sb" ${past ? 'disabled' : `data-a="sess" data-s="${s.id}"`}><span class="n">${s.time}</span><span class="s">${s.hall}</span>${yen(s.price)}</button>`;
+}
+function cinemaCard(c){
+  const min = Math.min(...SESS.filter(s => s.cid===c.id).map(s => s.price));
+  const day = SESS.filter(s => s.cid===c.id && s.day===S.day).sort((a,b) => tm(a.time)-tm(b.time));
+  const next = day.find(s => S.day>0 || tm(s.time)>=NOW);
+  const open = S.cinemaOpen===c.id;
+  return `<section class="cin">
+    <button class="stub" data-a="cinema" data-c="${c.id}" aria-expanded="${open}">
+      <span><span class="name">${c.name}</span><span class="s"><span style="color:var(--ink)">${c.km} km</span>&ensp;${c.area}</span>
+        <span class="tags">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}</span>
+        <span class="go">${next ? `下一场 <span class="n">${next.time}</span>` : '该日已无可选场次'}${ic('down')}<span class="hide">${open ? '收起场次' : '点开查看场次'}</span></span></span>
+      <span><span class="s">最低价</span><span style="white-space:nowrap">${yen(min,'big')} <span class="s">起</span></span></span>
+    </button>
+    ${open ? `<div class="group">${day.map(sessRow).join('') || '<div class="empty">该日暂无排片</div>'}</div>` : ''}
+  </section>`;
+}
+function vCinema(){
+  const list = [...CINEMAS].sort((a,b) => a.km-b.km);
+  return `<i class="light"></i><h1 class="title">影院</h1>
+    <div class="s">${esc(S.city)} · 按距离排序 · 最低价为所选日期起</div>
+    <div class="mt16">${seg(DAYS.map((d,i) => [S.day===i, `data-a="cday" data-d="${i}"`, `${d.label} ${d.dl.slice(0,5)}`]))}</div>
+    <div class="mt16">${list.map(cinemaCard).join('')}</div>`;
+}
+function emptyBox(t, s){ return `<div class="group empty"><b>${t}</b>${s}</div>`; }
+function pendRow(b){
+  const m = MOVIE[b.mid], c = CIN[b.cid];
+  return `<button class="tk" data-a="ticket" data-id="${b.id}">
+    <span class="art">${scene(m,'0 158 360 154')}<span class="between" style="justify-content:flex-end"><span class="pill">待使用</span></span><span><span class="name">${m.title}</span><span class="s">${c.name}</span></span></span>
+    <span class="up" style="display:block"><span class="between"><span><span class="s">${b.dl}</span><span class="n" style="display:block">${b.time}</span></span><span style="text-align:right"><span class="s">${b.count} 张 · ${b.hall}</span><span class="t" style="display:block;font-size:var(--h);line-height:1.6">${b.labels.join('&ensp;')}</span></span></span></span>
+    <span class="down between" style="padding-block:14px"><span style="display:flex;align-items:center;gap:8px">${ic('timer-on')}<span class="t" data-cd="${b.showAt}" style="font-variant-numeric:tabular-nums">${fmtCD(b.showAt-Date.now())}</span></span>${ic('right')}</span>
+  </button>`;
+}
+function doneRow(b){
+  const m = MOVIE[b.mid], c = CIN[b.cid];
+  return `<div class="row" style="--in:82px">${poster(m, 52)}
+    <div class="grow"><div class="t">${m.title}</div><div class="s ell">${c.name}</div><div class="s">${b.dl} ${b.time} · ${b.count} 张</div></div>
+    <span class="s">已观看</span></div>`;
+}
+function vTickets(){
+  const pend = S.bookings.filter(b => b.status==='pending'), done = S.bookings.filter(b => b.status==='done');
+  const list = S.ticketTab==='pending'
+    ? (pend.map(pendRow).join('') || emptyBox('还没有待使用的电子票', '在首页挑一部片子，选座很快'))
+    : (done.length ? `<div class="group">${done.map(doneRow).join('')}</div>` : emptyBox('还没有看过的电影', '看完的电影会留在这里'));
+  return `<i class="light"></i><h1 class="title">票夹</h1>
+    <div class="s">${pend.length} 张待使用 · 已看过 ${done.length} 部</div>
+    <div class="mt16">${seg([[S.ticketTab==='pending', 'data-a="tseg" data-t="pending"', `待使用 ${pend.length}`],[S.ticketTab==='done', 'data-a="tseg" data-t="done"', `已看过 ${done.length}`]])}</div>
+    <div class="mt16">${list}</div>`;
+}
+function menuRow(icon, title, sub, attrs){ return `<button class="row" style="--in:70px" ${attrs}><span class="tile">${ic(icon)}</span><span class="grow"><span class="t">${title}</span><span class="s" style="display:block">${sub}</span></span>${ic('right','chev')}</button>`; }
+function vMe(){
+  const wl = MOVIES.filter(m => S.wish[m.id]);
+  return `<i class="light"></i><div class="me">
+      <div class="avatar">禾</div>
+      <div class="grow"><h1 class="title">影迷小禾</h1><div class="s">${esc(S.city)} · 开场会员 2 年</div></div>
+      <button class="round" data-a="settings" aria-label="设置">${ic('gear')}</button>
+    </div>
+    ${vipCard(false)}
+    <div class="stats">
+      <div><b>${23+S.bookings.filter(b=>b.status==='done').length}</b><span class="s">看过的片</span></div>
+      <div><b>${S.level.pts.toLocaleString()}</b><span class="s">积分</span></div>
+      <div><b>${COUPONS.length-1}</b><span class="s">优惠券</span></div>
+    </div>
+    <div class="sec"><h2>想看的片子</h2><span>${wl.length} 部</span></div>
+    ${wl.length ? `<div class="group">${wl.map(m => `<div class="row" style="--in:82px">${poster(m, 52)}<div class="grow"><div class="t">${m.title}</div><div class="s">${filmLine(m)}</div></div><button class="round" style="color:var(--love);background:none;box-shadow:none;margin-right:-10px;backdrop-filter:none;-webkit-backdrop-filter:none" data-a="wish" data-m="${m.id}" aria-label="取消想看">${ic('heart-on')}</button></div>`).join('')}</div>` : emptyBox('还没有想看的片子', '在详情页点“想看”，会出现在这里')}
+    <div class="sec"><h2>更多</h2></div>
+    <div class="group">
+      ${menuRow('receipt-on','我的订单','票夹里的全部电子票','data-a="tab" data-t="tickets"')}
+      ${menuRow('sliders-on','观影偏好','常去影院、喜欢的类型','data-a="toast" data-msg="已保存为观影偏好"')}
+      ${menuRow('gear-on','设置','提醒、推送与缓存','data-a="settings"')}
+    </div>`;
+}
+function vDetail(){
+  const m = MOVIE[S.mid], wished = !!S.wish[m.id], day = S.day;
+  const cs = CINEMAS.map(c => ({c, list:SESS.filter(s => s.cid===c.id && s.mid===m.id && s.day===day).sort((a,b) => tm(a.time)-tm(b.time))})).filter(x => x.list.length);
+  const coms = [0,1,2].map(i => COMS[(i+m.id)%COMS.length]);
+  return tb(m.title, `<button class="cap" data-a="toast" data-msg="分享链接已复制">分享</button>`, 'clear') + `
+    <div class="hero">${scene(m)}
+      <div class="name">${m.title}</div>
+      <div class="tags mt12">${m.genre.split(' / ').map(g => `<span class="tag">${g}</span>`).join('')}</div>
+      <div class="rate"><span class="n">${m.rating.toFixed(1)}</span><div>${stars(m.rating)}<div class="s">${m.votes} 人评分</div></div></div>
+    </div>
+    <div class="fl">
+    <dl class="facts">
+      <div><dt>时长</dt><dd>${m.len} 分钟</dd></div><div><dt>类型</dt><dd>${m.genre}</dd></div><div><dt>导演</dt><dd>${m.dir}</dd></div><div><dt>上映</dt><dd>${m.year}</dd></div>
+    </dl>
+    <div class="cast"><span class="s">主演</span>${m.cast.map(n => `<span class="t">${n}</span>`).join('')}</div>
+
+    <div class="sec"><h2>剧情</h2></div>
+    <p class="say">${m.syn}</p>
+
+    <div class="group pad between mt16">
+      <div><div><b class="n">${(m.want+(wished?1:0)).toLocaleString()}</b> 人想看</div><div class="s">想看的片子会出现在“我的”里</div></div>
+      <button class="btn soft" style="height:44px;padding:0 16px" data-a="wish" data-m="${m.id}" aria-pressed="${wished}"><span style="display:flex;${wished ? 'color:var(--love)' : ''}">${ic(wished ? 'heart-on' : 'heart')}</span>${wished?'已想看':'想看'}</button>
+    </div>
+
+    <div class="sec"><h2>观众评论</h2><span>${(m.want/120|0)} 条</span></div>
+    <div class="group">${coms.map(c => `<div class="talk">
+      <div class="between"><div style="display:flex;align-items:center;gap:10px"><span class="face">${c[0][0]}</span><div><div class="t">${c[0]}</div>${stars(c[1]*2)}</div></div><span class="s score">${ic('heart')}${c[3]}</span></div>
+      <p>${c[2]}</p>
+    </div>`).join('')}</div>
+
+    <div class="sec"><h2>选日期和场次</h2></div>
+    ${seg(DAYS.map((d,i) => [S.day===i, `data-a="day" data-d="${i}" style="padding:7px 0;border-radius:18px"`, `${d.label}<span>${d.dl}</span>`])).replace('class="seg"','class="seg" style="border-radius:21px"')}
+    ${cs.map(({c,list}) => `<div class="group pad mt12"><div class="between"><span class="t">${c.name}</span><span class="s">${c.km} km</span></div><div class="slots">${list.map(sessBtn).join('')}</div></div>`).join('') || '<div class="group empty mt12">这一天暂时没有排片</div>'}
+  </div>`;
+}
+const filmRow = (m, c, when) => `<div style="display:flex;align-items:center;gap:14px">${poster(m, 52)}<div class="grow"><div class="t" style="font-size:var(--h)">${m.title}</div><div class="s">${c.name}</div><div class="s">${when}</div></div></div>`;
+function vSeat(){
+  const s = SESS_MAP[S.sessId], m = MOVIE[s.mid], c = CIN[s.cid];
+  const n = seatCount(), tot = seatTotal();
+  const seatBtn = u => {
+    const on = S.seats.includes(u.id);
+    if (unitSold(u, s.id)) return `<button class="st${u.pair?' pair':''} sold" disabled aria-label="${u.label}已售">${u.pair?'已售':''}</button>`;
+    return `<button class="st${u.pair?' pair':''}" data-a="seat" data-id="${u.id}" aria-label="${u.label}" aria-pressed="${on}">${u.pair ? '情侣' : on ? ic('check') : ''}</button>`;
+  };
+  const rows = ROWS.map((rw,i) => `<div class="srow" style="--far:${58-i*6}%"><span class="rl">${rw.r}</span><div class="sg">${rw.units.map(seatBtn).join('')}</div></div>`).join('');
+  const labels = S.seats.map(id => UNIT[id].label).join('、');
+  return tb('选座') + `<div class="fl">
+    ${filmRow(m, c, `${DAYS[s.day].dl} · ${s.time} · ${s.hall}`)}
+    <div class="pit">
+      <svg class="scr" viewBox="0 0 360 100" aria-hidden="true"><defs><clipPath id="scr"><path d="M10 16Q180-8 350 16L336 92Q180 74 24 92Z"/></clipPath></defs><g clip-path="url(#scr)"><use href="#a${m.id}" transform="translate(0 -172)"/></g><path d="M10 16Q180-8 350 16L336 92Q180 74 24 92Z" fill="none" stroke="#fff" stroke-opacity=".45"/></svg>
+      <div class="scrn">SCREEN</div>
+      ${rows}
+    </div>
+    <div class="legend"><span><i class="lg"></i>可选</span><span><i class="lg on"></i>已选</span><span><i class="lg sold"></i>已售</span><span><i class="lg pr"></i>情侣座（双人价 +10）</span></div>
+    <div class="sec" style="margin:20px 0 4px"><h2>已选座位</h2></div>
+    <div style="${labels ? '' : 'color:var(--ink-2)'}">${labels || '还没有选座，点亮想坐的位置'}</div>
+  </div>
+  <div class="foot"><div class="dock">
+    <div class="grow"><div class="s">${n ? `已选 ${n} 张票` : '请选择座位'}</div>${yen(tot,'big')}</div>
+    <button class="btn" data-a="next" ${n ? '' : 'disabled'}>下一步</button>
+  </div></div>`;
+}
+function vOrder(){
+  const s = SESS_MAP[S.sessId], m = MOVIE[s.mid], c = CIN[s.cid], x = calc();
+  const fee = (a, b) => `<div class="between" style="padding:6px 0"><span style="color:var(--ink-2)">${a}</span><span class="yen" style="font-size:var(--m)">${b}</span></div>`;
+  return tb('确认订单') + `<div class="fl">
+    ${filmRow(m, c, `${DAYS[s.day].dl} ${s.time} · ${s.hall}`)}
+    <div class="sec" style="margin-top:24px"><h2>已选座位</h2><span>${x.n} 张</span></div>
+    <div class="tags">${S.seats.map(id => `<span class="tag">${UNIT[id].label}</span>`).join('')}</div>
+
+    <div class="sec"><h2>小食套餐</h2></div>
+    <div class="group">
+      ${SNACKS.map(sn => `<div class="row" style="--in:70px">
+        <span class="tile">${ic(sn.k+'-on')}</span>
+        <div class="grow"><div class="t">${sn.name}</div><div class="s">${sn.sub}</div><div>${yen(sn.price)}</div></div>
+        <div class="step"><button data-a="snack" data-k="${sn.k}" data-d="-1" aria-label="减少">${ic('minus')}</button><b>${S.snacks[sn.k]}</b><button data-a="snack" data-k="${sn.k}" data-d="1" aria-label="增加">${ic('plus')}</button></div>
+      </div>`).join('')}
+    </div>
+
+    <div class="sec"><h2>优惠券</h2></div>
+    <div class="group" role="radiogroup" aria-label="优惠券">
+    ${COUPONS.map(cp => {
+      const dis = cp.id!=='none' && x.sub < cp.min;
+      return choice(S.coupon===cp.id, dis ? 'disabled' : `data-a="coupon" data-c="${cp.id}"`, cp.name, `${cp.id==='none' ? '不抵扣' : cp.exp}${dis ? ` · 未满 ${cp.min} 元` : ''}`);
+    }).join('')}</div>
+
+    <div class="sec"><h2>支付方式</h2></div>
+    <div class="group" role="radiogroup" aria-label="支付方式">${PAYS.map(p => choice(S.pay===p.id, `data-a="pay" data-p="${p.id}"`, p.name, p.sub)).join('')}</div>
+
+    <div class="sec"><h2>费用明细</h2></div>
+    <div class="group" style="padding:10px 16px 14px">
+      ${fee(`电影票 × ${x.n}`, `¥${x.tk}`)}${fee('金卡会员 9 折', `-¥${x.memberOff}`)}${fee('小食套餐', `¥${x.snack}`)}${fee('优惠券', x.cOff ? '-¥'+x.cOff : '未使用')}
+      <div class="between" style="border-top:.5px solid var(--line);margin-top:8px;padding-top:12px"><b>应付金额</b>${yen(x.pay,'big')}</div>
+    </div>
+  </div>
+  <div class="foot"><div class="dock">
+    <div class="grow"><div class="s">应付金额</div>${yen(x.pay,'big')}</div>
+    <button class="btn" data-a="paynow" ${S.paying ? 'disabled' : ''}>${S.paying ? '支付中…' : '确认支付'}</button>
+  </div></div>`;
+}
+function vTicket(){
+  const b = S.bookings.find(x => x.id===S.ticketId);
+  if (!b) return tb('电子票') + '<div class="fl"><div class="group empty">找不到这张电子票</div></div>';
+  const m = MOVIE[b.mid], c = CIN[b.cid];
+  const hl = new Set(b.cells);
+  let mm = '';
+  for (const r of 'ABCDEFGH') for (let i=1;i<=10;i++) mm += `<i class="${hl.has(r+i)?'hl':''}"></i>`;
+  return tb('电子票', `<button class="cap" data-a="done">完成</button>`) + `<div class="fl">
+    <div class="tk" style="--ah:178px">
+      <div class="art">${scene(m,'0 138 360 184')}<div class="between"><span class="pill">待使用</span><span class="s">NO. ${b.id}</span></div><div><span class="name">${m.title}</span><span class="s">${c.name}</span></div></div>
+      <div class="up">
+        <div class="three"><div><span class="s">场次</span><span class="v">${b.time}</span></div><div><span class="s">影厅</span><span class="v">${b.hall}</span></div><div><span class="s">票数</span><span class="v">${b.count} 张</span></div></div>
+        <div class="s mt12">日期 · 座位</div>
+        <div class="t">${b.dl}&emsp;${b.labels.join('&emsp;')}</div>
+      </div>
+      <div class="down" style="text-align:center">
+        <div class="qr">${qrSVG(b.code)}</div>
+        <div class="s mt12">取票码 · 自助机或入场扫码</div>
+        <div class="code">${b.code.split('').join(' ')}</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:28px">
+      <div class="s">距离开场</div>
+      <div class="count" data-cd="${b.showAt}">${fmtCD(b.showAt-Date.now())}</div>
+      <div class="s">开场前 10 分钟可凭取票码入场</div>
+    </div>
+    <div class="sec"><h2>影厅座位</h2><span>${b.hall}</span></div>
+    <div class="group pad">
+      <div class="s" style="text-align:center">SCREEN</div>
+      <div class="mm">${mm}</div>
+      <div class="legend"><span><i class="lg on"></i>你的座位</span><span><i class="lg sold" style="background:rgb(255 255 255/.14)"></i>其他座位</span></div>
+    </div>
+  </div>`;
+}
+function vSettings(){
+  const T = [['remind','开场提醒','开场前 15 分钟推送提醒'],['notify','活动与优惠通知','每周一封片单与券包'],['pushMovie','想看片子上映提醒','你标记“想看”的片子开票时通知'],['wifi','仅 Wi-Fi 下载片花','省流量，不影响购票']];
+  return tb('设置') + `<div class="fl">
+    <div class="group">${T.map(([k,t,s]) => `<div class="row"><div class="grow"><div class="t">${t}</div><div class="s">${s}</div></div><button class="switch" data-a="tog" data-k="${k}" role="switch" aria-checked="${S.settings[k]}" aria-label="${t}"></button></div>`).join('')}</div>
+    <div class="group mt16">
+      ${menuRow('trash','清除缓存','已缓存海报与片花 128 MB','data-a="toast" data-msg="缓存已清理"')}
+      ${menuRow('info-on','关于开场','版本 1.0.0（原型）','data-a="toast" data-msg="开场 原型 1.0.0"')}
+      ${menuRow('door-on','退出登录','切换账号','data-a="toast" data-msg="演示版本，暂不退出"')}
+    </div>
+  </div>`;
+}
+function cityHTML(){
+  return `<div class="scrim" data-a="closesheet"></div><div class="sheet" role="dialog" aria-label="选择城市"><h2>选择城市</h2>${CITIES.map(c => `<button class="row" data-a="pickcity" data-c="${c}"><span class="grow t">${c}</span>${c===S.city ? `<span class="s">当前</span>${ic('check')}` : ''}</button>`).join('')}</div>`;
+}
+const VIEWS = {home:vHome, cinema:vCinema, tickets:vTickets, me:vMe, detail:vDetail, seat:vSeat, order:vOrder, ticket:vTicket, settings:vSettings};
+const TABS = [['home','首页','home'],['cinema','影院','cinema'],['tickets','票夹','ticket'],['me','我的','user']];
+
+/* 屏幕上的光来自当前这部片子；“我的”用会员卡的金色 */
+function glowFilm(){
+  const booking = b => b && MOVIE[b.mid];
+  if (S.view==='detail') return MOVIE[S.mid];
+  if (S.view==='seat' || S.view==='order') return MOVIE[SESS_MAP[S.sessId].mid];
+  if (S.view==='ticket') return booking(S.bookings.find(b => b.id===S.ticketId));
+  if (S.view==='tickets') return booking(S.bookings.find(b => b.status==='pending')) || MOVIE[RECS[S.rec].mid];
+  return MOVIE[RECS[S.rec].mid];
+}
+function setLight(){
+  const root = document.documentElement.style, m = glowFilm(), g = S.view==='me' || S.view==='settings' ? '#cda258' : m ? m.glow : '#8a83ee';
+  root.setProperty('--glow', g);
+  root.setProperty('--top', S.view==='home' && !S.q.trim() ? `color-mix(in srgb,var(--ground) 72%,${m.sky})` : S.view==='detail' ? `color-mix(in srgb,var(--ground) 40%,${m.sky})` : ['cinema','tickets','me'].includes(S.view) ? 'color-mix(in oklab,var(--glow) 17%,var(--ground))' : 'var(--ground)');
+}
+
+/* ---------- 渲染与导航 ---------- */
+let lastView = null, toastTimer = null;
+function navHTML(){ return TABS.map(([k,l,i]) => `<button class="ni" data-a="tab" data-t="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,'off')}${ic(i+'-on','on')}<span>${l}</span></button>`).join(''); }
+function render(){
+  const app = $('#app');
+  app.classList.toggle('flow', FLOW.has(S.view));
+  const sc = $('#scroll');
+  const keep = lastView===S.view ? sc.scrollTop : 0;
+  lastView = S.view;
+  sc.innerHTML = VIEWS[S.view]();
+  sc.scrollTop = keep;
+  setLight(); onScroll();
+  $('#nav').innerHTML = navHTML();
+  const ov = $('#overlay');
+  ov.classList.toggle('open', !!S.sheet);
+  ov.innerHTML = S.sheet==='city' ? cityHTML() : '';
+}
+/* 影片页顶栏：片名滚走后才出现 */
+function onScroll(){ const bar = $('.topbar.clear'); if (bar) bar.classList.toggle('on', $('#scroll').scrollTop > 250); }
+$('#scroll').addEventListener('scroll', onScroll, {passive:true});
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+function tabTo(t){ S.tab = t; S.view = t; S.hist = []; S.sheet = null; render(); }
+function go(v){ S.hist.push(S.view); S.view = v; render(); }
+function back(){ S.view = S.hist.length ? S.hist.pop() : S.tab; render(); }
+function toggleSeat(id){
+  const u = UNIT[id];
+  if (S.seats.includes(id)) { S.seats = S.seats.filter(x => x!==id); }
+  else {
+    if (seatCount() + u.n > 6) return toast('一次最多选 6 张票');
+    S.seats.push(id);
+  }
+  render();
+}
+function doPay(){
+  if (!S.seats.length || S.paying) return;
+  const s = SESS_MAP[S.sessId], c = CIN[s.cid], x = calc();
+  S.paying = true; render();
+  setTimeout(() => {
+    const cells = S.seats.flatMap(id => UNIT[id].cells);
+    S.booked[s.id] = [...(S.booked[s.id]||[]), ...cells];
+    const b = {
+      id:'KC'+String(Date.now()).slice(-6), mid:s.mid, cid:c.id, day:s.day, dl:DAYS[s.day].dl, time:s.time, hall:s.hall,
+      labels:S.seats.map(id => UNIT[id].label), cells, count:x.n, pay:x.pay,
+      code:String(100000+Math.floor(Math.random()*899999)), showAt:Date.now()+47*60000, status:'pending'
+    };
+    S.bookings.unshift(b);
+    S.level.pts += Math.floor(x.pay);
+    S.paying = false; S.seats = []; S.snacks = {pop:0,cola:0}; S.coupon = 'none';
+    S.ticketId = b.id; S.hist = []; S.view = 'ticket';
+    render();
+    toast('支付成功，电子票已生成');
+  }, 1300);
+}
+
+const ACT = {
+  tab: d => tabTo(d.t),
+  city: () => { S.sheet = 'city'; render(); },
+  closesheet: () => { S.sheet = null; render(); },
+  pickcity: d => { S.city = d.c; S.sheet = null; render(); toast('已切换到' + S.city); },
+  rec: () => { S.rec = (S.rec+1) % RECS.length; render(); },
+  detail: d => { S.mid = +d.m; S.day = 0; go('detail'); },
+  back: () => back(),
+  day: d => { S.day = +d.d; render(); },
+  sess: d => { const s = SESS_MAP[d.s]; S.sessId = s.id; S.mid = s.mid; S.seats = []; S.snacks = {pop:0,cola:0}; S.coupon = 'none'; go('seat'); },
+  wish: d => { S.wish[d.m] = !S.wish[d.m]; render(); },
+  seat: d => toggleSeat(d.id),
+  next: () => go('order'),
+  snack: d => { S.snacks[d.k] = Math.max(0, Math.min(9, S.snacks[d.k] + (+d.d))); render(); },
+  coupon: d => { S.coupon = d.c; render(); },
+  pay: d => { S.pay = d.p; render(); },
+  paynow: () => doPay(),
+  cinema: d => { S.cinemaOpen = S.cinemaOpen===+d.c ? null : +d.c; render(); },
+  cday: d => { S.day = +d.d; render(); },
+  ticket: d => { S.ticketId = d.id; go('ticket'); },
+  tseg: d => { S.ticketTab = d.t; render(); },
+  settings: () => go('settings'),
+  tog: d => { S.settings[d.k] = !S.settings[d.k]; render(); },
+  toast: d => toast(d.msg),
+  done: () => tabTo('tickets')
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el || el.disabled) return;
+  const fn = ACT[el.dataset.a];
+  if (fn) fn(el.dataset, el);
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'q' || e.isComposing) return;
+  S.q = e.target.value; render();
+  const el = $('#q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+});
+document.addEventListener('compositionend', e => {
+  if (e.target.id !== 'q') return;
+  S.q = e.target.value; render();
+  const el = $('#q'); el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+});
+setInterval(() => {
+  document.querySelectorAll('[data-cd]').forEach(el => { el.textContent = fmtCD(+el.dataset.cd - Date.now()); });
+}, 1000);
+
+render();
+</script>
+</body>
+</html>

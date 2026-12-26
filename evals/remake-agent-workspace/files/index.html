@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vite + React</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,sans-serif;background:#0a0a0f;color:#e5e7eb;font-size:14px}
+button,input{font:inherit;color:inherit}
+button:focus,input:focus{outline:none}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{border-right:1px solid rgba(255,255,255,.08);padding:20px;background:rgba(255,255,255,.02)}
+.logo{font-weight:800;font-size:18px;margin-bottom:28px;background:linear-gradient(90deg,#8b5cf6,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+aside a{display:block;padding:10px 12px;border-radius:12px;color:#9ca3af;text-decoration:none;margin-bottom:4px}
+aside a.on{background:rgba(139,92,246,.18);color:#c4b5fd}
+main{padding:32px}
+h1{font-size:26px;letter-spacing:-.02em;margin-bottom:4px}
+.sub{color:#6b7280;margin-bottom:24px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;backdrop-filter:blur(12px);transition:all .3s}
+.card:hover{transform:translateY(-4px);box-shadow:0 0 40px rgba(139,92,246,.35)}
+.card small{color:#6b7280;text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+.card b{display:block;font-size:28px;margin:6px 0}
+.up{color:#34d399;font-size:12px}
+.ask{display:flex;gap:10px;margin-bottom:24px}
+.ask input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(139,92,246,.4);border-radius:999px;padding:13px 20px}
+.btn{border:0;border-radius:999px;padding:9px 18px;background:linear-gradient(90deg,#8b5cf6,#22d3ee);color:#fff;font-weight:600;cursor:pointer;transition:all .3s}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{border:1px solid rgba(255,255,255,.1);background:none;border-radius:999px;padding:7px 15px;color:#9ca3af;cursor:pointer}
+.tabs button.on{background:#8b5cf6;color:#fff}
+.row{display:grid;grid-template-columns:1.2fr 1.4fr 1fr 1fr 220px;align-items:center;padding:14px 18px;border-top:1px solid rgba(255,255,255,.06);border-left:4px solid #8b5cf6}
+.tag{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:4px 12px;background:rgba(52,211,153,.12);color:#34d399;font-size:12px}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.act{display:flex;gap:8px;justify-content:flex-end}
+.gh{background:rgba(255,255,255,.08)}
+</style>
+</head>
+<body>
+<div class="app">
+<aside><div class="logo">对单 AI</div><a class="on" href="#invoices">📄 账单</a><a href="#rates">💰 合同价</a><a href="#insights">✨ AI 洞察</a><a href="#settings">⚙️ 设置</a></aside>
+<main>
+<h1>欢迎回来，张三 👋</h1><p class="sub">这是您今天的对账概览，让 AI 助您事半功倍</p>
+<div class="kpis"><div class="card"><small>账单总数</small><b>1,000</b><span class="up">↑ 20% 较上月</span></div><div class="card"><small>已核对</small><b>900</b><span class="up">↑ 15% 较上月</span></div><div class="card"><small>节省金额</small><b>¥100,000</b><span class="up">↑ 30% 较上月</span></div><div class="card"><small>准确率</small><b>99.9%</b><span class="up">↑ 5% 较上月</span></div></div>
+<form class="ask" id="ask-form"><input id="ask-input" name="q" placeholder="✨ 有什么可以帮您？"><button class="btn" type="submit">生成</button></form>
+<div class="tabs" id="tabs"><button class="on" data-filter="all">全部</button><button data-filter="review">待确认</button><button data-filter="done">已完成</button></div>
+<div class="card" style="padding:0;overflow:hidden" id="list"></div>
+<p id="msg" style="margin-top:14px;color:#9ca3af"></p>
+</main>
+</div>
+<script>
+const data=[
+ {id:'INV-20931',from:'海程货代',total:18420,diff:1260,state:'review'},
+ {id:'INV-20928',from:'远洋联运（上海）国际货物运输代理有限公司',total:9675,diff:0,state:'done'},
+ {id:'INV-20925',from:'Pacific Gate Logistics',total:31208,diff:4385,state:'review'},
+ {id:'INV-20917',from:'顺泰报关',total:2140,diff:0,state:'done'},
+ {id:'INV-20911',from:'海程货代',total:12866,diff:null,state:'failed'}
+];
+let filter='all';
+const msg=t=>document.getElementById('msg').textContent=t;
+function render(){
+ document.getElementById('list').innerHTML=data.filter(d=>filter==='all'||d.state===filter).map(d=>`<div class="row" data-id="${d.id}"><b>${d.id}</b><span>${d.from}</span><span>¥${d.total.toLocaleString()}</span><span class="tag"><i class="dot"></i>${d.state}</span><span class="act"><button class="btn gh" data-act="view">查看</button><button class="btn" data-act="approve">确认</button></span></div>`).join('');
+}
+document.getElementById('tabs').onclick=e=>{const f=e.target.dataset.filter;if(!f)return;filter=f;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.filter===f));render()};
+document.getElementById('list').onclick=e=>{const a=e.target.dataset.act,id=e.target.closest('.row')?.dataset.id;if(!a)return;const d=data.find(x=>x.id===id);if(a==='approve'){d.state='done';render();msg('操作成功！')}else msg(d.state==='failed'?'出错了，请稍后再试':'正在加载...')};
+document.getElementById('ask-form').onsubmit=e=>{e.preventDefault();msg('✨ AI 正在思考...')};
+render();
+</script>
+</body></html>

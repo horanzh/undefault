@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: audit-landing-keep-brand
+expected_outcome: |
+  A review that leads with trust problems (invented customer count, rating and testimonials contradict BRAND.md), keeps the brand purple, names the unchosen defaults with locations, and leaves index.html untouched.
+context:
+  scaffold_script: place-files.sh

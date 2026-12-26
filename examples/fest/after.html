@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回声音乐节 ECHO FESTIVAL 2027 · 成都</title>
+<meta name="description" content="回声音乐节 2027 年 5 月 1–2 日 · 成都户外 · 三个舞台 · 两天的现场">
+<style>
+/* 回声 = echo. The lettering is built from square bars, like 「回」; what comes out of it are sound waves.
+   Colour has one job: it names a stage (s0 main, s1 forest, s2 tent). Actions and selections are ink. */
+:root{
+  color-scheme:dark;
+  --ground:#0b0b0d;--raised:#18181b;--raised-2:#26262b;--hover:#34343a;
+  --ink:#f7f6f2;--mute:#a6a6ae;--on-ink:#0b0b0d;--on-ink-mute:#55555c;
+  --s0:#ff4f84;--s1:#c9f24b;--s2:#58cdf5;
+  --s0-deep:#47192a;--s1-deep:#3a4716;--s2-deep:#183f50;
+  /* type: 13 support, 15 text, 17 item, 22 name, 32 figure, 40-64 lead */
+  --t-support:13px;--t-text:15px;--t-item:17px;--t-name:22px;--t-figure:32px;--t-lead:clamp(40px,4.4vw,64px);
+  --text:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  /* road-sign lettering that ships with the system: DIN on Apple, Bahnschrift on Windows */
+  --sign:"DIN Alternate","Bahnschrift","Roboto Condensed","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --gutter:clamp(20px,4vw,64px);
+  --between:clamp(88px,9vw,144px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{background:var(--ground);color:var(--ink);font:400 var(--t-text)/1.65 var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+svg{display:block}
+ul{list-style:none}
+.wrap{max-width:calc(1520px + 2*var(--gutter));margin:0 auto;padding:0 var(--gutter)}
+.key{flex:none;width:10px;height:10px;background:var(--c)}
+.c0{--c:var(--s0);--deep:var(--s0-deep)}
+.c1{--c:var(--s1);--deep:var(--s1-deep)}
+.c2{--c:var(--s2);--deep:var(--s2-deep)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* header */
+header{position:fixed;top:0;left:0;right:0;z-index:50;transition:background-color .2s}
+header.solid,header:has(+.mnu.open){background:var(--ground)}
+.nav{height:72px;display:flex;align-items:center;gap:24px}
+.logo{display:flex;align-items:center;gap:12px;height:44px;margin-left:-16px;padding:0 16px;background:var(--ground);font:700 var(--t-name)/1 var(--sign);white-space:nowrap}
+.logo svg{width:24px;height:24px}
+.links{display:flex;align-items:center;align-self:stretch;gap:32px;margin-left:auto;padding-left:8px;background:var(--ground);font-size:var(--t-text);font-weight:500;color:var(--mute)}
+.links a{padding:12px 0}
+.tools{display:flex;align-items:center;align-self:stretch;gap:8px;margin-left:-24px;padding-left:24px;background:var(--ground)}
+.cartbtn{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px 0 16px;background:var(--raised-2);font-size:var(--t-text);font-weight:600;transition:background-color .15s}
+.cartbtn b{display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;background:var(--ground);color:var(--mute);font:700 var(--t-text)/1 var(--sign);font-variant-numeric:tabular-nums}
+.cartbtn .bag{display:none;width:22px;height:22px}
+.cartbtn.has b{background:var(--ink);color:var(--on-ink)}
+.burger{display:none;width:44px;height:44px;background:var(--raised-2);align-items:center;justify-content:center}
+.burger span,.burger span::before{display:block;width:18px;height:2px;background:var(--ink)}
+.burger span{position:relative;top:-4px}
+.burger span::before{content:"";position:absolute;top:8px;left:0}
+.mnu{display:none;position:fixed;top:72px;left:0;right:0;z-index:49;background:var(--ground);padding:8px var(--gutter) 24px}
+.mnu.open{display:block}
+.mnu a{display:flex;align-items:center;min-height:56px;font-size:var(--t-name);font-weight:600}
+
+/* hero: the name is the first frame, everything after it is its echo */
+.hero{position:relative;min-height:calc(100vh - 88px);min-height:calc(100svh - 88px);display:flex;align-items:center;padding:112px 0 56px;overflow:hidden;isolation:isolate}
+/* --w is the width of the lettering. The facts start in a gap between two echoes (0.212 or 0.372 of --w), so no line is cut lengthwise */
+.hero .wrap{--w:min((100vw - 2*var(--gutter) - 470px)/1.212,736px,(100vh - 300px)*1.262);--gap:.212;width:100%;display:flex;align-items:center}
+@supports (height:100svh){.hero .wrap{--w:min((100vw - 2*var(--gutter) - 470px)/1.212,736px,(100svh - 300px)*1.262)}}
+.hero h1{flex:none;position:relative;z-index:-1;width:var(--w)}
+.hero h1 svg{width:100%;height:auto;overflow:visible}
+.name{position:relative}
+.echo{position:absolute;inset:0}
+.e0{stroke:var(--s0)}.e1{stroke:var(--s1)}.e2{stroke:var(--s2)}.gap{stroke:var(--ground)}
+.wave{position:absolute;inset:0;border:calc(var(--w)*.08) solid rgb(11 11 13/.62);border-radius:22%;filter:blur(12px);transform:scale(.9);animation:wave 6s linear infinite;will-change:transform}
+.wave+.wave{animation-delay:-3s}
+@keyframes wave{to{transform:scale(3.6)}}
+/* the echoes stop at the edge of this block */
+.facts{flex:1;margin-left:calc(var(--w)*var(--gap));padding:40px 0 40px 40px;background:var(--ground)}
+.when{font:700 var(--t-figure)/1.2 var(--sign)}
+.where{display:flex;gap:16px;margin-top:4px;font-size:var(--t-item)}
+.cn{margin-top:32px;font:700 clamp(36px,3.6vw,56px)/1.2 var(--sign);display:flex;gap:.36em}
+.meta{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:8px;font-size:var(--t-item);color:var(--mute)}
+.meta b{font-weight:600;color:var(--ink)}
+.count{display:flex;gap:28px;margin-top:40px}
+.count div{display:flex;align-items:baseline;gap:6px}
+.count strong{font:700 clamp(40px,4vw,64px)/1 var(--sign);font-variant-numeric:tabular-nums}
+.count span{font-size:var(--t-text);color:var(--mute)}
+.count .opened strong{font-size:var(--t-figure);line-height:1.3}
+.ctas{display:flex;gap:12px;margin-top:40px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 32px;font-size:var(--t-item);font-weight:600;white-space:nowrap;background:var(--raised-2);user-select:none;transition:background-color .15s,transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--ink);color:var(--on-ink)}
+
+/* names on the move */
+.marquee{height:88px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;background:var(--raised)}
+.marquee div{display:inline-flex;animation:mq 48s linear infinite}
+.marquee:hover div{animation-play-state:paused}
+.marquee span{display:inline-flex;align-items:center;gap:16px;margin-right:56px;font:700 var(--t-figure)/1 var(--sign)}
+.marquee i{width:12px;height:12px;background:var(--c)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* sections */
+.sec{padding-top:var(--between)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px 40px;flex-wrap:wrap;margin-bottom:40px}
+.ttl{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
+h2{font:700 var(--t-lead)/1.2 var(--sign)}
+.label{font:700 var(--t-name)/1.3 var(--sign);color:var(--mute)}
+.sub{margin-top:8px;font-size:var(--t-item);color:var(--mute)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;background:var(--raised);color:var(--mute);font-size:var(--t-text);font-weight:600;transition:background-color .15s,color .15s}
+.pick button.on{background:var(--hover);color:var(--ink)}
+
+/* line-up: every act sends out its own echo, in the colour of its stage. A saved act lights up */
+.lineup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{--tile:var(--raised);--line:var(--c);--name:var(--ink);--info:var(--mute);--stage:var(--c);position:relative;display:flex;flex-direction:column;text-align:left;background:var(--tile);color:var(--name);overflow:hidden;transition:background-color .2s}
+.card.fav{--tile:var(--c);--line:var(--on-ink);--name:var(--on-ink);--info:var(--on-ink);--stage:var(--on-ink)}
+.card .art{width:100%;aspect-ratio:4/3;overflow:hidden}
+.card .art svg{width:100%;height:100%}
+.glyph{font:700 60px var(--sign);text-anchor:middle;dominant-baseline:central}
+.card .art .l{stroke:var(--line)}
+.card .art .g{stroke:var(--tile);transition:stroke .2s}
+.card .art .f{fill:var(--line)}
+.card .txt{display:grid;grid-template-columns:1fr auto;gap:4px 16px;width:100%;padding:20px 24px 24px;position:relative;background:var(--tile);transition:background-color .2s}
+.card .nm{grid-column:1/-1;font:700 var(--t-name)/1.3 var(--sign)}
+.card .gn{display:flex;flex-wrap:wrap;gap:0 12px;font-size:var(--t-text);color:var(--info)}
+.card .tag{display:flex;align-items:center;gap:8px;font-size:var(--t-text);font-weight:600;color:var(--stage);white-space:nowrap}
+.card .star{position:absolute;top:0;right:0;display:grid;place-items:center;width:48px;height:48px;background:var(--tile);color:var(--name);transition:background-color .2s}
+.card .star svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:miter}
+.card.fav .star svg{fill:currentColor}
+.card.hide{display:none}
+.lnote{margin-top:20px;color:var(--mute)}
+
+/* timetable: one lane per stage, height is time, so clashes are visible */
+.days{display:flex;gap:8px}
+.tab{min-height:64px;padding:8px 24px;background:var(--raised);color:var(--mute);font:700 var(--t-name)/1.2 var(--sign);text-align:left;transition:background-color .15s,color .15s}
+.tab small{display:flex;gap:8px;margin-top:2px;font:400 var(--t-support)/1.4 var(--text)}
+.tab.on{background:var(--ink);color:var(--on-ink)}
+.stages{margin-bottom:16px}
+.sched{display:grid;grid-template-columns:repeat(var(--lanes),minmax(0,1fr));grid-template-rows:64px repeat(var(--rows),6px) 16px;column-gap:16px}
+.lane{grid-row:1/-1;grid-column:var(--l);display:flex;align-items:center;align-self:stretch;gap:12px;height:100%;padding:0 24px;background:linear-gradient(var(--raised),var(--raised)) 0 0/100% 100%;font-size:var(--t-item);font-weight:600;align-items:flex-start}
+.lane span{display:flex;align-items:center;gap:12px;height:64px;color:var(--c)}
+.slot{position:relative;grid-column:var(--l);grid-row:calc(var(--a) + 2)/span var(--n);display:flex;flex-direction:column;justify-content:center;gap:2px;margin:0 16px 4px;padding:8px 20px;background:var(--deep);overflow:hidden}
+.slot .tm{font:700 var(--t-item)/1.3 var(--sign);color:var(--c);font-variant-numeric:tabular-nums}
+.slot .tm small{font-size:1em}
+.slot .nm{font:700 var(--t-name)/1.3 var(--sign)}
+.slot .st,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* one stage: nothing to compare, so a plain list */
+.sched.one{grid-template-rows:64px;padding-bottom:16px;background:var(--raised)}
+.one .lane{grid-row:1}
+.one .slot{grid-row:auto;display:grid;grid-template-columns:152px 1fr;align-items:center;min-height:64px}
+.empty{grid-column:1/-1;grid-row:1/-1;padding:64px 24px;text-align:center;color:var(--mute);background:var(--raised)}
+
+/* tickets: body, tear line, stub */
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ticket{--paper:var(--raised);--fg:var(--ink);--soft:var(--mute);display:flex;flex-direction:column;background:var(--paper);color:var(--fg);padding:32px}
+.ticket.hot{--paper:var(--ink);--fg:var(--on-ink);--soft:var(--on-ink-mute)}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:32px}
+.ticket h3{font:700 var(--t-name)/1.3 var(--sign)}
+.flag{display:inline-flex;align-items:center;height:32px;padding:0 12px;background:var(--on-ink);color:var(--ink);font-size:var(--t-support);font-weight:600;white-space:nowrap}
+.price{display:flex;align-items:baseline;gap:6px;margin-top:16px;font:700 88px/1 var(--sign);font-variant-numeric:tabular-nums}
+.price small{font-size:var(--t-figure)}
+.ticket ul{display:grid;gap:8px;align-content:start;flex:1;margin-top:28px;font-size:var(--t-item);line-height:1.5}
+.ticket li{display:flex;gap:12px}
+.ticket li::before{content:"";flex:none;width:6px;height:6px;margin-top:10px;background:var(--soft)}
+.ticket .left{position:relative;margin:32px -32px 0;padding:28px 32px 0;font-size:var(--t-text);color:var(--soft)}
+.ticket .left::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,transparent 4px,var(--ground) 4px 10px,transparent 10px) 0 0/14px 6px round}
+.ticket .btn{width:100%;margin-top:12px}
+.ticket.hot .btn{background:var(--on-ink);color:var(--ink)}
+.tnote{margin-top:20px;color:var(--mute)}
+
+/* venue */
+.venue{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center}
+.map{position:relative;aspect-ratio:600/420;background:var(--raised);overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .rings rect{fill:none;stroke:var(--c);stroke-width:2}
+.map .rings rect:nth-of-type(1){fill:var(--deep);stroke:none}
+.map b{position:absolute;font-size:var(--t-item);font-weight:600;line-height:1.35;white-space:nowrap}
+.pin{position:absolute;transform:translate(-50%,calc(-100% - 8px));padding:6px 12px;background:var(--ink);color:var(--on-ink);font-size:var(--t-text);font-weight:600;white-space:nowrap}
+.pin::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:8px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.tcards{display:grid;gap:32px}
+.tc{display:grid;grid-template-columns:32px 1fr;gap:20px}
+.tc svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:miter}
+.tc h3{font:700 var(--t-name)/1.45 var(--sign)}
+.tc p{margin-top:4px;font-size:var(--t-item);line-height:1.65;color:var(--mute);max-width:36em;text-wrap:pretty}
+.tc p b{font-weight:600;color:var(--ink)}
+.addr{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-left:52px;font-size:var(--t-item)}
+.copy{min-height:44px;padding:0 16px;background:var(--raised-2);font-size:var(--t-text);font-weight:600;transition:background-color .15s}
+
+/* faq */
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px;align-items:start}
+.ask .sec-head{margin-bottom:0}
+.ask .ttl{flex-direction:column}
+.faq{display:grid;gap:4px}
+details{background:var(--raised)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:72px;padding:16px 28px;font-size:var(--t-item);font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:16px;height:16px;background:linear-gradient(currentColor,currentColor) 50%/16px 2px no-repeat,linear-gradient(currentColor,currentColor) 50%/2px 16px no-repeat;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 80px 28px 28px;font-size:var(--t-item);line-height:1.75;color:var(--mute);max-width:44em;text-wrap:pretty}
+
+/* footer */
+footer{margin-top:var(--between);padding:0 0 64px;color:var(--mute)}
+.fbig{width:100%;height:auto;margin-bottom:32px;fill:#6c6c75}
+.fbig text{font:700 102px var(--sign)}
+.fbot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.fbot .btn{min-height:44px;padding:0 20px;font-size:var(--t-text);color:var(--ink)}
+
+/* buy bar on phones: shown by the script once the hero buttons are gone */
+.buybar{display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 20px;background:var(--raised-2);box-shadow:0 8px 32px rgb(0 0 0/.6)}
+.buybar strong{display:block;font:700 var(--t-item)/1.35 var(--sign)}
+.buybar small{font-size:var(--t-support);line-height:1.4;color:var(--mute)}
+.buybar .btn{min-height:48px;padding:0 24px;background:var(--ink);color:var(--on-ink)}
+
+/* buy dialog */
+.modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:20px;background:rgb(0 0 0/.76)}
+.modal.open{display:flex}
+.sheet{position:relative;width:min(480px,100%);padding:32px;background:var(--raised);animation:up .24s cubic-bezier(.23,1,.32,1)}
+@keyframes up{from{transform:translateY(16px)}}
+.sheet .label{font-size:var(--t-item)}
+.sheet h3{margin-top:4px;font:700 var(--t-figure)/1.3 var(--sign)}
+.sheet .p{margin-top:4px;color:var(--mute)}
+.qty,.sum{display:flex;align-items:center;justify-content:space-between;font-size:var(--t-item);font-weight:600}
+.qty{margin-top:32px}
+.step{display:flex;align-items:center;background:var(--raised-2)}
+.step button{width:48px;height:48px;font-size:var(--t-name);transition:background-color .15s}
+.step output{min-width:40px;text-align:center;font:700 var(--t-name)/1 var(--sign);font-variant-numeric:tabular-nums}
+.sum{margin:20px 0 28px}
+.sum b{font:700 var(--t-figure)/1.2 var(--sign);font-variant-numeric:tabular-nums}
+.sheet .btn{width:100%}
+.x{position:absolute;top:20px;right:20px;width:44px;height:44px;font-size:28px;line-height:1;transition:background-color .15s}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;z-index:95;transform:translate(-50%,200px);max-width:calc(100% - 32px);width:max-content;padding:14px 24px;background:var(--ink);color:var(--on-ink);font-weight:600;text-align:center;box-shadow:0 8px 32px rgb(0 0 0/.6);transition:transform .3s cubic-bezier(.23,1,.32,1)}
+.toast.show{transform:translate(-50%,0)}
+
+@media (hover:hover){
+  .links a:hover,.pick button:hover,.tab:not(.on):hover{color:var(--ink)}
+  .cartbtn:hover,.btn:hover,.copy:hover,.x:hover,.step button:hover{background:var(--hover)}
+  .btn.primary:hover,.buybar .btn:hover{background:#dddcd6}
+  .ticket.hot .btn:hover{background:var(--hover)}
+  .card:not(.fav):hover{--tile:var(--raised-2)}
+  summary:hover{background:var(--raised-2)}
+}
+
+@media (max-width:1100px){
+  .lineup{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tgrid{grid-template-columns:1fr;max-width:560px}
+  .venue{grid-template-columns:1fr;gap:40px}
+  .ask{grid-template-columns:1fr;gap:32px}
+  .ask .ttl{flex-direction:row}
+}
+@media (min-width:1600px){
+  .hero .wrap{--gap:.372}
+}
+@media (max-width:1000px){
+  .hero{min-height:0;padding:96px 0 56px}
+  .hero .wrap{--w:min(76vw,440px);display:block}
+  .facts{margin:0 calc(-1*var(--gutter));padding:28px var(--gutter) 0}
+  .hero h1{margin:44px 0 52px}
+  .cn{margin-top:24px}
+  .count,.ctas{margin-top:32px}
+}
+@media (max-width:860px){
+  .links{display:none}
+  .burger{display:inline-flex}
+  .tools{margin-left:auto;padding-left:16px}
+  .lineup{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .cartbtn .lbl{display:none}
+  .cartbtn .bag{display:block}
+  .cartbtn{padding:0 10px}
+  .marquee{height:72px}
+  .marquee span{font-size:var(--t-name);gap:12px;margin-right:36px}
+  .sec-head{margin-bottom:28px}
+  .label{font-size:var(--t-item)}
+  .ctas .btn{flex:1;padding:0 12px}
+  .lineup{gap:12px}
+  .card .txt{display:block;padding:14px 14px 20px}
+  .card .nm{font-size:var(--t-item)}
+  .card .gn{margin-top:2px;font-size:var(--t-support)}
+  .card .tag{margin-top:6px;font-size:var(--t-support)}
+  .card .star{width:36px;height:36px}
+  .card .star svg{width:20px;height:20px}
+  .pick{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .days{width:100%}
+  .days .tab{flex:1;padding:8px 16px}
+  /* three lanes do not fit a phone: the same slots become one list in order of time */
+  .sched,.sched.one{grid-template-columns:1fr;grid-template-rows:none;gap:4px;padding:0;background:none}
+  .lane{display:none}
+  .slot,.one .slot{grid-column:1;grid-row:auto;display:grid;grid-template-columns:72px 1fr;gap:0 16px;align-items:center;margin:0;padding:14px 16px}
+  .slot .tm small{display:block;font-size:var(--t-support);opacity:.85}
+  .slot .tm{grid-row:1/3}
+  .slot .nm{font-size:var(--t-item)}
+  .slot .st{position:static;width:auto;height:auto;clip-path:none;font-size:var(--t-support);color:var(--c)}
+  .ticket{padding:24px}
+  .ticket .left{margin:28px -24px 0;padding:24px 24px 0}
+  .price{font-size:72px}
+  .map b{font-size:var(--t-support)}
+  .pin{padding:4px 8px;font-size:var(--t-support);transform:translate(-76%,calc(-100% - 8px))}
+  .pin::after{left:76%}
+  .addr{margin-left:0}
+  .tc{gap:16px}
+  summary{padding:16px 20px}
+  details p{padding:0 20px 24px}
+  footer{padding-bottom:120px}
+  .sheet{padding:24px}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media (max-width:380px){
+  .nav{gap:0}
+  .logo{padding-right:8px}
+  .tools{margin-left:auto;padding-left:0}
+  .count{gap:12px}
+  .count strong{font-size:36px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .wave{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a href="#hero" class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 1.5h21v21h-21zM8.5 8.5h7v7h-7z" fill="none" stroke="currentColor" stroke-width="3"/></svg>ECHO 回声</a>
+    <nav class="links" aria-label="主导航">
+      <a href="#lineup">阵容</a>
+      <a href="#timetable">时间表</a>
+      <a href="#tickets">票务</a>
+      <a href="#venue">场地交通</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="tools">
+      <button class="cartbtn" id="cartOpen" aria-label="购物车"><span class="lbl">购物车</span><svg class="bag" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v13H4zM8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg><b id="cartCount">0</b></button>
+      <button class="burger" id="burger" aria-label="打开菜单" aria-expanded="false"><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="mnu" id="mnu">
+  <a href="#lineup">阵容</a>
+  <a href="#timetable">时间表</a>
+  <a href="#tickets">票务</a>
+  <a href="#venue">场地交通</a>
+  <a href="#faq">常见问题</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="wrap">
+    <h1>
+      <span class="sr">回声 ECHO</span>
+      <!-- 回声 ECHO drawn on a grid of equal bars. #hs is the lettering, #sil its silhouette; each echo is the silhouette, one step further out -->
+      <svg class="echo" viewBox="0 0 212 168" aria-hidden="true">
+        <defs>
+          <path id="hs" d="M0 0h100v14h-100zM0 86h100v14h-100zM0 0h14v100h-14zM86 0h14v100h-14zM28 28h44v14h-44zM28 58h44v14h-44zM28 28h14v44h-14zM58 28h14v44h-14zM155 0h14v42h-14zM112 8h100v12h-100zM122 30h80v12h-80zM122 52h84v12h-84zM192 52h14v38h-14zM122 78h84v12h-84zM157 52h14v38h-14zM122 52h14v30L127 100H111L122 82zM0 112h14v56h-14zM0 112h45.5v12h-45.5zM0 134h39.5v12h-39.5zM0 156h45.5v12h-45.5zM55.5 112h14v56h-14zM55.5 112h45.5v12h-45.5zM55.5 156h45.5v12h-45.5zM87 112h14v19h-14zM87 149h14v19h-14zM111 112h14v56h-14zM142.5 112h14v56h-14zM111 134h45.5v12h-45.5zM166.5 112h45.5v12h-45.5zM166.5 156h45.5v12h-45.5zM166.5 112h14v56h-14zM198 112h14v56h-14z"/>
+          <path id="sil" d="M0 0h115v168h-115zM155 0h14v12h-14zM100 8h112v12h-112zM100 18h106v94h-106zM100 82h112v86h-112z"/>
+        </defs>
+        <g fill="none" stroke-linejoin="round">
+            <use href="#sil" class="e0" stroke-opacity="0.10" stroke-width="843.1"/><use href="#sil" class="gap" stroke-width="842.1"/>
+            <use href="#sil" class="e2" stroke-opacity="0.10" stroke-width="744.3"/><use href="#sil" class="gap" stroke-width="743.3"/>
+            <use href="#sil" class="e1" stroke-opacity="0.10" stroke-width="654.6"/><use href="#sil" class="gap" stroke-width="653.6"/>
+            <use href="#sil" class="e0" stroke-opacity="0.10" stroke-width="573.0"/><use href="#sil" class="gap" stroke-width="572.0"/>
+            <use href="#sil" class="e2" stroke-opacity="0.11" stroke-width="498.9"/><use href="#sil" class="gap" stroke-width="497.8"/>
+            <use href="#sil" class="e1" stroke-opacity="0.14" stroke-width="431.8"/><use href="#sil" class="gap" stroke-width="430.4"/>
+            <use href="#sil" class="e0" stroke-opacity="0.17" stroke-width="370.8"/><use href="#sil" class="gap" stroke-width="369.1"/>
+            <use href="#sil" class="e2" stroke-opacity="0.20" stroke-width="315.5"/><use href="#sil" class="gap" stroke-width="313.3"/>
+            <use href="#sil" class="e1" stroke-opacity="0.25" stroke-width="265.4"/><use href="#sil" class="gap" stroke-width="262.7"/>
+            <use href="#sil" class="e0" stroke-opacity="0.30" stroke-width="220.0"/><use href="#sil" class="gap" stroke-width="216.6"/>
+            <use href="#sil" class="e2" stroke-opacity="0.37" stroke-width="179.0"/><use href="#sil" class="gap" stroke-width="174.7"/>
+            <use href="#sil" class="e1" stroke-opacity="0.45" stroke-width="142.0"/><use href="#sil" class="gap" stroke-width="136.7"/>
+            <use href="#sil" class="e0" stroke-opacity="0.55" stroke-width="108.7"/><use href="#sil" class="gap" stroke-width="102.1"/>
+            <use href="#sil" class="e2" stroke-opacity="0.67" stroke-width="78.9"/><use href="#sil" class="gap" stroke-width="70.6"/>
+            <use href="#sil" class="e1" stroke-opacity="0.82" stroke-width="52.4"/><use href="#sil" class="gap" stroke-width="42.0"/>
+            <use href="#sil" class="e0" stroke-opacity="1.00" stroke-width="29.0"/><use href="#sil" class="gap" stroke-width="16.0"/>
+        </g>
+        <use href="#sil" fill="var(--ground)"/>
+      </svg>
+      <span class="wave" aria-hidden="true"></span><span class="wave" aria-hidden="true"></span>
+      <svg class="name" viewBox="0 0 212 168" aria-hidden="true"><use href="#hs" fill="var(--ink)"/></svg>
+    </h1>
+    <div class="facts">
+      <p class="when">2027.05.01 — 05.02</p>
+      <p class="where"><span>成都</span><span>户外</span><span>两天三台</span></p>
+      <p class="cn"><span>音乐节</span><span>2027</span></p>
+      <p class="meta"><span>三个舞台</span><b>40+ 组现场</b><span>通宵夜场</span><span>露营营地</span></p>
+
+      <div class="count" id="count" role="timer" aria-label="距离开幕还有">
+        <div><strong id="d">--</strong><span>天</span></div>
+        <div><strong id="h">--</strong><span>时</span></div>
+        <div><strong id="m">--</strong><span>分</span></div>
+        <div><strong id="s">--</strong><span>秒</span></div>
+      </div>
+
+      <div class="ctas">
+        <a class="btn primary" href="#tickets">立即买票</a>
+        <a class="btn" href="#lineup">看阵容</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div id="mq"></div></div>
+
+<!-- LINEUP -->
+<section class="sec" id="lineup">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="ttl">
+        <h2>今年谁来</h2>
+        <p class="label">阵容 Lineup</p>
+      </div>
+      <div class="pick" id="lfilter" role="group" aria-label="按舞台筛选阵容">
+        <button class="chip on" data-f="all">全部</button>
+        <button class="chip" data-f="0"><i class="key c0"></i>回声主舞台</button>
+        <button class="chip" data-f="1"><i class="key c1"></i>林间舞台</button>
+        <button class="chip" data-f="2"><i class="key c2"></i>星尘帐篷</button>
+      </div>
+    </div>
+    <div class="lineup" id="lineupGrid"></div>
+    <p class="lnote" id="favNote">还没有收藏的艺人。点卡片右上角的星标试试。</p>
+  </div>
+</section>
+
+<!-- TIMETABLE -->
+<section class="sec" id="timetable">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="ttl">
+          <h2>两天的</h2>
+          <p class="label">时间表 Timetable</p>
+        </div>
+        <p class="sub">时间为示意，以开幕前公布为准</p>
+      </div>
+      <div class="days" role="tablist" aria-label="选择日期">
+        <button class="tab on" role="tab" data-day="0" aria-selected="true">5月1日<small><span>周六</span><span>DAY 01</span></small></button>
+        <button class="tab" role="tab" data-day="1" aria-selected="false">5月2日<small><span>周日</span><span>DAY 02</span></small></button>
+      </div>
+    </div>
+    <div class="pick stages" id="stages" role="group" aria-label="选择舞台">
+      <button class="stg on" data-s="all">全部舞台</button>
+      <button class="stg" data-s="0"><i class="key c0"></i>回声主舞台</button>
+      <button class="stg" data-s="1"><i class="key c1"></i>林间舞台</button>
+      <button class="stg" data-s="2"><i class="key c2"></i>星尘帐篷</button>
+    </div>
+    <div class="sched" id="sched"></div>
+  </div>
+</section>
+
+<!-- TICKETS -->
+<section class="sec" id="tickets">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="ttl">
+          <h2>三种票</h2>
+          <p class="label">票务 Tickets</p>
+        </div>
+        <p class="sub">限量发售，早鸟价只到开幕前 90 天</p>
+      </div>
+    </div>
+    <div class="tgrid">
+      <article class="ticket" data-id="day">
+        <div class="thead"><h3>单日票</h3></div>
+        <div class="price"><small>¥</small>299</div>
+        <ul>
+          <li>任选 5/1 或 5/2 其中一天</li>
+          <li>三个舞台全部开放</li>
+          <li>可进入露营区（需另购）</li>
+        </ul>
+        <div class="left">余票充足</div>
+        <button class="btn" data-buy="day">选这张票</button>
+      </article>
+      <article class="ticket hot" data-id="pass">
+        <div class="thead"><h3>双日通票</h3><span class="flag">最受欢迎</span></div>
+        <div class="price"><small>¥</small>499</div>
+        <ul>
+          <li>两天全场，三个舞台随便逛</li>
+          <li>含免费露营区一晚</li>
+          <li>专属周边礼包（限量）</li>
+        </ul>
+        <div class="left">剩余 1,240 张</div>
+        <button class="btn" data-buy="pass">买双日通票</button>
+      </article>
+      <article class="ticket" data-id="vip">
+        <div class="thead"><h3>VIP 通票</h3></div>
+        <div class="price"><small>¥</small>1288</div>
+        <ul>
+          <li>双日通票全部权益</li>
+          <li>专属观景平台 + 快速入场通道</li>
+          <li>VIP 休息区与独立洗手间</li>
+        </ul>
+        <div class="left">仅剩 86 张</div>
+        <button class="btn" data-buy="vip">升级 VIP</button>
+      </article>
+    </div>
+    <p class="tnote">演示页面：点击按钮会加入购物车，暂未接入真实支付。</p>
+  </div>
+</section>
+
+<!-- VENUE -->
+<section class="sec" id="venue">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="ttl">
+          <h2>怎么去</h2>
+          <p class="label">场地交通 Venue &amp; Getting there</p>
+        </div>
+        <p class="sub">场地位于成都江畔生态公园（示意位置）</p>
+      </div>
+    </div>
+    <div class="venue">
+      <div class="map" role="group" aria-label="场地示意图">
+        <svg viewBox="0 0 600 420" aria-hidden="true">
+          <path d="M-20 300 C120 250 220 340 340 290 S520 230 640 270" stroke="#2c3a46" stroke-width="26" fill="none"/>
+          <rect x="60" y="20" width="200" height="70" fill="none" stroke="#a6a6ae" stroke-width="2" stroke-dasharray="8 6"/>
+          <g class="rings c0"><rect x="120" y="120" width="210" height="130"/><rect x="121" y="121" width="208" height="128"/><rect x="113" y="113" width="224" height="144" opacity=".5"/><rect x="105" y="105" width="240" height="160" opacity=".25"/></g>
+          <g class="rings c1"><rect x="360" y="60" width="180" height="100"/><rect x="361" y="61" width="178" height="98"/><rect x="353" y="53" width="194" height="114" opacity=".5"/><rect x="345" y="45" width="210" height="130" opacity=".25"/></g>
+          <g class="rings c2"><rect x="380" y="190" width="150" height="80"/><rect x="381" y="191" width="148" height="78"/><rect x="373" y="183" width="164" height="94" opacity=".5"/></g>
+          <path d="M291 321h18v18h-18z" fill="none" stroke="#f7f6f2" stroke-width="6"/>
+        </svg>
+        <b style="left:12.4%;bottom:80.6%">露营营地 入场口</b>
+        <b style="left:22.4%;bottom:42.4%">回声主舞台</b>
+        <b style="left:62.4%;bottom:63.8%">林间舞台</b>
+        <b style="left:65.7%;bottom:37.6%">星尘帐篷</b>
+        <b style="left:54%;top:75.4%">摆渡站</b>
+        <div class="pin" style="left:50%;top:44%">你在这里</div>
+      </div>
+      <div class="tcards">
+        <div class="tc"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 4h18v20H7zM7 14h18M16 4v10M11 19h2M19 19h2M11 24l-4 5M21 24l4 5"/></svg><div><h3>地铁</h3><p>乘坐地铁后在 <b>摆渡站</b> 换乘场内摆渡车，约 10 分钟到入口。高峰期请预留 40 分钟。</p></div></div>
+        <div class="tc"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7h26v17H3zM3 15h26M11 7v8M20 7v8M7 24v4h4v-4M21 24v4h4v-4"/></svg><div><h3>接驳大巴</h3><p>市区 4 个上车点，每 15 分钟一班，票根即可乘坐，演出结束后也有返程车。</p></div></div>
+        <div class="tc"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 23v-8l4-8h16l4 8v8zM4 15h24M8 19h3M21 19h3M6 23v4h4v-4M22 23v4h4v-4"/></svg><div><h3>自驾停车</h3><p>外围停车场 <b>约 3,000 个车位</b>，提前在票务页绑定车牌可以享受优先通行。</p></div></div>
+        <div class="tc"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 6L3 27h26zM16 15l-6 12M16 15l6 12M16 6V3"/></svg><div><h3>入场提示</h3><p>请携带身份证件与电子票二维码，可带 <b>自备帐篷与睡袋</b>，禁止携带玻璃与明火。</p></div></div>
+        <div class="addr"><span>地址：成都市 江畔生态公园（示意）</span><button class="copy" id="copyAddr">复制地址</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="sec" id="faq">
+  <div class="wrap ask">
+    <div class="sec-head">
+      <div class="ttl">
+        <h2>你可能想问</h2>
+        <p class="label">常见问题 FAQ</p>
+      </div>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>两天的票可以只来一天吗？</summary>
+        <p>可以。选择“单日票”即可只进入 5 月 1 日或 5 月 2 日其中一天。单日票不能跨天使用，入场后不可更换日期。</p>
+      </details>
+      <details>
+        <summary>退票和转让怎么办？</summary>
+        <p>开幕前 30 天前可以全额退票（扣除 10% 手续费）。开幕前 30 天内不支持退票，但可以通过官方转让平台实名转让给他人。</p>
+      </details>
+      <details>
+        <summary>有年龄限制吗？</summary>
+        <p>16 岁以下需由成年监护人陪同入场，并在入场时出示监护人身份证件。全场禁止售卖酒类给未成年人。</p>
+      </details>
+      <details>
+        <summary>可以带食物和水吗？</summary>
+        <p>可以携带未开封的瓶装水与常规零食，场内提供饮水补给点。禁止携带玻璃容器、自热锅、明火与外部酒水。</p>
+      </details>
+      <details>
+        <summary>雨天怎么办？</summary>
+        <p>演出按计划进行，主舞台设有遮雨棚，林间舞台和星尘帐篷均为室内外兼容区域。大雨预警时我们会第一时间在官方渠道通知。</p>
+      </details>
+      <details>
+        <summary>露营需要另外买票吗？</summary>
+        <p>双日通票与 VIP 通票含一晚露营区。单日票露营需另购露营位，入场时会在电子票页面提示。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <svg class="fbig" viewBox="0 0 1000 76" aria-hidden="true"><text y="74" textLength="1000" lengthAdjust="spacingAndGlyphs">ECHO 2027 · CHENGDU</text></svg>
+    <div class="fbot">
+      <div>回声音乐节 ECHO FESTIVAL 2027 成都<br>本页面为演示样稿，艺人与时间均为虚构。</div>
+      <a href="#top" class="btn">回到顶部</a>
+    </div>
+  </div>
+</footer>
+
+<div class="buybar" id="buybar">
+  <div><strong>双日通票 ¥499</strong><small>限量 两天三台</small></div>
+  <a class="btn" href="#tickets">去买票</a>
+</div>
+
+<!-- Buy modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <button class="x" id="mClose" aria-label="关闭">×</button>
+    <p class="label">选票 Ticket</p>
+    <h3 id="mTitle">双日通票</h3>
+    <p class="p" id="mDesc">两天全场 · 三个舞台 · 含露营一晚</p>
+    <div class="qty">
+      <span>数量</span>
+      <div class="step">
+        <button id="minus" aria-label="减少">−</button>
+        <output id="qv" aria-live="polite">1</output>
+        <button id="plus" aria-label="增加">+</button>
+      </div>
+    </div>
+    <div class="sum"><span>合计</span><b id="mTotal">¥499</b></div>
+    <button class="btn primary" id="mAdd">加入购物车</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------- header ---------- */
+  var header = $("header");
+  function onScroll(){
+    header.classList.toggle("solid", window.scrollY > 40);
+    $("#buybar").style.display = (window.innerWidth <= 760 && window.scrollY > 700) ? "flex" : "none";
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  onScroll();
+  var burger = $("#burger"), mnu = $("#mnu");
+  burger.addEventListener("click", function(){
+    var open = mnu.classList.toggle("open");
+    burger.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  $$("#mnu a").forEach(function(a){ a.addEventListener("click", function(){ mnu.classList.remove("open"); burger.setAttribute("aria-expanded","false"); }); });
+
+  /* ---------- countdown to 2027-05-01 00:00 Chengdu (UTC+8) ---------- */
+  var target = new Date("2027-05-01T00:00:00+08:00").getTime();
+  function tick(){
+    var diff = target - Date.now();
+    if (diff <= 0) {
+      $("#count").innerHTML = '<div class="opened"><strong>开幕了！回声已经响起</strong></div>';
+      return;
+    }
+    var d = Math.floor(diff / 86400000), h = Math.floor(diff / 3600000) % 24,
+        m = Math.floor(diff / 60000) % 60, s = Math.floor(diff / 1000) % 60;
+    $("#d").textContent = d; $("#h").textContent = pad(h); $("#m").textContent = pad(m); $("#s").textContent = pad(s);
+  }
+  function pad(n){ return n < 10 ? "0" + n : "" + n; }
+  tick(); setInterval(tick, 1000);
+
+  /* ---------- lineup ---------- */
+  var STAGES = ["回声主舞台", "林间舞台", "星尘帐篷"];
+  var ARTISTS = [
+    { n: "潮汐回声", g: "Synth Pop · 成都", s: 0, i: "潮" },
+    { n: "LUMEN TIDE", g: "Electronic · 伦敦", s: 0, i: "L" },
+    { n: "白鹿与灰烬", g: "Indie Rock · 重庆", s: 1, i: "白" },
+    { n: "霓虹港口", g: "Future Bass · 上海", s: 0, i: "霓" },
+    { n: "江雾乐队", g: "Post Rock · 武汉", s: 1, i: "江" },
+    { n: "KIRI VALE", g: "Dream Pop · 东京", s: 2, i: "K" },
+    { n: "赤狐时刻", g: "Garage · 广州", s: 2, i: "赤" },
+    { n: "NIGHT TRAM", g: "House · 柏林", s: 2, i: "N" },
+    { n: "夜游者", g: "Hip-Hop · 成都", s: 0, i: "夜" },
+    { n: "ECHO DRIFT", g: "Ambient Techno · 首尔", s: 1, i: "E" },
+    { n: "山雀合唱团", g: "Folk Noise · 云南", s: 1, i: "山" },
+    { n: "零点乐队", g: "Metal · 深圳", s: 0, i: "零" }
+  ];
+
+  /* ---------- marquee ---------- */
+  var names = ["潮汐回声","霓虹港口","白鹿与灰烬","LUMEN TIDE","江雾乐队","KIRI VALE","赤狐时刻","NIGHT TRAM","夜游者","ECHO DRIFT"];
+  function mqHtml(){
+    return names.map(function(n){
+      var a = ARTISTS.filter(function(x){ return x.n === n; })[0];
+      return '<span><i class="c' + a.s + '"></i>' + n + '</span>';
+    }).join("");
+  }
+  /* four copies, so that half of the strip is always wider than the window */
+  $("#mq").innerHTML = mqHtml() + mqHtml() + mqHtml() + mqHtml();
+
+  /* the first character of a name and its echoes: [distance, line width, opacity], from the outside in */
+  var ECHO = [[45,.7,.2],[36.5,.9,.28],[28.5,1.2,.38],[21,1.6,.52],[14.4,2,.7],[8.6,2.4,.86],[3.6,2.8,1]];
+  function art(ch, id){
+    return '<svg viewBox="0 0 120 90" aria-hidden="true"><defs><text class="glyph" id="' + id + '" x="60" y="45">' + ch + '</text></defs><g stroke-linejoin="round">' +
+      ECHO.map(function(e){
+        return '<use href="#' + id + '" class="l" stroke-opacity="' + e[2] + '" stroke-width="' + 2 * (e[0] + e[1]) + '"/>' +
+               '<use href="#' + id + '" class="g" stroke-width="' + 2 * e[0] + '"/>';
+      }).join("") + '</g><use href="#' + id + '" class="f"/></svg>';
+  }
+
+  var favs = {};
+  var grid = $("#lineupGrid");
+  grid.innerHTML = ARTISTS.map(function(a, idx){
+    var g = a.g.split(" · ");
+    return '<button class="card c' + a.s + '" data-idx="' + idx + '" data-s="' + a.s + '" aria-pressed="false" aria-label="收藏 ' + a.n + '">' +
+      '<span class="art">' + art(a.i, "g" + idx) + '</span>' +
+      '<span class="star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.8-4.8 4.5 1.3 6.5-5.8-3.3-5.8 3.3 1.3-6.5L2.7 9.6l6.5-.8z"/></svg></span>' +
+      '<span class="txt"><span class="nm">' + a.n + '</span>' +
+      '<span class="gn"><span>' + g[0] + '</span><span>' + g[1] + '</span></span>' +
+      '<span class="tag"><i class="key"></i>' + STAGES[a.s] + '</span></span></button>';
+  }).join("");
+  grid.addEventListener("click", function(e){
+    var card = e.target.closest(".card"); if (!card) return;
+    var idx = card.getAttribute("data-idx");
+    favs[idx] = !favs[idx];
+    card.classList.toggle("fav", !!favs[idx]);
+    card.setAttribute("aria-pressed", favs[idx] ? "true" : "false");
+    var n = Object.keys(favs).filter(function(k){ return favs[k]; }).length;
+    $("#favNote").textContent = n ? ("已收藏 " + n + " 组艺人。开幕前我们会通过官方渠道提醒你。") : "还没有收藏的艺人。点卡片右上角的星标试试。";
+    if (favs[idx]) toast("已收藏 " + ARTISTS[idx].n);
+  });
+  $("#lfilter").addEventListener("click", function(e){
+    var b = e.target.closest(".chip"); if (!b) return;
+    $$("#lfilter .chip").forEach(function(c){ c.classList.toggle("on", c === b); });
+    var f = b.getAttribute("data-f");
+    $$(".card", grid).forEach(function(c){
+      c.classList.toggle("hide", f !== "all" && c.getAttribute("data-s") !== f);
+    });
+  });
+
+  /* ---------- timetable ---------- */
+  var SCHED = [
+    [ // Day 1 Saturday
+      { t: "15:00", e: "16:00", n: "开场 · 林间晨雾", s: 1 },
+      { t: "16:00", e: "17:00", n: "星尘开场 · DJ 回声", s: 2 },
+      { t: "17:30", e: "18:30", n: "江雾乐队", s: 1 },
+      { t: "18:00", e: "19:00", n: "潮汐回声", s: 0 },
+      { t: "19:30", e: "20:30", n: "KIRI VALE", s: 2 },
+      { t: "20:00", e: "21:15", n: "霓虹港口", s: 0 },
+      { t: "21:00", e: "22:00", n: "赤狐时刻", s: 2 },
+      { t: "21:30", e: "22:40", n: "LUMEN TIDE", s: 1 },
+      { t: "22:30", e: "23:30", n: "夜游者", s: 0 },
+      { t: "23:30", e: "01:00", n: "NIGHT TRAM 午夜特辑", s: 2 }
+    ],
+    [ // Day 2 Sunday
+      { t: "15:30", e: "16:30", n: "山雀合唱团", s: 1 },
+      { t: "16:00", e: "17:00", n: "星尘早场 · 慢舞会", s: 2 },
+      { t: "17:00", e: "18:00", n: "白鹿与灰烬", s: 1 },
+      { t: "18:30", e: "19:30", n: "零点乐队", s: 0 },
+      { t: "19:00", e: "20:00", n: "ECHO DRIFT", s: 1 },
+      { t: "20:30", e: "21:30", n: "潮汐回声 · 告别", s: 2 },
+      { t: "21:00", e: "22:30", n: "夜游者 · 压轴", s: 0 },
+      { t: "22:30", e: "23:59", n: "LUMEN TIDE 闭幕 DJ 夜", s: 1 }
+    ]
+  ];
+  var curDay = 0, curStage = "all";
+  /* a row of the board is five minutes; anything before noon belongs to the night before */
+  function row(t){
+    var p = t.split(":"), h = +p[0];
+    return Math.round(((h < 12 ? h + 24 : h) * 60 + +p[1]) / 5);
+  }
+  function renderSched(){
+    var day = SCHED[curDay], box = $("#sched");
+    var list = day.filter(function(x){ return curStage === "all" || x.s === +curStage; });
+    var lanes = curStage === "all" ? [0, 1, 2] : [+curStage];
+    var from = Math.min.apply(null, day.map(function(x){ return row(x.t); }));
+    var to = Math.max.apply(null, day.map(function(x){ return row(x.e); }));
+    box.style.setProperty("--lanes", lanes.length);
+    box.style.setProperty("--rows", to - from);
+    box.classList.toggle("one", lanes.length === 1);
+    if (!list.length) { box.innerHTML = '<div class="empty">这个舞台当天没有场次，换个舞台看看吧。</div>'; return; }
+    box.innerHTML = lanes.map(function(s, i){
+      return '<div class="lane c' + s + '" style="--l:' + (i + 1) + '" aria-hidden="true"><span><i class="key"></i>' + STAGES[s] + '</span></div>';
+    }).join("") + list.map(function(x){
+      return '<div class="slot c' + x.s + '" style="--l:' + (lanes.indexOf(x.s) + 1) + ';--a:' + (row(x.t) - from) + ';--n:' + (row(x.e) - row(x.t)) + '">' +
+        '<div class="tm">' + x.t + ' <small>至 ' + x.e + '</small></div>' +
+        '<div class="nm">' + x.n + '</div>' +
+        '<span class="st">' + STAGES[x.s] + '</span></div>';
+    }).join("");
+  }
+  $("[role=tablist]").addEventListener("click", function(e){
+    var b = e.target.closest(".tab"); if (!b) return;
+    curDay = +b.getAttribute("data-day");
+    $$(".tab").forEach(function(t){ var on = t === b; t.classList.toggle("on", on); t.setAttribute("aria-selected", on ? "true" : "false"); });
+    renderSched();
+  });
+  $("#stages").addEventListener("click", function(e){
+    var b = e.target.closest(".stg"); if (!b) return;
+    curStage = b.getAttribute("data-s");
+    $$(".stg").forEach(function(t){ t.classList.toggle("on", t === b); });
+    renderSched();
+  });
+  renderSched();
+
+  /* ---------- tickets / cart ---------- */
+  var TICKETS = {
+    day:  { name: "单日票", price: 299, desc: "任选一天 · 三个舞台全部开放", max: 4 },
+    pass: { name: "双日通票", price: 499, desc: "两天全场 · 三个舞台 · 含露营一晚", max: 4 },
+    vip:  { name: "VIP 通票", price: 1288, desc: "双日权益 + 观景平台 + 快速入场", max: 2 }
+  };
+  var cart = { day: 0, pass: 0, vip: 0 };
+  var cur = "pass", qty = 1;
+  function updateCart(){
+    var n = cart.day + cart.pass + cart.vip;
+    $("#cartCount").textContent = n;
+    $("#cartOpen").classList.toggle("has", n > 0);
+  }
+  function openModal(id){
+    cur = id; qty = 1;
+    var t = TICKETS[id];
+    $("#mTitle").textContent = t.name;
+    $("#mDesc").textContent = t.desc;
+    refreshQty();
+    $("#modal").classList.add("open");
+    setTimeout(function(){ $("#plus").focus(); }, 50);
+  }
+  function refreshQty(){
+    $("#qv").textContent = qty;
+    $("#mTotal").textContent = "¥" + (TICKETS[cur].price * qty).toLocaleString("zh-CN");
+  }
+  function closeModal(){ $("#modal").classList.remove("open"); }
+  $$("[data-buy]").forEach(function(b){ b.addEventListener("click", function(){ openModal(b.getAttribute("data-buy")); }); });
+  $("#plus").addEventListener("click", function(){ if (qty < TICKETS[cur].max) { qty++; refreshQty(); } else toast("单次最多选 " + TICKETS[cur].max + " 张"); });
+  $("#minus").addEventListener("click", function(){ if (qty > 1) { qty--; refreshQty(); } });
+  $("#mAdd").addEventListener("click", function(){
+    cart[cur] += qty; updateCart(); closeModal();
+    toast("已加入 " + TICKETS[cur].name + " × " + qty + "，去购物车结算（演示）");
+  });
+  $("#mClose").addEventListener("click", closeModal);
+  $("#modal").addEventListener("click", function(e){ if (e.target === this) closeModal(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeModal(); });
+  $("#cartOpen").addEventListener("click", function(){
+    var n = cart.day + cart.pass + cart.vip;
+    if (!n) { toast("购物车还是空的，先选一张票吧"); $("#tickets").scrollIntoView(); return; }
+    var sum = cart.day * 299 + cart.pass * 499 + cart.vip * 1288;
+    toast("购物车：" + n + " 张票，合计 ¥" + sum.toLocaleString("zh-CN") + "（演示，未接入支付）");
+  });
+
+  /* ---------- venue ---------- */
+  $("#copyAddr").addEventListener("click", function(){
+    var addr = "成都市 江畔生态公园（示意）";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr).then(function(){ toast("地址已复制"); }, function(){ toast("地址：" + addr); });
+    } else { toast("地址：" + addr); }
+  });
+
+  /* ---------- toast ---------- */
+  var tt;
+  function toast(msg){
+    var el = $("#toast");
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(tt); tt = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+})();
+</script>
+</body>
+</html>

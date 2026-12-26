@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>林小满 · 插画作品集</title>
+<meta name="description" content="林小满，自由插画师，擅长童书、杂志封面与品牌插画。">
+<style>
+/* 整站是一本摊开的图画书：首屏是清晨的跨页，联系区是夜里的同一片山坡。
+   颜色都取自作品本身，每个颜色只做一件事。 */
+:root{
+  --paper:#fff;--ink:#182036;--muted:#59617a;--line:#dde2ea;--soft:#edf1f6;--edge:#7d869b;
+  --sky:#cfe3f3;--sun:#e4572e;--far:#8fb8de;--hill:#2f5d50;--flower:#f2c14e;--dawn:#fdebe3;
+  --night:#1f2a44;--deep:#141b2f;--on-night:#c8d1e3;--danger:#b5320e;
+  --sans:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  /* 字号只有这几级 */
+  --t-s:13px;--t-m:15px;--t-l:17px;--t-xl:24px;--t-h:clamp(36px,3.6vw,52px);
+  --edge-x:max(clamp(20px,5vw,72px),calc((100vw - 1680px)/2));
+  --gap:clamp(16px,1.7vw,28px);
+  --sec:clamp(72px,8.4vw,136px);
+  --r:12px;
+  --out:cubic-bezier(.23,1,.32,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 var(--t-m)/1.7 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+svg{display:block;max-width:100%}
+a{color:inherit}
+ul{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* 顶栏：停在首屏时透明，画不被切断；往下滚才有底色 */
+.top{position:fixed;inset:0 0 auto;z-index:50;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--edge-x);transition:background-color .2s,box-shadow .2s}
+.top.solid{background:rgb(255 255 255/.96);box-shadow:0 1px 0 var(--line)}
+.logo{display:flex;align-items:center;gap:12px;min-height:44px;font-size:var(--t-l);font-weight:600;text-decoration:none}
+.logo i{width:20px;height:20px;border-radius:50%;background:var(--sun);box-shadow:6px -4px 0 -2px var(--flower)}
+.nav{display:flex;gap:clamp(16px,2.2vw,32px)}
+.nav a{display:flex;align-items:center;min-height:44px;text-decoration:none;text-underline-offset:8px;text-decoration-thickness:2px}
+.menu-btn{display:none;width:44px;height:44px;margin-right:-11px;align-items:center;justify-content:center;flex-direction:column;gap:5px}
+.menu-btn span{width:22px;height:2px;border-radius:1px;background:var(--ink);transition:transform .2s var(--out),opacity .2s}
+.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* 按钮 */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:var(--r);background:var(--ink);color:#fff;font-size:var(--t-m);font-weight:600;text-decoration:none;white-space:nowrap;transition:background-color .15s,transform .12s var(--out)}
+.btn.quiet{background:var(--soft);color:var(--ink)}
+.btn:active{transform:scale(.97)}
+
+/* 首屏 */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--sky);min-height:max(calc(100vh - 64px),620px);min-height:max(calc(100svh - 64px),620px);padding:clamp(88px,14.5vh,152px) var(--edge-x) 0}
+.hero-text{position:relative;z-index:3;width:min(44vw,720px)}
+.hero .kick{color:var(--ink)}
+.hero h1{margin:16px 0 28px;font-size:var(--t-h)}
+.hero h1 svg{width:min(100%,660px);height:auto;overflow:visible}
+.hero .role{font-size:var(--t-l);font-weight:600}
+.hero .lead{margin-top:8px;max-width:31.2em;font-size:var(--t-l)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero .btn.quiet{background:#fff}
+.scene{position:absolute;inset:0;z-index:-1}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.sun{animation:rise 1.4s var(--out) both}
+@keyframes rise{from{transform:translateY(56px)}}
+.sign{position:absolute;right:45.5%;bottom:20.5vw;transform:translateX(50%);display:grid;place-items:center;height:44px;padding:0 18px;border-radius:6px;background:var(--flower);font-size:var(--t-m);font-weight:600;white-space:nowrap}
+.sign::before{content:"";position:absolute;left:50%;top:100%;width:8px;height:64px;margin-left:-4px;border-radius:0 0 4px 4px;background:var(--ink)}
+.band{position:relative;margin-top:-1px;background:var(--night);color:#fff}
+.band ul{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;min-height:64px;padding:0 var(--edge-x);font-size:var(--t-l);font-weight:600}
+
+/* 栏目 */
+.sec{padding:var(--sec) var(--edge-x)}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:16px var(--gap);margin-bottom:clamp(28px,3vw,48px)}
+h2{font-size:var(--t-h);line-height:1.2;font-weight:600;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
+h2 span{font-size:var(--t-l);font-weight:400;color:var(--muted)}
+h3{font-size:var(--t-l);line-height:1.4;font-weight:600}
+.note{color:var(--muted);max-width:36em;text-wrap:balance}
+
+/* 作品 */
+#works .sec-head{margin-bottom:24px}
+.filters{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:28px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--r);font-size:var(--t-l);color:var(--muted);transition:background-color .15s,color .15s}
+.chip span{font-size:var(--t-s);font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--soft);color:var(--ink);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(32px,3vw,48px) var(--gap)}
+.card{display:block;width:100%;text-align:left}
+.thumb{aspect-ratio:4/5;overflow:hidden}
+.thumb svg{width:100%;height:100%;transform:scale(1.006);transition:transform .5s var(--out)}
+.cap{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px;margin-top:14px}
+.cap h3{text-underline-offset:5px;text-decoration-thickness:2px}
+.cap .tag{font-size:var(--t-m)}
+.cap small{grid-column:1/-1;font-size:var(--t-m);color:var(--muted)}
+.empty{grid-column:1/-1;color:var(--muted);padding:40px 0}
+
+/* 看大图：左边画，右边说明 */
+.lb{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:32px}
+.lb-backdrop{position:absolute;inset:0;background:rgb(20 27 47/.9)}
+.lb-box{--h:min(calc(100vh - 64px),860px);position:relative;display:grid;grid-template-columns:calc(var(--h)*.8) minmax(0,1fr);width:min(calc(var(--h)*.8 + 500px),100%);height:var(--h);background:var(--paper);overflow:hidden}
+.lb-img{min-width:0;overflow:hidden}
+.lb-img svg{width:100%;height:100%}
+.lb-info{display:flex;flex-direction:column;min-width:0;padding:22px 40px 32px;overflow:auto}
+.lb-kick{min-height:44px;display:flex;align-items:center;padding-right:48px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lb-info h3{margin-top:24px;font-size:var(--t-h);line-height:1.25}
+.lb-info>p:not(.lb-kick){margin-top:16px;font-size:var(--t-l)}
+.lb-info dl{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;margin:28px 0}
+.lb-info dt{color:var(--muted)}
+.lb-info dd{font-weight:600}
+.lb-bar{display:flex;align-items:center;gap:8px;margin-top:auto}
+.lb-cta{margin-right:auto}
+.icon-btn{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:var(--r);background:var(--soft);transition:background-color .15s,transform .12s var(--out)}
+.icon-btn:active{transform:scale(.97)}
+.icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.lb-close{position:absolute;z-index:2;top:20px;right:24px}
+
+/* 关于我：左页是画，右页是字 */
+.about{display:grid;grid-template-columns:1fr 1fr}
+.portrait{position:relative;background:#f2c14e;min-height:480px}
+.portrait svg{position:absolute;inset:0;width:100%;height:100%}
+.about .body{align-self:center;padding:var(--sec) var(--edge-x) var(--sec) clamp(32px,5vw,96px)}
+.about .body p{max-width:36em;margin-top:16px;font-size:var(--t-l);text-wrap:pretty}
+.about .body p.big{max-width:23.2em;margin-top:28px;font-size:var(--t-xl);line-height:1.6;font-weight:600}
+.about .big+p{margin-top:24px!important}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.tags li{padding:4px 12px;border-radius:6px;background:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:16px clamp(24px,4vw,64px);margin-top:40px}
+.stat b{display:block;font-size:var(--t-h);line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums}
+.stat small{font-size:var(--t-m);color:var(--muted)}
+
+/* 客户 */
+.clients{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(28px,3vw,48px) var(--gap)}
+.client{font-size:var(--t-xl);line-height:1.4;font-weight:600}
+.client small{display:block;margin-top:2px;font-size:var(--t-m);font-weight:400;color:var(--muted)}
+
+/* 流程：同一张画，从白纸到成稿 */
+#process{background:var(--dawn)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap);list-style:none}
+.step svg{width:100%;height:auto}
+.step h3{display:flex;gap:10px;margin-top:20px}
+.step b{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.step p{margin-top:6px;max-width:24em;text-wrap:pretty}
+
+/* 报价：一张价目表 */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:32px var(--gap)}
+.split .note{margin-top:16px;max-width:17em}
+.price{position:relative;display:grid;grid-template-columns:8.5em minmax(0,1fr) auto 112px;align-items:center;gap:8px 28px;padding:24px 28px;border-radius:var(--r)}
+.price+.price:not(.hot)::before{content:"";position:absolute;inset:0 28px auto;height:1px;background:var(--line)}
+.price.hot{background:var(--flower)}
+.price.hot+.price::before{display:none}
+.price h3{font-size:var(--t-xl)}
+.price p{max-width:30em;text-wrap:pretty}
+.price .amt{display:grid;grid-template-columns:5em 1.9em;align-items:baseline;justify-items:end;gap:6px;font-size:var(--t-xl);font-weight:600;line-height:1.4;white-space:nowrap;font-variant-numeric:tabular-nums}
+.price .amt small{justify-self:start;font-size:var(--t-m);font-weight:400}
+.price .btn{padding:0 16px}
+.price-note{margin:20px 28px 0;color:var(--muted)}
+
+/* 联系：天黑了，还是那片山坡 */
+.contact{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:40px var(--gap);background:var(--night);color:#fff}
+.contact :focus-visible{outline-color:var(--flower)}
+.contact h2 span{color:var(--on-night)}
+.contact .lead{margin-top:20px;max-width:26em;font-size:var(--t-l);color:var(--on-night);text-wrap:pretty}
+.direct{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:28px}
+.direct .mail{font-size:var(--t-xl);line-height:1.4;font-weight:600;word-break:break-all}
+.copy-btn{min-height:44px;padding:0 18px;border-radius:var(--r);background:rgb(255 255 255/.14);font-weight:600;transition:background-color .15s,transform .12s var(--out)}
+.copy-btn:active{transform:scale(.97)}
+.dusk{position:absolute;z-index:-1;left:0;bottom:0;width:100%;height:clamp(230px,24vw,440px)}
+form.form{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:20px;padding:clamp(20px,2.6vw,40px);border-radius:var(--r);background:var(--paper);color:var(--ink)}
+.form :focus-visible{outline-color:var(--ink)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-weight:600}
+.field label em{color:var(--danger);font-style:normal}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--edge);border-radius:var(--r);background-color:#fff;color:var(--ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.field select{padding-right:40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23182036' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E") no-repeat right 14px center}
+.field :is(input,select){height:48px}
+.field textarea{min-height:140px;line-height:1.6;resize:vertical}
+.field ::placeholder{color:#6a7288;opacity:1}
+.field :is(input,select,textarea):focus-visible{outline-width:2px;outline-offset:0;border-color:var(--ink)}
+.field .err{color:var(--danger)}
+.field .err:empty{display:none}
+.field.bad :is(input,select,textarea){border-color:var(--danger);background-color:#fdf1ec}
+.form-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:16px}
+.form-msg{flex:1 1 14em;font-weight:600;color:var(--hill)}
+.form-msg:empty{display:none}
+.form-msg.bad{color:var(--danger)}
+
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;padding:20px var(--edge-x) 28px;background:var(--deep);color:var(--on-night)}
+footer .fx{font-weight:600;color:#fff}
+.to-top{display:flex;align-items:center;min-height:44px;font-weight:600;color:#fff;text-decoration:none;text-underline-offset:6px}
+footer :focus-visible{outline-color:var(--flower)}
+
+@media (hover:hover){
+  .nav a:hover,.to-top:hover,.card:hover h3{text-decoration-line:underline}
+  .btn:hover{background:#2c3858}
+  .btn.quiet:hover,.icon-btn:hover{background:#dde4ed}
+  .hero .btn.quiet:hover{background:#eef5fb}
+  .chip:not([aria-pressed="true"]):hover{color:var(--ink)}
+  .card:hover .thumb svg{transform:scale(1.04)}
+  .copy-btn:hover{background:rgb(255 255 255/.24)}
+}
+
+@media (max-width:1180px){
+  .split{grid-template-columns:1fr}
+  .split .note{max-width:36em;margin-top:8px}
+}
+@media (max-width:900px){
+  .hero{min-height:0;padding-top:88px}
+  .hero-text{width:auto}
+  .hero h1 svg{width:min(100%,460px)}
+  .scene{position:relative;inset:auto;height:76vw;margin:0 calc(var(--edge-x)*-1)}
+  .scene>svg{top:auto;bottom:0;height:94vw}
+  .sign{padding:0 12px;right:auto;left:24vw;bottom:36vw;transform:translateX(-50%)}
+  .sec-head{grid-template-columns:1fr}
+  .note{text-wrap:pretty}
+  .grid,.clients{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about,.contact{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr;row-gap:24px}
+  .step{display:grid;grid-template-columns:116px minmax(0,1fr);gap:0 16px;grid-template-rows:auto 1fr}
+  .step svg{grid-row:1/3}
+  .step h3{margin-top:0}
+  .step p{margin-top:2px;max-width:36em}
+  .portrait{min-height:0;aspect-ratio:1}
+  .about .body{padding:48px var(--edge-x) var(--sec)}
+  .contact{padding-bottom:210px}
+  .dusk{height:230px}
+  .lb{padding:0}
+  .lb-box{display:block;width:100%;height:100vh;height:100dvh;overflow:auto}
+  .lb-img{aspect-ratio:4/5}
+  .lb-info{padding:12px 20px 0;overflow:visible}
+  .lb-kick{padding:0}
+  .lb-info h3{margin-top:4px}
+  .lb-bar{position:sticky;bottom:0;margin:0 -20px;padding:12px 20px max(12px,env(safe-area-inset-bottom));background:var(--paper);box-shadow:0 -1px 0 var(--line)}
+  .lb-close{position:fixed;top:12px;right:12px;background:#fff}
+}
+@media (min-width:421px) and (max-width:900px){
+  .portrait{aspect-ratio:4/3}
+}
+@media (max-width:760px){
+  .menu-btn{display:flex}
+  .nav{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;padding:4px var(--edge-x) 16px;background:var(--paper);box-shadow:0 16px 32px rgb(20 27 47/.14);visibility:hidden;opacity:0;transform:translateY(-8px);transition:transform .2s var(--out),opacity .15s,visibility .2s}
+  .nav.open{visibility:visible;opacity:1;transform:none}
+  .nav a{min-height:52px;font-size:var(--t-l)}
+  .top:has(.nav.open){background:var(--paper)}
+  .band ul{display:grid;grid-template-columns:repeat(3,auto);padding-block:16px 20px;font-size:var(--t-m)}
+  .split .prices{margin:0 -20px}
+  .price{grid-template-columns:minmax(0,1fr) auto;padding:24px 20px;border-radius:0}
+  .price .amt{grid-area:1/2;grid-template-columns:auto auto}
+  .price+.price:not(.hot)::before{inset-inline:20px}
+  .price p{grid-column:1/-1}
+  .price .btn{grid-column:1/-1;margin-top:8px}
+  .price-note{margin-inline:0}
+  form.form{grid-template-columns:minmax(0,1fr);margin:0 -8px}
+  .form-foot .btn{flex:1 1 100%}
+}
+@media (max-width:420px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .chip{padding:0 12px;gap:6px;font-size:var(--t-m)}
+  .filters{gap:0}
+  .stats{gap:16px 24px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="#top"><i aria-hidden="true"></i>林小满</a>
+  <nav class="nav" id="nav" aria-label="主导航">
+    <a href="#works">作品</a>
+    <a href="#about">关于我</a>
+    <a href="#clients">合作客户</a>
+    <a href="#process">约稿流程</a>
+    <a href="#pricing">报价</a>
+    <a href="#contact">联系</a>
+  </nav>
+  <button class="menu-btn" id="menuBtn" aria-label="打开菜单" aria-controls="nav" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <p class="kick">Illustrator · Portfolio 2026</p>
+    <h1><span class="sr">林小满</span>
+      <svg viewBox="4 7 730 230" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g stroke-width="27"><path d="M18 74H94M57 22V216M55 80Q46 134 17 162M62 92Q72 116 90 130"/><path d="M132 74H220M176 22V216M173 80Q162 136 129 168M179 80Q190 136 226 168"/></g>
+        <g stroke-width="28"><path d="M366 23V188Q366 214 340 214H330"/><path d="M318 86Q310 134 278 162"/><path d="M414 86Q424 134 456 162"/></g>
+        <g stroke-width="22"><path d="M586 45H714M627 20V68M673 20V68M578 92H722"/><path d="M584 217V128H716V198Q716 217 696 217"/></g>
+        <path stroke-width="17" d="M629 92V138Q626 172 610 192M633 160L645 184M673 92V138Q670 172 656 192M677 160L690 184"/>
+        <path stroke="#e4572e" stroke-width="26" d="M518 40L537 54M505 104L524 117M508 212Q528 188 538 160"/>
+      </svg>
+    </h1>
+    <p class="role">自由插画师 · 童书 / 杂志封面 / 品牌插画</p>
+    <p class="lead">我用颜色和线条讲故事。童书里温柔的角落、杂志封面第一眼的张力、品牌里让人记住的小细节，都是我在画的事。</p>
+    <div class="btns">
+      <a class="btn" href="#works">看作品</a>
+      <a class="btn quiet" href="#contact">聊聊约稿</a>
+    </div>
+  </div>
+  <div class="scene">
+    <svg viewBox="0 0 1440 836" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <circle class="sun" cx="1040" cy="418" r="196" fill="#e4572e"/>
+      <path d="M1214 262q9-11 18 0q9-11 18 0M1296 316q11-13 22 0q11-13 22 0" fill="none" stroke="#182036" stroke-width="4" stroke-linecap="round"/>
+      <path d="M560 836C760 640 900 640 1060 640S1290 420 1440 416V836Z" fill="#8fb8de"/>
+      <g transform="translate(898 186) scale(.74)">
+        <path d="M300 380Q368 360 344 296" fill="none" stroke="#fbe3d9" stroke-width="16" stroke-linecap="round"/>
+        <ellipse cx="200" cy="384" rx="106" ry="58" fill="#fbe3d9"/><circle cx="132" cy="326" r="46" fill="#fbe3d9"/>
+        <path d="M92 302L100 262L124 286ZM142 286L166 262L172 302Z" fill="#fbe3d9"/>
+        <circle cx="118" cy="324" r="5" fill="#2f5d50"/><circle cx="146" cy="324" r="5" fill="#2f5d50"/>
+        <path d="M124 342Q132 348 140 342" fill="none" stroke="#2f5d50" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <path d="M0 764C220 700 420 726 640 632S960 500 1130 508S1340 590 1440 584V836H0Z" fill="#2f5d50"/>
+    </svg>
+    <p class="sign">约稿中 · 2026</p>
+    <svg viewBox="0 0 1440 836" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <path d="M1236 836Q1248 738 1236 628" fill="none" stroke="#182036" stroke-width="4"/><circle cx="1236" cy="628" r="26" fill="#f2c14e"/><circle cx="1236" cy="628" r="7" fill="#182036"/><path d="M1296 836Q1284 676 1296 566" fill="none" stroke="#182036" stroke-width="4"/><circle cx="1296" cy="566" r="32" fill="#e4572e"/><circle cx="1296" cy="566" r="7" fill="#182036"/><path d="M1352 836Q1364 750 1352 640" fill="none" stroke="#182036" stroke-width="4"/><circle cx="1352" cy="640" r="24" fill="#fbe3d9"/><circle cx="1352" cy="640" r="7" fill="#182036"/><path d="M1404 836Q1392 702 1404 592" fill="none" stroke="#182036" stroke-width="4"/><circle cx="1404" cy="592" r="30" fill="#f2c14e"/><circle cx="1404" cy="592" r="7" fill="#182036"/>
+      <path d="M0 810C240 772 430 812 700 796S1170 722 1440 742V836H0Z" fill="#1f2a44"/>
+    </svg>
+  </div>
+</section>
+
+<div class="band"><ul>
+  <li>童书绘本</li><li>杂志封面</li><li>品牌插画</li><li>角色设计</li><li>editorial</li><li>picture book</li>
+</ul></div>
+
+<!-- WORKS -->
+<section id="works" class="sec">
+  <div class="sec-head">
+    <h2>作品 <span lang="en">Selected Works</span></h2>
+    <p class="note">点开任何一张可以看大图和创作说明。下面的作品图为占位示意，后续替换为真实作品即可。</p>
+  </div>
+  <div class="filters" role="group" aria-label="按类型筛选" id="filters">
+    <button class="chip" data-f="all" aria-pressed="true">全部 <span id="cnt-all"></span></button>
+    <button class="chip" data-f="童书" aria-pressed="false">童书 <span id="cnt-童书"></span></button>
+    <button class="chip" data-f="杂志封面" aria-pressed="false">杂志封面 <span id="cnt-杂志封面"></span></button>
+    <button class="chip" data-f="品牌插画" aria-pressed="false">品牌插画 <span id="cnt-品牌插画"></span></button>
+  </div>
+  <div class="grid" id="grid" aria-live="polite"></div>
+</section>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
+  <div class="lb-backdrop" data-close></div>
+  <div class="lb-box">
+    <button class="icon-btn lb-close" data-close aria-label="关闭"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+    <div class="lb-img" id="lbImg"></div>
+    <div class="lb-info">
+      <p class="lb-kick" id="lbKick"></p>
+      <h3 id="lbTitle"></h3>
+      <p id="lbDesc"></p>
+      <dl id="lbMeta"></dl>
+      <div class="lb-bar">
+        <a class="btn lb-cta" href="#contact" data-close>想做类似的项目？</a>
+        <button class="icon-btn" id="lbPrev" aria-label="上一张"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3M9 4l-6 6 6 6"/></svg></button>
+        <button class="icon-btn" id="lbNext" aria-label="下一张"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about" class="about">
+  <div class="portrait" aria-hidden="true">
+    <svg viewBox="0 0 400 400" preserveAspectRatio="xMaxYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="400" fill="#f2c14e"/>
+      <circle cx="320" cy="90" r="46" fill="#e4572e"/>
+      <path d="M0 330 Q120 280 220 320 T400 300 V400 H0Z" fill="#2f5d50"/>
+      <path d="M120 400 V250 Q120 200 200 200 Q280 200 280 250 V400Z" fill="#1d1b19"/>
+      <circle cx="200" cy="150" r="62" fill="#f4efe6" stroke="#1d1b19" stroke-width="4"/>
+      <path d="M138 130 Q150 74 200 84 Q252 78 262 130 Q236 108 200 116 Q170 112 138 130Z" fill="#1d1b19"/>
+      <circle cx="178" cy="156" r="5" fill="#1d1b19"/>
+      <circle cx="224" cy="156" r="5" fill="#1d1b19"/>
+      <path d="M184 178 Q200 192 218 178" fill="none" stroke="#e4572e" stroke-width="5" stroke-linecap="round"/>
+      <path d="M270 300 L370 210" stroke="#8fb8de" stroke-width="14" stroke-linecap="round"/>
+      <path d="M362 214 L378 198 L384 204 L368 220Z" fill="#e4572e"/>
+    </svg>
+  </div>
+  <div class="body">
+    <h2>关于我 <span lang="en">About Me</span></h2>
+    <p class="big">你好，我是林小满。常驻在一个有很多窗的小房间里画画，喜欢把生活里的小情绪放大成一整幅画面。</p>
+    <p>擅长水彩、色铅笔与数字上色混合的手法，画面通常温暖、有一点呼吸感。接过的项目包括童书绘本、杂志封面、品牌视觉插画，也接受角色设计和长期的系列合作。</p>
+    <p>我比较在意的是：画面要替内容说话，而不是抢戏。每一个项目开始前，我都会先弄清楚这张图要被谁看见、放在哪里、要传递什么感觉。</p>
+    <ul class="tags">
+      <li>水彩</li><li>色铅笔</li><li>数字上色</li><li>分镜构图</li><li>角色设计</li><li>字体配合</li>
+    </ul>
+    <div class="stats">
+      <div class="stat"><b>6+</b><small>年插画经验</small></div>
+      <div class="stat"><b>120+</b><small>完成项目</small></div>
+      <div class="stat"><b>40+</b><small>合作品牌与出版方</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<section id="clients" class="sec">
+  <div class="sec-head">
+    <h2>合作过的客户 <span lang="en">Clients</span></h2>
+    <p class="note">以下为示意名称，替换为你真实合作过的出版社、杂志与品牌即可。</p>
+  </div>
+  <div class="clients">
+    <div class="client">星河绘本社<small>童书 · 绘本</small></div>
+    <div class="client">暮色杂志<small>杂志封面 · 专题</small></div>
+    <div class="client">白桦食品<small>品牌插画 · 包装</small></div>
+    <div class="client">山野咖啡<small>品牌系列</small></div>
+    <div class="client">小火车出版<small>童书 · 系列丛书</small></div>
+    <div class="client">海边书店<small>活动海报 · 插画</small></div>
+    <div class="client">纸鸢文化<small>杂志 · 栏目插图</small></div>
+    <div class="client">Lumen 设计室<small>品牌视觉 · 合作</small></div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process" class="sec">
+  <div class="sec-head">
+    <h2>约稿流程 <span lang="en">Process</span></h2>
+    <p class="note">从你发来需求到拿到最终文件，一般 2 到 4 周。紧急项目可以提前沟通。</p>
+  </div>
+  <ol class="steps">
+    <li class="step"><svg viewBox="0 0 240 180" aria-hidden="true"><rect x="-4" y="-4" width="248" height="188" fill="#fff"/></svg><h3><b>01</b>发来需求</h3><p>说明用途、尺寸、截止日期与预算范围。不确定也没关系，我们可以先聊。</p></li>
+    <li class="step"><svg viewBox="0 0 240 180" aria-hidden="true"><rect x="-4" y="-4" width="248" height="188" fill="#fff"/><path d="M80 0V180M160 0V180M0 60H240M0 120H240" stroke="#8fb8de" stroke-width="1.2" fill="none"/><path d="M12 30V12H30M210 12H228V30M228 150V168H210M30 168H12V150" fill="none" stroke="#182036" stroke-width="2"/></svg><h3><b>02</b>报价确认</h3><p>3 个工作日内回复报价与排期，确认后支付定金，档期即锁定。</p></li>
+    <li class="step"><svg viewBox="0 0 240 180" aria-hidden="true"><rect x="-4" y="-4" width="248" height="188" fill="#fff"/><g fill="none" stroke="#182036" stroke-width="1.8" stroke-linecap="round"><path d="M188 62A30 30 0 1 1 182 45M187 66A30 29 0 1 1 189 56" /><path d="M-4 114L0 112Q54 84 120 108T240 100L244 98"/><path d="M0 115Q56 86 122 110T240 102" opacity=".45"/><path d="M-4 142L0 140Q72 114 138 136T240 130L244 128"/><path d="M4 142Q70 118 136 138T236 133" opacity=".45"/></g><path d="M58 72q6-7 12 0q6-7 12 0M200 78q5-6 10 0q5-6 10 0" fill="none" stroke="#182036" stroke-width="2.4" stroke-linecap="round"/></svg><h3><b>03</b>草图沟通</h3><p>先出线稿或构图草图，双方确认方向，最多包含 2 轮修改。</p></li>
+    <li class="step"><svg viewBox="0 0 240 180" aria-hidden="true"><rect x="-4" y="-4" width="248" height="188" fill="#fbe3d9"/><circle cx="158" cy="62" r="30" fill="#e4572e"/><path d="M-4 114L0 112Q54 84 120 108T240 100L244 98V184H-4Z" fill="#2f5d50"/><path d="M-4 142L0 140Q72 114 138 136T240 130L244 128V184H-4Z" fill="#fff"/><path d="M-4 142L0 140Q72 114 138 136T240 130L244 128" fill="none" stroke="#182036" stroke-width="1.8"/><path d="M58 72q6-7 12 0q6-7 12 0M200 78q5-6 10 0q5-6 10 0" fill="none" stroke="#182036" stroke-width="2.4" stroke-linecap="round"/></svg><h3><b>04</b>定稿上色</h3><p>确定构图后进入上色与细节，过程中会分阶段给你看进度。</p></li>
+    <li class="step"><svg viewBox="0 0 240 180" aria-hidden="true"><rect x="-4" y="-4" width="248" height="188" fill="#fbe3d9"/><circle cx="158" cy="62" r="30" fill="#e4572e"/><path d="M-4 114L0 112Q54 84 120 108T240 100L244 98V184H-4Z" fill="#2f5d50"/><path d="M-4 142L0 140Q72 114 138 136T240 130L244 128V184H-4Z" fill="#f2c14e"/><path d="M58 72q6-7 12 0q6-7 12 0M200 78q5-6 10 0q5-6 10 0" fill="none" stroke="#182036" stroke-width="2.4" stroke-linecap="round"/></svg><h3><b>05</b>交付授权</h3><p>交付高清文件与源文件，并写明使用范围、期限与署名方式。</p></li>
+  </ol>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="sec split">
+  <div>
+    <h2>报价 <span lang="en">Pricing</span></h2>
+    <p class="note">价格按尺寸、用途、使用范围与周期浮动。下面是起步参考价。</p>
+  </div>
+  <div>
+    <div class="prices">
+      <div class="price">
+        <h3>单幅插画</h3>
+        <p>适合文章配图、社媒主视觉、活动海报。含 2 轮修改，标准授权。</p>
+        <div class="amt">¥1,800 <small>起</small></div>
+        <a class="btn quiet" href="#contact">询价</a>
+      </div>
+      <div class="price">
+        <h3>童书绘本</h3>
+        <p>按页计价，含分镜草图与封面。多册系列或长期合作可另行优惠。</p>
+        <div class="amt">¥800 <small>/ 页起</small></div>
+        <a class="btn quiet" href="#contact">询价</a>
+      </div>
+      <div class="price hot">
+        <h3>杂志封面</h3>
+        <p>含 1 张正稿与 1 版备选构图，适配印刷尺寸与出血要求。</p>
+        <div class="amt">¥4,500 <small>起</small></div>
+        <a class="btn" href="#contact">预约档期</a>
+      </div>
+      <div class="price">
+        <h3>品牌系列</h3>
+        <p>角色设计、视觉元素与应用延展，按项目整体报价。</p>
+        <div class="amt">¥12,000 <small>起</small></div>
+        <a class="btn quiet" href="#contact">询价</a>
+      </div>
+    </div>
+    <p class="price-note">* 以上为参考价。需要加急或买断版权，请在联系时说明。</p>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact sec">
+  <svg class="dusk" viewBox="0 0 1440 346" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+    <circle cx="500" cy="182" r="78" fill="#f2c14e"/>
+    <path d="M0 210C190 130 330 170 520 226S900 330 1440 250V346H0Z" fill="#26364f"/>
+    <path d="M0 300C240 250 470 262 760 306S1240 320 1440 296V346H0Z" fill="#141b2f"/>
+  </svg>
+  <div>
+    <h2>来约稿吧 <span lang="en">Contact</span></h2>
+    <p class="lead">填写左侧之外的信息即可。把项目的用途、尺寸和时间告诉我，我会在 2 个工作日内回复。</p>
+    <div class="direct">
+      <span class="mail" id="mail">hello@example.com</span>
+      <button class="copy-btn" id="copyBtn" type="button">复制邮箱</button>
+    </div>
+  </div>
+  <form class="form" id="form" novalidate>
+    <div class="field" id="f-name">
+      <label for="name">称呼 <em>*</em></label>
+      <input id="name" name="name" type="text" autocomplete="name" placeholder="你的名字或单位">
+      <span class="err"></span>
+    </div>
+    <div class="field" id="f-email">
+      <label for="email">邮箱 <em>*</em></label>
+      <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+      <span class="err"></span>
+    </div>
+    <div class="field">
+      <label for="type">项目类型</label>
+      <select id="type" name="type">
+        <option>童书绘本</option>
+        <option>杂志封面</option>
+        <option>品牌插画</option>
+        <option>单幅插画</option>
+        <option>其他</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="deadline">希望交付日期</label>
+      <input id="deadline" name="deadline" type="date">
+    </div>
+    <div class="field full" id="f-msg">
+      <label for="msg">项目说明 <em>*</em></label>
+      <textarea id="msg" name="msg" placeholder="用途、尺寸、风格参考、预算范围等（至少 10 个字）"></textarea>
+      <span class="err"></span>
+    </div>
+    <div class="form-foot">
+      <p class="form-msg" id="formMsg" role="status"></p>
+      <button class="btn" type="submit">发送约稿信息</button>
+    </div>
+  </form>
+</section>
+
+</main>
+
+<footer>
+  <span class="fx">林小满 · Illustration</span>
+  <span>© 2026 林小满. 保留所有作品版权。</span>
+  <a class="to-top" href="#top">回到顶部</a>
+</footer>
+
+<script>
+(function () {
+  var INK = '#1d1b19';
+
+  /* ---------- works data ---------- */
+  var works = [
+    { t: '月亮的信箱', type: '童书', year: 2026, scene: 'cat', pal: ['#1f2a44', '#f2c14e', '#e4572e', '#8fb8de'],
+      media: '水彩 · 色铅笔', client: '星河绘本社', size: '跨页 · 24 页',
+      desc: '一只猫每晚把心事写成信，投进窗外的月亮信箱。为儿童绘本创作的 24 页跨页插画，夜色用深蓝铺底，灯光用暖黄提亮，保证故事在睡前阅读时依然温柔。' },
+    { t: '小镇的早晨', type: '童书', year: 2025, scene: 'hills', pal: ['#fbe3d9', '#e4572e', '#2f5d50', '#f2c14e'],
+      media: '水彩', client: '小火车出版', size: '整书 · 16 页',
+      desc: '太阳还没完全醒来，小镇的山坡已经亮起来。通过层层叠起的山丘，把“早晨”这种很轻的时间感放进画面里。' },
+    { t: '夏日饮品特辑', type: '杂志封面', year: 2026, scene: 'flowers', pal: ['#fff3cc', '#e4572e', '#2f5d50', '#8fb8de'],
+      media: '数字绘画', client: '暮色杂志', size: '封面 · 210×285 mm',
+      desc: '夏季特辑的封面要抓住第一眼的颜色。用大面积的暖黄作底，花朵按照封面文字的位置留白，确保刊名和标题在书架上依然醒目。' },
+    { t: '城市的节奏', type: '杂志封面', year: 2025, scene: 'city', pal: ['#1f2a44', '#f2c14e', '#e4572e', '#8fb8de'],
+      media: '数字绘画 · 纹理', client: '纸鸢文化', size: '专题插图 · 1 张',
+      desc: '为一期关于城市通勤的专题绘制的封面。楼体的排列像乐谱，窗户的亮灭就是节拍。',
+    },
+    { t: '云朵咖啡', type: '品牌插画', year: 2026, scene: 'hills', pal: ['#dcebe5', '#2f5d50', '#f4efe6', '#e4572e'],
+      media: '水彩 · 数字上色', client: '山野咖啡', size: '品牌主视觉 · 系列 6 张',
+      desc: '咖啡馆的品牌视觉，以“云”为核心的插画系统。包装、菜单、社交海报都能用同一套图形语言延展。' },
+    { t: '森林邮局', type: '品牌插画', year: 2025, scene: 'cat', pal: ['#2f5d50', '#f2c14e', '#fbe3d9', '#e4572e'],
+      media: '色铅笔', client: '白桦食品', size: '包装插画 · 4 款',
+      desc: '一家森林里的邮局，成了食品品牌的包装故事。每一款包装对应一个小角色，用来区分口味与季节。' },
+    { t: '四季的第一封信', type: '童书', year: 2024, scene: 'flowers', pal: ['#fbe3d9', '#2f5d50', '#e4572e', '#f2c14e'],
+      media: '水彩 · 手写字', client: '海边书店', size: '绘本 · 32 页',
+      desc: '春天的第一封信，从花园一路寄到海边。绘本采用四季色调，让读者在翻页中感受时间的流动。' },
+    { t: 'Neon 周刊 · 10 月', type: '杂志封面', year: 2026, scene: 'city', pal: ['#0f1424', '#8fb8de', '#e4572e', '#f2c14e'],
+      media: '数字绘画', client: 'Lumen 设计室', size: '封面 · 1 张',
+      desc: '一期偏设计向的周刊封面，用霓虹色与夜色城市表达“10 月的晚上比白天更清醒”。' }
+  ];
+
+  /* ---------- placeholder art (inline SVG) ---------- */
+  function art(w) {
+    var p = w.pal, bg = p[0], a = p[1], b = p[2], c = p[3], g = '';
+    var s = w.scene;
+    if (s === 'hills') {
+      g = '<circle cx="262" cy="168" r="74" fill="' + a + '"/>' +
+          '<path d="M0 330 Q90 260 200 320 T400 300 V500 H0Z" fill="' + b + '"/>' +
+          '<path d="M0 392 Q120 332 230 386 T400 372 V500 H0Z" fill="' + c + '"/>' +
+          '<path d="M96 282 q9 -10 18 0 q9 -10 18 0" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M290 230 q8 -9 16 0 q8 -9 16 0" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>';
+    } else if (s === 'cat') {
+      g = '<rect x="92" y="88" width="216" height="250" rx="6" fill="' + a + '"/>' +
+          '<path d="M200 88V338M92 213H308" stroke="' + bg + '" stroke-width="8"/>' +
+          '<circle cx="330" cy="120" r="5" fill="' + a + '"/><circle cx="60" cy="150" r="3" fill="' + c + '"/><circle cx="350" cy="60" r="2.5" fill="' + c + '"/>' +
+          '<path d="M300 380 Q368 360 344 296" fill="none" stroke="' + b + '" stroke-width="16" stroke-linecap="round"/>' +
+          '<ellipse cx="200" cy="384" rx="106" ry="58" fill="' + b + '"/>' +
+          '<circle cx="132" cy="326" r="46" fill="' + b + '"/>' +
+          '<path d="M92 302 L100 262 L124 286Z" fill="' + b + '"/>' +
+          '<path d="M142 286 L166 262 L172 302Z" fill="' + b + '"/>' +
+          '<circle cx="118" cy="324" r="5" fill="' + bg + '"/><circle cx="146" cy="324" r="5" fill="' + bg + '"/>' +
+          '<path d="M124 342 Q132 348 140 342" fill="none" stroke="' + bg + '" stroke-width="3" stroke-linecap="round"/>';
+    } else if (s === 'city') {
+      var xs = [20, 88, 150, 230, 296, 340], hs = [210, 300, 250, 330, 240, 190], cols = [c, a, b, c, a, b];
+      g = '<circle cx="300" cy="120" r="50" fill="' + a + '"/>';
+      for (var i = 0; i < xs.length; i++) {
+        var bw = 62, top = 500 - hs[i] - 40;
+        g += '<rect x="' + xs[i] + '" y="' + (500 - hs[i] - 40) + '" width="' + bw + '" height="' + (hs[i] + 40) + '" fill="' + cols[i] + '"/>';
+        for (var r = 0; r < 6; r++) {
+          for (var q = 0; q < 2; q++) {
+            if ((r + q + i) % 3 !== 0) {
+              g += '<rect x="' + (xs[i] + 12 + q * 24) + '" y="' + (top + 16 + r * 36) + '" width="12" height="16" fill="' + bg + '" opacity=".75"/>';
+            }
+          }
+        }
+      }
+      g += '<rect x="0" y="460" width="400" height="40" fill="' + INK + '"/>';
+    } else {
+      /* flowers */
+      g = '<rect x="0" y="380" width="400" height="120" fill="' + c + '"/>';
+      var fx = [50, 120, 190, 260, 330, 90, 220, 300];
+      for (var k = 0; k < fx.length; k++) {
+        var hy = 200 + (k % 3) * 40, col = k % 2 ? b : a;
+        g += '<path d="M' + fx[k] + ' 500 Q' + (fx[k] + (k % 2 ? 14 : -14)) + ' ' + (hy + 120) + ' ' + fx[k] + ' ' + hy + '" fill="none" stroke="' + INK + '" stroke-width="3"/>';
+        g += '<circle cx="' + fx[k] + '" cy="' + hy + '" r="' + (22 + (k % 3) * 6) + '" fill="' + col + '"/>';
+        g += '<circle cx="' + fx[k] + '" cy="' + hy + '" r="7" fill="' + INK + '"/>';
+      }
+    }
+    return '<svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(w.t) + ' 占位图">' +
+      '<rect width="400" height="500" fill="' + bg + '"/>' + g + '</svg>';
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  /* ---------- filter + grid ---------- */
+  var grid = document.getElementById('grid');
+  var filters = document.getElementById('filters');
+  var current = 'all';
+  var visible = works.slice();
+
+  function countFor(f) {
+    return f === 'all' ? works.length : works.filter(function (w) { return w.type === f; }).length;
+  }
+
+  ['all', '童书', '杂志封面', '品牌插画'].forEach(function (f) {
+    var el = document.getElementById(f === 'all' ? 'cnt-all' : 'cnt-' + f);
+    if (el) el.textContent = countFor(f);
+  });
+
+  function render() {
+    visible = works.map(function (w, i) { return { w: w, i: i }; })
+      .filter(function (o) { return current === 'all' || o.w.type === current; });
+    if (!visible.length) {
+      grid.innerHTML = '<p class="empty">这一类型暂时没有作品。</p>';
+      return;
+    }
+    grid.innerHTML = visible.map(function (o, idx) {
+      var w = o.w;
+      return '<button class="card" type="button" data-idx="' + idx + '" aria-label="查看 ' + esc(w.t) + ' 的大图">' +
+        '<div class="thumb">' + art(w) + '</div>' +
+        '<div class="cap"><h3>' + esc(w.t) + '</h3>' +
+        '<span class="tag">' + esc(w.type) + '</span>' +
+        '<small>' + w.year + ' · ' + esc(w.media) + '</small></div></button>';
+    }).join('');
+  }
+
+  filters.addEventListener('click', function (e) {
+    var btn = e.target.closest('.chip');
+    if (!btn) return;
+    current = btn.getAttribute('data-f');
+    Array.prototype.forEach.call(filters.querySelectorAll('.chip'), function (c) {
+      c.setAttribute('aria-pressed', c === btn ? 'true' : 'false');
+    });
+    render();
+  });
+
+  /* ---------- lightbox ---------- */
+  var lb = document.getElementById('lb');
+  var lbImg = document.getElementById('lbImg');
+  var lbKick = document.getElementById('lbKick');
+  var lbTitle = document.getElementById('lbTitle');
+  var lbDesc = document.getElementById('lbDesc');
+  var lbMeta = document.getElementById('lbMeta');
+  var lbPrev = document.getElementById('lbPrev');
+  var lbNext = document.getElementById('lbNext');
+  var lastFocus = null;
+  var lbIndex = 0;
+
+  function showItem(idx) {
+    if (!visible.length) return;
+    lbIndex = (idx + visible.length) % visible.length;
+    var w = visible[lbIndex].w;
+    lbImg.innerHTML = art(w);
+    lbKick.textContent = w.type + ' · ' + (lbIndex + 1) + ' / ' + visible.length;
+    lbTitle.textContent = w.t;
+    lbDesc.textContent = w.desc;
+    lbMeta.innerHTML =
+      '<dt>年份</dt><dd>' + w.year + '</dd>' +
+      '<dt>媒介</dt><dd>' + esc(w.media) + '</dd>' +
+      '<dt>委托方</dt><dd>' + esc(w.client) + '</dd>' +
+      '<dt>规格</dt><dd>' + esc(w.size) + '</dd>';
+  }
+
+  function openLb(idx) {
+    lastFocus = document.activeElement;
+    showItem(idx);
+    lb.hidden = false;
+    document.body.style.overflow = 'hidden';
+    lbNext.focus();
+  }
+
+  function closeLb() {
+    lb.hidden = true;
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  grid.addEventListener('click', function (e) {
+    var card = e.target.closest('.card');
+    if (card) openLb(parseInt(card.getAttribute('data-idx'), 10));
+  });
+
+  lb.addEventListener('click', function (e) {
+    if (e.target.closest('[data-close]')) { closeLb(); return; }
+    if (e.target === lbPrev) showItem(lbIndex - 1);
+    if (e.target === lbNext) showItem(lbIndex + 1);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') closeLb();
+    else if (e.key === 'ArrowLeft') showItem(lbIndex - 1);
+    else if (e.key === 'ArrowRight') showItem(lbIndex + 1);
+    else if (e.key === 'Tab') {
+      var focusables = [].slice.call(lb.querySelectorAll('button, a[href]'));
+      if (!focusables.length) return;
+      var first = focusables[0], last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ---------- mobile menu ---------- */
+  var menuBtn = document.getElementById('menuBtn');
+  var nav = document.getElementById('nav');
+  function setMenu(open) {
+    nav.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+  }
+  menuBtn.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
+  nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') setMenu(false); });
+
+  /* ---------- copy email ---------- */
+  var copyBtn = document.getElementById('copyBtn');
+  copyBtn.addEventListener('click', function () {
+    var mail = document.getElementById('mail').textContent;
+    var done = function (ok) {
+      copyBtn.textContent = ok ? '已复制' : '复制失败，请手动选择';
+      setTimeout(function () { copyBtn.textContent = '复制邮箱'; }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(mail).then(function () { done(true); }, function () { done(false); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = mail; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }
+  });
+
+  /* ---------- contact form ---------- */
+  var form = document.getElementById('form');
+  var formMsg = document.getElementById('formMsg');
+  function setErr(fieldId, msg) {
+    var field = document.getElementById(fieldId);
+    var err = field.querySelector('.err');
+    field.classList.toggle('bad', !!msg);
+    if (err) err.textContent = msg || '';
+    return !msg;
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = form.name.value.trim();
+    var email = form.email.value.trim();
+    var msg = form.msg.value.trim();
+    var ok = true;
+    ok = setErr('f-name', name ? '' : '请填写称呼') && ok;
+    ok = setErr('f-email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : '请填写正确的邮箱') && ok;
+    ok = setErr('f-msg', msg.length >= 10 ? '' : '请至少写 10 个字的项目说明') && ok;
+    if (!ok) {
+      formMsg.textContent = '还有几项需要修改，请检查标红的内容。';
+      formMsg.classList.add('bad');
+      var firstBad = form.querySelector('.field.bad input, .field.bad textarea');
+      if (firstBad) firstBad.focus();
+      return;
+    }
+    formMsg.classList.remove('bad');
+    formMsg.textContent = '已收到你的约稿信息，我会在 2 个工作日内回复。谢谢你！';
+    form.reset();
+  });
+  Array.prototype.forEach.call(form.querySelectorAll('input, textarea'), function (el) {
+    el.addEventListener('input', function () {
+      var field = el.closest('.field');
+      if (field && field.classList.contains('bad')) { field.classList.remove('bad'); field.querySelector('.err').textContent = ''; }
+    });
+  });
+
+  /* ---------- header: solid once the page has scrolled ---------- */
+  var topBar = document.querySelector('.top');
+  function setBar() { topBar.classList.toggle('solid', window.scrollY > 8); }
+  window.addEventListener('scroll', setBar, { passive: true });
+  setBar();
+
+  render();
+})();
+</script>
+</body>
+</html>

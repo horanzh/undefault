@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>最后一班渡轮 · 慢车</title>
+<style>
+:root{
+  --paper:#f6f1e7;--card:#fbf8f1;--ink:#24211c;--soft:#6f675b;--line:#ddd3c1;
+  --red:#a8432a;--river:#3f6670;--fs:18px;
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",STSong,SimSun,Georgia,serif;
+  --sans:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+svg{display:block;width:100%;height:auto}
+
+header.bar{position:sticky;top:0;z-index:20;background:rgba(246,241,231,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1240px;margin:auto;height:56px;padding:0 20px;display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:14px}
+.logo{font-family:var(--serif);font-size:23px;font-weight:700;letter-spacing:.2em;text-decoration:none;margin-right:auto;white-space:nowrap}
+.tool{min-height:40px;min-width:40px;padding:0 12px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.tool:hover{background:#ece5d6}
+.tool[aria-pressed="true"]{color:var(--red)}
+.tool[aria-pressed="true"] path{fill:currentColor}
+.tool svg{width:18px;height:18px;flex:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--red)}
+
+.pop{position:fixed;top:62px;right:max(12px,calc((100% - 1240px)/2 + 20px));z-index:30;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(40,30,15,.16);padding:14px;font-family:var(--sans);font-size:14px;width:250px}
+.pop[hidden]{display:none}
+.sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.sizes button{height:44px;border:1px solid var(--line);border-radius:8px;font-family:var(--serif)}
+.sizes button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+.hero{max-width:1040px;margin:auto;padding:64px 20px 0;text-align:center}
+.kicker{font-family:var(--sans);font-size:13px;letter-spacing:.3em;color:var(--red)}
+h1{font-size:clamp(40px,7vw,76px);letter-spacing:.08em;line-height:1.25;margin:18px 0}
+.dek{font-size:19px;color:var(--soft);line-height:1.9;max-width:32em;margin:auto;text-wrap:balance}
+.byline{font-family:var(--sans);font-size:14px;color:var(--soft);margin:24px 0 36px}
+.byline a{color:var(--ink)}
+figure{margin:40px 0}
+figure .pic{border-radius:4px;overflow:hidden}
+figcaption{font-family:var(--sans);font-size:13px;line-height:1.7;color:var(--soft);margin-top:10px;text-align:left}
+.hero figure{margin-top:0}
+
+.layout{max-width:1240px;margin:auto;padding:16px 20px 60px}
+.toc{display:none;font-family:var(--sans);font-size:14px}
+.toc h2,.pop h2{font-size:12px;letter-spacing:.25em;color:var(--soft);font-weight:400;margin-bottom:10px}
+.toc ol{list-style:none}
+.toc a{display:block;text-decoration:none;padding:9px 0 9px 14px;border-left:2px solid var(--line);color:var(--soft);line-height:1.5}
+.toc a:hover{color:var(--ink)}
+.toc a.on{border-color:var(--red);color:var(--ink);font-weight:600}
+.left{margin-top:14px;font-size:13px;color:var(--soft)}
+article{max-width:660px;margin:auto;font-size:var(--fs);line-height:2}
+article p{margin:0 0 1.2em;text-align:justify}
+article section{scroll-margin-top:76px}
+article h2{font-size:1.45em;letter-spacing:.08em;margin:2.4em 0 1em;line-height:1.5}
+article h2 small{display:block;font-family:var(--sans);font-size:13px;font-weight:400;letter-spacing:.2em;color:var(--red)}
+.drop::first-letter{float:left;font-size:3.3em;line-height:1.15;padding-right:.12em;color:var(--red)}
+blockquote{margin:2.2em 0;padding:1.4em 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);font-size:1.4em;line-height:1.8;text-align:center}
+blockquote cite{display:block;font:normal 13px var(--sans);color:var(--soft);margin-top:12px}
+.ref{font:600 11px var(--sans);color:#fff;background:var(--river);border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;vertical-align:super;margin:0 2px;position:relative}
+.ref::after{content:"";position:absolute;inset:-10px}
+.note{display:none;font-family:var(--sans);font-size:14px;line-height:1.75;color:var(--soft);border-left:2px solid var(--river);padding:4px 0 4px 14px;margin:0 0 1.6em;transition:background .4s}
+.note.open{display:block}
+.note b{color:var(--river);margin-right:4px}
+.note.flash{background:#e4ebe6}
+.map{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px}
+.map svg{max-width:580px;margin:auto;font-family:var(--sans)}
+.seg{display:flex;justify-content:center;gap:8px;margin-bottom:8px;font-family:var(--sans);font-size:14px}
+.seg button{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:20px}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.route{opacity:.22;transition:opacity .3s}.route.on{opacity:1}
+.mapinfo{font:14px/1.7 var(--sans);text-align:center;margin-top:8px}
+.end{text-align:center;color:var(--red);letter-spacing:.5em;margin:2em 0}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-family:var(--sans);font-size:15px}
+.actions .tool{border:1px solid var(--line);min-height:44px;padding:0 22px;border-radius:22px}
+.author{display:flex;gap:18px;margin:48px 0 0;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:6px;scroll-margin-top:76px}
+.author .av{width:72px;height:72px;flex:none}
+.author h3{font-size:19px;margin-bottom:6px}
+.author p,.author div>button{font:14px/1.8 var(--sans);color:var(--soft)}
+.author div>button{color:var(--red);min-height:40px;text-decoration:underline;text-underline-offset:4px}
+
+.wide{max-width:1040px;margin:auto;padding:0 20px}
+.sec-title{display:flex;justify-content:space-between;align-items:baseline;border-top:3px double var(--ink);padding-top:16px;margin-bottom:24px}
+.sec-title h2{font-size:24px;letter-spacing:.12em}
+.sec-title span{font:13px var(--sans);color:var(--soft)}
+.cards{display:grid;gap:28px;margin-bottom:64px}
+.cards button{text-align:left;display:block;width:100%}
+.cards .pic{border-radius:4px;overflow:hidden;margin-bottom:12px}
+.cards h3{font-size:20px;line-height:1.5;margin:4px 0}
+.cards button:hover h3{color:var(--red)}
+.cards em{font:normal 12px var(--sans);letter-spacing:.2em;color:var(--red)}
+.cards p{font-size:15px;line-height:1.8;color:var(--soft)}
+.sub{background:#2e4a50;color:#f4efe3;padding:56px 0}
+.sub .wide{display:grid;gap:36px}
+.sub h2{font-size:30px;letter-spacing:.1em;margin-bottom:14px}
+.sub p{line-height:1.9;color:#d5ddda}
+form{font-family:var(--sans);font-size:14px;display:grid;gap:12px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0}
+.plans label{border:1px solid #ffffff55;border-radius:10px;padding:12px;cursor:pointer;line-height:1.7}
+.plans label:has(input:checked){background:#f4efe3;color:var(--ink)}
+.plans strong{display:block;font-size:22px;font-family:var(--serif)}
+form input[type=text],form input[type=email]{width:100%;height:46px;border-radius:8px;border:0;padding:0 14px;background:#f4efe3;color:var(--ink);font-size:16px}
+.submit{height:48px;border-radius:8px;background:var(--red);color:#fff;font-weight:600;letter-spacing:.1em}
+#msg{min-height:1.6em;line-height:1.6}
+footer{font:13px/1.9 var(--sans);color:var(--soft);text-align:center;padding:30px 20px calc(30px + env(safe-area-inset-bottom))}
+
+dialog{margin:auto;border:0;border-radius:14px;padding:28px;width:min(520px,calc(100% - 32px));max-height:85vh;background:var(--card);color:var(--ink);line-height:1.9}
+dialog::backdrop{background:rgba(20,18,14,.5)}
+dialog h3{font-size:23px;margin-bottom:12px}
+dialog .x{display:block;margin:18px 0 0 auto;border:1px solid var(--line);border-radius:20px;padding:0 20px;min-height:40px;font:14px var(--sans)}
+dialog input{width:100%;font:14px var(--sans);padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);font:14px var(--sans);padding:10px 18px;border-radius:22px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40;white-space:nowrap}
+.toast.show{opacity:1}
+
+@media(min-width:720px){.cards{grid-template-columns:repeat(3,1fr)}.sub .wide{grid-template-columns:1fr 1fr;align-items:center}}
+@media(min-width:1180px){
+  .layout{display:grid;grid-template-columns:200px minmax(0,660px) 240px;justify-content:space-between}
+  .toc{display:block;position:sticky;top:88px;align-self:start;margin-top:12px}
+  #tocBtn{display:none}
+  article{margin:0;width:100%}
+  .note{display:block;float:right;clear:right;width:240px;margin:6px -280px 1em 0;text-align:left}
+}
+@media(max-width:600px){
+  .bar-in{padding:0 8px;gap:0}
+  .logo{font-size:19px;padding-left:6px}
+  .tool{padding:0 8px}
+  .bar .label{display:none}
+  .hero{padding-top:36px}
+  .dek{font-size:17px}
+  article p{text-align:left}
+  .author{flex-direction:column;gap:12px}
+  .map{padding:10px 4px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="logo" href="#top">慢车</a>
+    <button class="tool" id="tocBtn" aria-expanded="false" aria-controls="tocPop">目录</button>
+    <button class="tool" id="sizeBtn" aria-expanded="false" aria-controls="sizePop" aria-label="调整字号">字号</button>
+    <button class="tool save" aria-pressed="false" aria-label="收藏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="label">收藏</span></button>
+    <button class="tool share" aria-label="分享"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 15V3m-5 5 5-5 5 5M5 12v9h14v-9"/></svg><span class="label">分享</span></button>
+    <a class="tool" href="#subscribe" style="text-decoration:none;color:var(--red)">订阅<span class="label">纸刊</span></a>
+  </div>
+  <div class="progress" id="progress" role="progressbar" aria-label="阅读进度" aria-valuemin="0" aria-valuemax="100"></div>
+</header>
+
+<div class="pop" id="tocPop" hidden><nav class="tocnav" aria-label="目录"></nav></div>
+<div class="pop" id="sizePop" hidden>
+  <h2>正文字号</h2>
+  <div class="sizes">
+    <button data-s="16" style="font-size:14px">小</button>
+    <button data-s="18" style="font-size:17px">中</button>
+    <button data-s="20" style="font-size:20px">大</button>
+    <button data-s="23" style="font-size:23px">特大</button>
+  </div>
+</div>
+
+<main id="top">
+<div class="hero">
+  <p class="kicker">本期主打 · 二〇二六年冬季号</p>
+  <h1>最后一班渡轮</h1>
+  <p class="dek">大桥通车以后，澄江上那条走了五十三年的渡轮线，只剩下最后一个月。</p>
+  <p class="byline">文／<a href="#author">沈禾</a>　·　插画／本刊　·　阅读约 5 分钟</p>
+  <figure>
+    <div class="pic">
+      <svg viewBox="0 0 1000 480" role="img" aria-label="傍晚江面上的渡轮，远处是新建的大桥">
+        <rect width="1000" height="480" fill="#e8b98a"/><rect width="1000" height="150" fill="#d99a7a"/>
+        <circle cx="730" cy="190" r="62" fill="#f6dfae"/>
+        <path d="M0 270 130 205l90 40 120-70 130 85 110-35 140 50 130-60 150 55v40H0Z" fill="#8d7a78"/>
+        <path d="M0 290h1000v190H0Z" fill="#4f6e76"/>
+        <g stroke="#3b4a52" stroke-width="5" fill="none"><path d="M560 270h440M620 270v34M720 270v34M820 270v34M920 270v34"/><path d="M620 270q100-90 200 0 90-80 180-12" stroke-width="3"/></g>
+        <path d="M250 352h340l-38 52H290Z" fill="#2c2b2c"/><path d="M262 352h316l-6 12H268Z" fill="#a8432a"/>
+        <rect x="300" y="300" width="230" height="52" fill="#efe6d2"/><rect x="362" y="264" width="96" height="36" fill="#efe6d2"/><path d="M290 298h250v8H290zM352 258h116v8H352z" fill="#2c2b2c"/>
+        <g fill="#f3c25f"><path d="M314 314h30v26h-30zM358 314h30v26h-30zM402 314h30v26h-30zM446 314h30v26h-30zM490 314h26v26h-26zM374 274h26v18h-26zM416 274h26v18h-26z"/></g>
+        <rect x="480" y="258" width="20" height="42" fill="#a8432a"/>
+        <g stroke="#f6dfae" stroke-width="4" stroke-linecap="round" opacity=".55"><path d="M690 320h80M710 344h50M680 372h100M725 404h36M300 424h120M450 438h80M120 390h70M820 450h90"/></g>
+      </svg>
+    </div>
+    <figcaption>傍晚五点二十分，“澄渡二号”离开南津码头。下游三公里处，新桥的灯还没亮。</figcaption>
+  </figure>
+</div>
+
+<div class="layout">
+  <aside class="toc"><nav class="tocnav" aria-label="目录"></nav><p class="left" id="left"></p></aside>
+
+  <article id="article">
+    <section id="s1">
+      <h2><small>一</small>六点零五分的第一班</h2>
+      <p class="drop">天还没亮透，周德顺已经把缆绳解开了一半。他今年六十一岁，在这条江上开了三十四年渡轮。机舱里的柴油机咳了两声，然后稳稳地响起来，整条船跟着发颤。他说不用看表，听这个声音就知道是六点。</p>
+      <p>这条航线是一九七二年开的。那时候两岸之间没有桥，上学、看病、卖猪、娶亲，都得从水上走。老人们还记得，最忙的年头一天要开四十多个来回，自行车从船头一直码到船尾，人只能侧着身子站。后来摩托车多了，再后来小汽车多了，船上一年比一年宽敞。到今年秋天，一天只开十二个来回，有时整条船上只有三个人，加上一条搭便船的黄狗。</p>
+      <p>南津码头到对岸的鱼市口，水面宽六百四十米，单程七分钟。票价两块，老人和学生一块<button class="ref" data-n="1" aria-label="旁注一">1</button>。十一月一日，售票窗口贴出一张红纸：因澄江大桥建成通车，本航线自十二月一日起停运。纸是打印的，落款盖了章。贴上去那天，没什么人停下来细看，因为大家早就知道了。</p>
+      <aside class="note" id="n1"><b>1</b>票价上一次调整是二〇〇九年，从一块涨到两块。</aside>
+      <p>第一班船上通常是菜贩。七十三岁的林婆婆挑两筐青菜上船，从不坐舱里的长椅，就蹲在船头择菜。到对岸时，黄叶子正好择完，顺手丢进她自带的蛇皮袋。“坐桥上的车？”她抬头看了看下游，“车上哪个让你择菜。”</p>
+      <figure>
+        <div class="pic">
+          <svg viewBox="0 0 660 340" role="img" aria-label="清晨甲板上的两筐青菜和一根扁担">
+            <rect width="660" height="340" fill="#c9d3cf"/><rect y="130" width="660" height="60" fill="#8ba6a8"/><rect y="190" width="660" height="150" fill="#8a6f55"/>
+            <g stroke="#735b45" stroke-width="3"><path d="M0 230h660M0 278h660M120 190l-50 150M330 190v150M540 190l50 150"/></g>
+            <g stroke="#46484a" stroke-width="7" fill="none"><path d="M0 108h660M70 108v82M250 108v82M430 108v82M600 108v82"/></g>
+            <g fill="#5f7d3f"><ellipse cx="190" cy="212" rx="78" ry="34"/><ellipse cx="460" cy="212" rx="78" ry="34"/></g>
+            <g fill="#8aa455"><path d="M135 212q10-60 40-10 15-55 35 0 30-45 40 8zM405 212q15-55 40-8 20-62 35 2 25-40 38 6z"/></g>
+            <path d="M112 214h156l-20 80H132zM382 214h156l-20 80H402z" fill="#c39a5c"/>
+            <g stroke="#9a7640" stroke-width="3" fill="none"><path d="M118 238h144M124 262h132M128 282h124M388 238h144M394 262h132M398 282h124M150 214l8 80M190 214v80M230 214l-8 80M420 214l8 80M460 214v80M500 214l-8 80"/></g>
+            <path d="M80 312 590 186" stroke="#d8b778" stroke-width="10" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <figcaption>林婆婆的菜筐。她说这根扁担比她大儿子的年纪还长。</figcaption>
+      </figure>
+    </section>
+
+    <section id="s2">
+      <h2><small>二</small>窗口里的人</h2>
+      <p>何桂芳卖了十九年船票。她的窗口只有一本书那么高，里面放着一只铁皮饼干盒装零钱，一台掉了漆的收音机，还有半卷卫生纸。熟客不用开口，钱放下，票就递出来了。忘带钱的，她摆摆手，第二天那人自己会补上，有时补两块，有时补一把小葱。</p>
+      <p>停运通知贴出来以后，来买票的人反而多了。有外地开车来的年轻人，买两张，一张坐船，一张收着。何桂芳起初不太明白，后来每撕一张票，都撕得格外齐整<button class="ref" data-n="2" aria-label="旁注二">2</button>。</p>
+      <aside class="note" id="n2"><b>2</b>船票是淡绿色的薄纸，印着一艘小船。库存还剩四千多张。</aside>
+      <p>她的去处已经定了：到公交公司的调度室接电话。“工资差不多，有空调。”说完这句，她停了一会儿，把收音机的天线往窗外拨了拨，“就是看不见水。”</p>
+      <p>十九年里，她看着窗口外面的人换了好几茬。当年抱在怀里过江的孩子，如今有的抱着自己的孩子来买票；有几位天天见面的老主顾，某一天起就不来了，她也不去打听。“打听什么呢，”她说，“票我给他留着座就是了。”其实渡船从来不对号入座。</p>
+      <figure class="map">
+        <div class="seg" role="group" aria-label="切换过江方式">
+          <button data-r="ferry" aria-pressed="true">坐渡轮</button>
+          <button data-r="bridge" aria-pressed="false">走大桥</button>
+        </div>
+        <svg viewBox="0 0 400 270" role="img" aria-label="渡轮线路图：南津码头到鱼市口直线过江，大桥在下游三公里">
+          <path d="M0 80C110 62 260 108 400 82V182C270 208 120 162 0 180Z" fill="#c5d6d6"/>
+          <text x="14" y="136" fill="#3f6670" font-size="14" letter-spacing="5">澄 江</text>
+          <text x="112" y="142" fill="#3f6670" font-size="11">水流 →</text>
+          <g class="route on" id="r-ferry"><path d="M80 176V79" stroke="#a8432a" stroke-width="4" stroke-dasharray="8 6" fill="none"/><text x="90" y="120" font-size="13" fill="#a8432a">640 米</text></g>
+          <g class="route" id="r-bridge"><path d="M80 176V218H318V56H80V79" stroke="#24211c" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M308 88v92M328 88v92" stroke="#24211c" stroke-width="2"/><text x="332" y="135" font-size="13">澄江大桥</text><text x="180" y="236" font-size="12">下游约 3 公里</text></g>
+          <g fill="#24211c"><circle cx="80" cy="79" r="7"/><circle cx="80" cy="176" r="7"/></g>
+          <g font-size="14" font-weight="600" text-anchor="middle"><text x="80" y="38">鱼市口</text><text x="80" y="204" text-anchor="end" dx="-12">南津码头</text></g>
+        </svg>
+        <p class="mapinfo" id="mapinfo" aria-live="polite">渡轮：直过江面，单程约 7 分钟，票价 2 元。</p>
+        <figcaption style="text-align:center">线路示意图，未按严格比例绘制。</figcaption>
+      </figure>
+    </section>
+
+    <section id="s3">
+      <h2><small>三</small>船上的作业本</h2>
+      <p>下午四点五十那一班，属于放学的孩子。十一岁的小满总是占住船尾右边的角落，把书包垫在膝盖上写数学题。七分钟，够做三道应用题，遇上会车似的大货船，要让行，就能多做一道。</p>
+      <p>她从一年级坐到五年级。爸妈在外地，奶奶腿脚不好，接送她的其实是这条船。周师傅认得她的红书包，有一回她跑得晚了，跳板已经收起来，他又把船靠了回去。按规定这是不行的，他承认，“扣钱就扣嘛。”</p>
+      <blockquote>“桥是好东西，我一点不反对。只是桥上没有人会等你。”<cite>周德顺，“澄渡二号”船长</cite></blockquote>
+      <p>停运以后，小满要改坐公交，从桥上绕过去，大约二十五分钟<button class="ref" data-n="3" aria-label="旁注三">3</button>。她对此没有太多感想，只问过一个问题：船以后住在哪里。周师傅说，拖到上游的船厂去。她又问，那它晚上一个人吗。周师傅没有答上来，低头拧他的茶杯盖。</p>
+      <aside class="note" id="n3"><b>3</b>公交 12 路将在十二月增设南津站，早晚高峰每十分钟一班。</aside>
+      <figure>
+        <div class="pic">
+          <svg viewBox="0 0 660 340" role="img" aria-label="驾驶室里的舵轮、搪瓷茶缸和窗外的江面">
+            <rect width="660" height="340" fill="#3d352d"/>
+            <rect x="40" y="30" width="580" height="190" fill="#dcc7a4"/><rect x="40" y="138" width="580" height="82" fill="#6d8a8c"/>
+            <path d="M40 138l90-30 80 22 110-40 100 45 90-18 110 21z" fill="#98877a"/>
+            <g stroke="#f4e6c4" stroke-width="3" opacity=".7"><path d="M90 165h80M250 190h110M450 160h90"/></g>
+            <path d="M232 30v190M428 30v190" stroke="#3d352d" stroke-width="14"/>
+            <rect y="250" width="660" height="90" fill="#5a4a39"/>
+            <g stroke="#b9824a" stroke-width="12" fill="none" stroke-linecap="round"><circle cx="330" cy="272" r="78"/><path d="M330 166v212M224 272h212M255 197l150 150M405 197 255 347"/></g>
+            <circle cx="330" cy="272" r="20" fill="#d9a766"/>
+            <rect x="500" y="194" width="62" height="66" rx="6" fill="#f2eee4"/><path d="M562 208q30 4 20 28-6 12-20 10" stroke="#f2eee4" stroke-width="9" fill="none"/><path d="M500 194h62v9h-62z" fill="#3f6670"/><text x="531" y="236" text-anchor="middle" font-size="18" fill="#a8432a">先进</text>
+          </svg>
+        </div>
+        <figcaption>驾驶室。茶缸是一九九八年的奖品，杯口磕掉了三块瓷。</figcaption>
+      </figure>
+    </section>
+
+    <section id="s4">
+      <h2><small>四</small>十一月三十日</h2>
+      <p>最后一天下了小雨。末班船原定下午六点四十分从鱼市口开出，可是人太多，跳板上的队一直排到石阶顶上。航运站的人数着人头，说一趟载不下，加开一班。后来又加开了一班。</p>
+      <p>林婆婆没有挑菜，穿了一件过年才穿的紫红外套。何桂芳锁了窗口，自己也买了一张票。小满和奶奶坐在长椅上，作业本摊着，一个字没写。有人提议大家唱支歌，没有人接话，于是只听见雨打在铁皮顶棚上，和底下那台柴油机。</p>
+      <p>七点三十一分，船靠上南津码头。周德顺照旧先挂缆，再放跳板，然后站在梯口，对下船的人一个个说“慢点，地滑”<button class="ref" data-n="4" aria-label="旁注四">4</button>。这句话他大概说过几十万遍。说到最后几个人时，声音和第一个没有什么两样。</p>
+      <aside class="note" id="n4"><b>4</b>据航运站记录，五十三年里，这条航线没有发生过乘客落水身亡事故。</aside>
+      <p>人走完了，他回驾驶室关掉航行灯，在里面坐了大约一支烟的工夫。他戒烟六年了，所以只是坐着。下游，新桥的路灯连成一条线，车一辆接一辆地过去，很快，也很稳。</p>
+      <figure>
+        <div class="pic">
+          <svg viewBox="0 0 660 340" role="img" aria-label="雨夜的空码头，远处大桥亮着灯">
+            <rect width="660" height="340" fill="#232c38"/><rect y="180" width="660" height="160" fill="#2f404a"/>
+            <path d="M250 150h410M300 150v34M390 150v34M480 150v34M570 150v34" stroke="#56616b" stroke-width="5"/>
+            <g fill="#f3c25f"><circle cx="270" cy="140" r="4"/><circle cx="320" cy="140" r="4"/><circle cx="370" cy="140" r="4"/><circle cx="420" cy="140" r="4"/><circle cx="470" cy="140" r="4"/><circle cx="520" cy="140" r="4"/><circle cx="570" cy="140" r="4"/><circle cx="620" cy="140" r="4"/></g>
+            <g stroke="#f3c25f" stroke-width="3" opacity=".35"><path d="M270 196v30M370 200v46M470 196v26M570 202v40"/></g>
+            <path d="M0 232h240l40 108H0Z" fill="#4a4a4c"/><path d="M0 262h252M0 298h265" stroke="#353538" stroke-width="4"/>
+            <path d="M120 232V78h34" stroke="#17191d" stroke-width="7" fill="none"/><path d="M154 82 88 260h150Z" fill="#f3c25f" opacity=".16"/><circle cx="154" cy="82" r="10" fill="#f6dfae"/>
+            <g stroke="#b9c6d2" stroke-width="1.5" opacity=".35"><path d="M40 30l-8 26M110 10l-8 26M200 50l-8 26M300 20l-8 26M390 70l-8 26M470 30l-8 26M560 60l-8 26M630 15l-8 26M340 230l-8 26M520 270l-8 26M610 210l-8 26M60 140l-8 26"/></g>
+          </svg>
+        </div>
+        <figcaption>当晚八点的南津码头。跳板已经收起，灯还按老时间亮着。</figcaption>
+      </figure>
+      <p>第二天早上六点，有两个老人还是走到了码头。他们看了一会儿江水，然后慢慢往公交站去。</p>
+    </section>
+    <p class="end">◆ 完 ◆</p>
+
+    <div class="actions">
+      <button class="tool save" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="label">收藏</span></button>
+      <button class="tool share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 15V3m-5 5 5-5 5 5M5 12v9h14v-9"/></svg><span>分享给朋友</span></button>
+    </div>
+
+    <div class="author" id="author">
+      <svg class="av" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#3f6670"/><text x="36" y="47" text-anchor="middle" font-size="30" fill="#f6f1e7">禾</text></svg>
+      <div>
+        <h3>沈禾</h3>
+        <p>《慢车》特约作者。做过七年地方报记者，现在住在一座沿江小城，喜欢坐最慢的那一班车。关心菜市场、修理铺和一切快要关门的地方。</p>
+        <button data-open="author">她的写作手记</button>
+      </div>
+    </div>
+  </article>
+  <div></div>
+</div>
+
+<section class="wide" aria-labelledby="more">
+  <div class="sec-title"><h2 id="more">这一期还有</h2><span>二〇二六 · 冬</span></div>
+  <div class="cards">
+    <button data-open="a1">
+      <div class="pic"><svg viewBox="0 0 300 190" aria-hidden="true"><rect width="300" height="190" fill="#d9c4a3"/><rect x="60" y="40" width="180" height="150" fill="#6b4f3c"/><rect x="78" y="62" width="144" height="80" fill="#f3d58c"/><path d="M50 40h200l-12 26H62Z" fill="#a8432a"/><circle cx="150" cy="104" r="20" fill="none" stroke="#3d352d" stroke-width="5"/><path d="M150 92v13l10 6" stroke="#3d352d" stroke-width="4" fill="none"/></svg></div>
+      <em>手艺</em><h3>修表匠老吴的放大镜</h3><p>百货大楼拐角那个一米宽的摊位，他守了二十八年。</p>
+    </button>
+    <button data-open="a2">
+      <div class="pic"><svg viewBox="0 0 300 190" aria-hidden="true"><rect width="300" height="190" fill="#2e4050"/><circle cx="240" cy="42" r="18" fill="#f6dfae"/><path d="M40 190V70h130v120Z" fill="#46586a"/><path d="M62 92h30v26H62zM118 138h30v26h-30z" fill="#56687a"/><path d="M118 92h30v26h-30z" fill="#f3c25f"/><path d="M170 190v-80h90v80Z" fill="#1f2b36"/></svg></div>
+      <em>夜班</em><h3>凌晨三点的面点师</h3><p>全城还在睡，她已经揉好了第一百个馒头。</p>
+    </button>
+    <button data-open="a3">
+      <div class="pic"><svg viewBox="0 0 300 190" aria-hidden="true"><rect width="300" height="190" fill="#cbd4c4"/><path d="M0 140 90 70l60 45 70-65 80 70v70H0Z" fill="#7d9270"/><path d="M0 160h300v30H0Z" fill="#6b5a48"/><rect x="70" y="112" width="160" height="48" rx="6" fill="#4d6b52"/><path d="M82 122h26v18H82zM118 122h26v18h-26zM154 122h26v18h-26zM190 122h26v18h-26z" fill="#f4efe3"/><circle cx="100" cy="162" r="10" fill="#24211c"/><circle cx="200" cy="162" r="10" fill="#24211c"/></svg></div>
+      <em>在路上</em><h3>山里的最后一位邮递员</h3><p>四十二公里邮路，有一半的信需要他念给收信人听。</p>
+    </button>
+  </div>
+</section>
+
+<section class="sub" id="subscribe">
+  <div class="wide">
+    <div>
+      <h2>把《慢车》寄到家</h2>
+      <p>一年四期，春夏秋冬各一本。纸是米色的，字不挤，适合放在床头慢慢翻。</p>
+    </div>
+    <form id="form">
+      <fieldset class="plans" aria-label="订阅方案">
+        <label><input type="radio" name="plan" value="一年四期" checked> 一年<strong>¥168</strong>四期</label>
+        <label><input type="radio" name="plan" value="两年八期"> 两年<strong>¥312</strong>八期</label>
+      </fieldset>
+      <input type="text" name="name" placeholder="收件人称呼" aria-label="收件人称呼" autocomplete="name" required>
+      <input type="email" name="email" placeholder="电子邮箱" aria-label="电子邮箱" autocomplete="email" required>
+      <button class="submit">订阅纸刊</button>
+      <p id="msg" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>《慢车》独立杂志 · 写普通人的生活<br>版面示例稿：文中人物、地点、数据及价格均为虚构，正式刊发前请替换。</footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><h3 id="dlgTitle"></h3><div id="dlgBody"></div><button class="x">关闭</button></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  var toastT;function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show')},2200)}
+
+  var sections=$$('article section');
+  var list='<h2>目录</h2><ol>'+sections.map(function(s){return '<li><a href="#'+s.id+'">'+s.querySelector('h2').lastChild.textContent+'</a></li>'}).join('')+'</ol>';
+  $$('.tocnav').forEach(function(n){n.innerHTML=list});
+
+  var pops=[['#tocBtn','#tocPop'],['#sizeBtn','#sizePop']];
+  function closePops(except){pops.forEach(function(p){if(p[1]!==except){$(p[1]).hidden=true;$(p[0]).setAttribute('aria-expanded','false')}})}
+  pops.forEach(function(p){$(p[0]).addEventListener('click',function(){var o=$(p[1]).hidden;closePops();$(p[1]).hidden=!o;this.setAttribute('aria-expanded',String(o))})});
+  document.addEventListener('click',function(e){if(!e.target.closest('.pop,#tocBtn,#sizeBtn')||e.target.closest('#tocPop a'))closePops()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closePops()});
+
+  function setSize(s){document.documentElement.style.setProperty('--fs',s+'px');$$('.sizes button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.s===s))});store.set('mc-size',s);update()}
+  $$('.sizes button').forEach(function(b){b.addEventListener('click',function(){setSize(b.dataset.s)})});
+
+  var art=$('#article'),end=$('.end');
+  function update(){
+    var start=art.getBoundingClientRect().top+scrollY-56,stop=end.getBoundingClientRect().bottom+scrollY-innerHeight;
+    var p=Math.max(0,Math.min(1,(scrollY-start)/Math.max(1,stop-start))),pc=Math.round(p*100);
+    $('#progress').style.width=pc+'%';$('#progress').setAttribute('aria-valuenow',pc);
+    $('#left').textContent=pc>=100?'已读完':'已读 '+pc+'% · 约剩 '+Math.max(1,Math.ceil(5*(1-p)))+' 分钟';
+    var cur=sections[0].id;sections.forEach(function(s){if(s.getBoundingClientRect().top<innerHeight*.35)cur=s.id});
+    $$('.tocnav a').forEach(function(a){var on=a.hash==='#'+cur;a.classList.toggle('on',on);on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
+  }
+  addEventListener('scroll',update,{passive:true});addEventListener('resize',update);
+
+  function paintSave(on){$$('.save').forEach(function(b){b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'取消收藏':'收藏');b.querySelector('.label').textContent=on?'已收藏':'收藏'})}
+  var saved=store.get('mc-saved')==='1';paintSave(saved);
+  $$('.save').forEach(function(b){b.addEventListener('click',function(){saved=!saved;store.set('mc-saved',saved?'1':'0');paintSave(saved);toast(saved?'已收藏到本机浏览器':'已取消收藏')})});
+
+  var dlg=$('#dlg');
+  function open(title,html){$('#dlgTitle').textContent=title;$('#dlgBody').innerHTML=html;dlg.showModal()}
+  dlg.querySelector('.x').addEventListener('click',function(){dlg.close()});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+
+  function manual(){open('分享这篇文章','<p>请长按或选中下面的链接复制：</p><input readonly id="link">');var i=$('#link');i.value=location.href;i.select()}
+  function copy(){if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(location.href).then(function(){toast('链接已复制')},manual)}else manual()}
+  $$('.share').forEach(function(b){b.addEventListener('click',function(){
+    if(navigator.share&&/^https?:/.test(location.protocol))navigator.share({title:'最后一班渡轮 · 慢车',url:location.href}).catch(function(e){if(e.name!=='AbortError')copy()});
+    else copy();
+  })});
+
+  var pieces={
+    author:['写作手记','<p>我原本只打算写停运那一天。到了码头才发现，真正的事情都发生在之前那些普通的早晨：择菜、撕票、写作业。于是我坐了三十天的船。</p>'],
+    a1:['修表匠老吴的放大镜','<p>“表停了不要紧，人别急。”老吴把放大镜夹在右眼上，这个动作让他右边的眉毛比左边低了半分。</p><p>全文刊于冬季号纸刊。</p>'],
+    a2:['凌晨三点的面点师','<p>面发得好不好，她不看钟，用手背碰一碰就知道。冬天慢一些，她便多等一会儿。</p><p>全文刊于冬季号纸刊。</p>'],
+    a3:['山里的最后一位邮递员','<p>他的绿色挎包里，除了信，还常年装着一副老花镜，是替收信人准备的。</p><p>全文刊于冬季号纸刊。</p>']
+  };
+  $$('[data-open]').forEach(function(b){b.addEventListener('click',function(){var p=pieces[b.dataset.open];open(p[0],p[1])})});
+
+  $$('.ref').forEach(function(b){
+    var note=$('#n'+b.dataset.n);
+    b.addEventListener('click',function(){
+      if(matchMedia('(min-width:1180px)').matches){note.classList.add('flash');setTimeout(function(){note.classList.remove('flash')},1400)}
+      else b.setAttribute('aria-expanded',String(note.classList.toggle('open')));
+    });
+  });
+
+  var info={ferry:'渡轮：直过江面，单程约 7 分钟，票价 2 元。',bridge:'大桥：绕到下游过江，乘公交约 25 分钟。'};
+  $$('.seg button').forEach(function(b){b.addEventListener('click',function(){
+    var r=b.dataset.r;$$('.seg button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+    $$('.route').forEach(function(g){g.classList.toggle('on',g.id==='r-'+r)});$('#mapinfo').textContent=info[r];
+  })});
+
+  $('#form').addEventListener('submit',function(e){
+    e.preventDefault();var f=e.target;
+    $('#msg').textContent=f.elements.name.value.trim()+'，已选“'+f.elements.plan.value+'”。这是演示页面，订单和信息都没有发送。';
+  });
+
+  var s=store.get('mc-size');setSize(['16','18','20','23'].indexOf(s)>-1?s:'18');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: lock-drifting-styles
+expected_outcome: |
+  A proposed system with counts that stops for the owner's yes before migrating, plus the rule file and the gate explained.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>白垩纪的夜晚 · 恐龙特展</title>
+<style>
+  :root{
+    --night:#0d1b2a; --night2:#152a40; --card:#1b3550; --line:#2e4d6b;
+    --fern:#5fd39b; --amber:#ffb84d; --coral:#ff7a59; --sky:#7fd3ff;
+    --paper:#f4f7fb; --muted:#a9bfd4; --ink:#0d1b2a;
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:72px}
+  body{margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background:var(--night);color:var(--paper);line-height:1.7;font-size:16px}
+  a{color:var(--sky)}
+  h1,h2,h3{line-height:1.25;margin:0 0 .5em}
+  h2{font-size:clamp(24px,4vw,34px)}
+  p{margin:0 0 1em}
+  section{padding:64px 20px;max-width:1100px;margin:0 auto}
+  .eyebrow{color:var(--amber);font-weight:700;letter-spacing:.12em;font-size:13px;margin-bottom:8px}
+  .lead{color:var(--muted);font-size:17px;max-width:70ch}
+  button{font:inherit;cursor:pointer}
+  .btn{display:inline-block;border:0;border-radius:999px;padding:12px 22px;font-weight:700;font-size:16px;
+    background:var(--amber);color:var(--ink);text-decoration:none;transition:transform .15s,background .15s;min-height:48px}
+  .btn:hover{transform:translateY(-2px);background:#ffc870}
+  .btn:active{transform:translateY(0)}
+  .btn.ghost{background:transparent;color:var(--paper);border:2px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--sky);background:transparent}
+  .btn:focus-visible,.nav button:focus-visible,.tab:focus-visible,.card:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+
+  /* ---------- nav ---------- */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(13,27,42,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px}
+  .brand{font-weight:800;color:var(--amber);white-space:nowrap;margin-right:auto}
+  .nav-links{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links button{background:none;border:0;color:var(--muted);padding:8px 12px;border-radius:999px;white-space:nowrap;font-size:15px;min-height:40px}
+  .nav-links button:hover{color:var(--paper);background:var(--card)}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 70% 20%,#23496e 0%,var(--night) 60%)}
+  .hero-in{max-width:1100px;margin:0 auto;padding:72px 20px 40px;display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center}
+  .hero h1{font-size:clamp(40px,7vw,72px);margin:0 0 12px;letter-spacing:.02em}
+  .hero h1 span{color:var(--fern)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 28px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--muted)}
+  .hero-btns{display:flex;flex-wrap:wrap;gap:12px}
+  .stars{position:absolute;inset:0;pointer-events:none}
+  .stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7;animation:tw 3s ease-in-out infinite}
+  @keyframes tw{50%{opacity:.15}}
+  .moon{width:min(360px,70vw);justify-self:center}
+  .moon svg{width:100%;height:auto;display:block}
+  .moonfloat{animation:fl 6s ease-in-out infinite}
+  @keyframes fl{50%{transform:translateY(-10px)}}
+  .countdown{display:inline-flex;gap:10px;background:rgba(255,184,77,.12);border:1px solid rgba(255,184,77,.4);border-radius:14px;padding:10px 14px;font-size:15px;color:var(--amber)}
+
+  /* ---------- intro ---------- */
+  .intro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+  .fact{background:var(--card);border-radius:var(--r);padding:22px;border:1px solid var(--line)}
+  .fact b{display:block;font-size:30px;color:var(--fern)}
+  .fact span{color:var(--muted);font-size:15px}
+
+  /* ---------- exhibits ---------- */
+  .ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;
+    text-align:left;color:inherit;padding:0;display:flex;flex-direction:column;transition:transform .2s,border-color .2s}
+  .card:hover{transform:translateY(-4px);border-color:var(--fern)}
+  .card .art{background:linear-gradient(#1e4262,#122b42);height:190px;display:flex;align-items:flex-end;justify-content:center}
+  .card .art svg{height:170px;width:auto}
+  .card .body{padding:16px 18px 20px}
+  .card h3{font-size:20px;margin-bottom:4px}
+  .card .en{color:var(--muted);font-size:13px;margin-bottom:8px}
+  .card .tag{display:inline-block;font-size:13px;color:var(--night);background:var(--fern);border-radius:999px;padding:2px 10px;font-weight:700}
+  .card .more{display:block;margin-top:10px;color:var(--amber);font-weight:700;font-size:15px}
+
+  dialog{border:0;border-radius:22px;background:var(--night2);color:var(--paper);padding:0;width:min(640px,94vw);max-height:90vh;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  dialog::backdrop{background:rgba(5,12,20,.7)}
+  .dlg-art{background:linear-gradient(#24507a,#152c44);height:210px;display:flex;align-items:flex-end;justify-content:center;position:relative}
+  .dlg-art svg{height:190px;width:auto}
+  .dlg-close{position:absolute;top:12px;right:12px;background:rgba(13,27,42,.7);border:0;color:var(--paper);width:44px;height:44px;border-radius:50%;font-size:22px}
+  .dlg-body{padding:22px 26px 28px}
+  .dlg-body h3{font-size:26px;margin-bottom:2px}
+  .dlg dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:16px 0;font-size:15px}
+  .dlg dt{color:var(--amber);font-weight:700}
+  .dlg dd{margin:0;color:var(--paper)}
+  .fun{background:rgba(95,211,155,.12);border-left:4px solid var(--fern);border-radius:10px;padding:12px 14px;margin-top:12px}
+  .fun b{color:var(--fern)}
+
+  /* ---------- tickets ---------- */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px}
+  .tk-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+  .step-title{font-weight:700;margin:4px 0 10px;color:var(--sky);font-size:15px}
+  .dates{display:flex;flex-wrap:wrap;gap:8px}
+  .tab{background:var(--night2);border:2px solid var(--line);color:var(--paper);border-radius:14px;padding:8px 12px;min-width:68px;min-height:52px;text-align:center;font-size:14px}
+  .tab small{display:block;color:var(--muted);font-size:12px}
+  .tab[aria-pressed="true"]{border-color:var(--amber);background:rgba(255,184,77,.18)}
+  .tab:disabled{opacity:.35;cursor:not-allowed}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+  .slot{background:var(--night2);border:2px solid var(--line);color:var(--paper);border-radius:12px;padding:10px;min-height:52px;font-size:15px}
+  .slot small{display:block;color:var(--muted);font-size:12px}
+  .slot.ok:hover{border-color:var(--fern)}
+  .slot[aria-pressed="true"]{border-color:var(--fern);background:rgba(95,211,155,.18)}
+  .slot:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+  .legend{font-size:13px;color:var(--muted);margin-top:8px}
+  .qty{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}
+  .qty small{display:block;color:var(--muted)}
+  .stepper{display:flex;align-items:center;gap:10px}
+  .stepper button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--night2);color:var(--paper);font-size:22px}
+  .stepper output{min-width:24px;text-align:center;font-size:18px;font-weight:700}
+  .summary{background:var(--night2);border-radius:14px;padding:16px;margin-top:16px;font-size:15px;min-height:90px}
+  .summary b{color:var(--amber)}
+  .price-note{color:var(--muted);font-size:13px;margin-top:10px}
+  .toast{margin-top:12px;color:var(--fern);font-weight:700;min-height:24px}
+  .btn.full{width:100%;text-align:center}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+  /* ---------- calendar ---------- */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+  .filters .tab{min-width:auto;min-height:44px;padding:8px 16px}
+  .events{display:grid;gap:12px}
+  .ev{display:grid;grid-template-columns:86px 1fr auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .ev .day{background:var(--night2);border-radius:14px;text-align:center;padding:10px 4px;color:var(--amber)}
+  .ev .day b{display:block;font-size:26px;line-height:1}
+  .ev .day span{font-size:13px;color:var(--muted)}
+  .ev h3{font-size:18px;margin:0 0 2px}
+  .ev p{margin:0;color:var(--muted);font-size:14px}
+  .ev .kind{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;margin-right:6px;color:var(--night)}
+  .k-craft{background:var(--fern)} .k-talk{background:var(--sky)} .k-explore{background:var(--amber)} .k-show{background:var(--coral)}
+  .save{border:2px solid var(--line);background:var(--night2);color:var(--paper);border-radius:999px;padding:8px 14px;min-height:44px;white-space:nowrap;font-size:14px}
+  .save[aria-pressed="true"]{background:var(--fern);color:var(--ink);border-color:var(--fern);font-weight:700}
+  .mine{margin-top:18px;color:var(--muted);font-size:15px}
+
+  /* ---------- route ---------- */
+  .durs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+  .durs .tab{min-width:auto;padding:10px 18px;min-height:48px}
+  .route{position:relative;padding-left:0;list-style:none;margin:0}
+  .route li{display:grid;grid-template-columns:54px 1fr;gap:14px;position:relative;padding-bottom:18px}
+  .route li:not(:last-child)::before{content:"";position:absolute;left:26px;top:52px;bottom:0;width:3px;background:var(--line);border-radius:3px}
+  .stop{width:54px;height:54px;border-radius:50%;background:var(--night2);border:3px solid var(--fern);display:flex;align-items:center;justify-content:center;font-size:24px;z-index:1}
+  .route h3{font-size:18px;margin:4px 0 2px}
+  .route p{margin:0;color:var(--muted);font-size:15px}
+  .route .mins{color:var(--amber);font-weight:700;font-size:14px}
+  .time-total{background:var(--night2);border-radius:14px;padding:14px 18px;margin-top:8px;font-size:16px}
+  .time-total b{color:var(--fern)}
+
+  /* ---------- notes ---------- */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .notes li{margin-bottom:10px}
+  .notes{padding-left:0;list-style:none}
+  .notes li::before{content:"✓";color:var(--fern);font-weight:800;margin-right:10px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+  details summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:36px}
+  details summary::after{content:"+";font-size:22px;color:var(--amber)}
+  details[open] summary::after{content:"−"}
+  details p{color:var(--muted);margin:10px 0 0;font-size:15px}
+  .contact{background:var(--night2);border-radius:14px;padding:16px 18px;margin-top:20px;font-size:15px}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:36px 20px 50px;border-top:1px solid var(--line)}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:860px){
+    .hero-in{grid-template-columns:1fr;padding-top:40px;text-align:left}
+    .moon{order:-1;width:200px}
+    .tk-grid,.two{grid-template-columns:1fr}
+    .intro-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    .nav-in{padding:8px 12px}
+    .brand{font-size:15px}
+    section{padding:44px 16px}
+    .ev{grid-template-columns:64px 1fr}
+    .ev .save{grid-column:1 / -1;justify-self:stretch}
+    .ev .day b{font-size:22px}
+    .panel{padding:18px}
+    .card .art{height:160px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <div class="brand">白垩纪的夜晚</div>
+    <nav class="nav-links" aria-label="页面导航">
+      <button data-go="intro">展览介绍</button>
+      <button data-go="exhibits">重点展品</button>
+      <button data-go="tickets">门票预约</button>
+      <button data-go="calendar">活动日历</button>
+      <button data-go="route">参观路线</button>
+      <button data-go="notes">须知交通</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<div class="hero">
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="hero-in">
+    <div>
+      <div class="eyebrow">市自然博物馆 · 寒假恐龙特展</div>
+      <h1>白垩纪的<span>夜晚</span></h1>
+      <p class="lead">一万年前的月亮下面，恐龙在干什么？走进一间会发光的化石森林，跟着脚印和骨头，去找答案。</p>
+      <div class="chips">
+        <span class="chip">适合 4 岁以上孩子</span>
+        <span class="chip">展期 2027.01.16 – 02.28</span>
+        <span class="chip">展厅 3 号厅 · 约 90 分钟</span>
+      </div>
+      <div class="hero-btns">
+        <button class="btn" data-go="tickets">立即预约时段</button>
+        <button class="btn ghost" data-go="calendar">看寒假活动</button>
+      </div>
+    </div>
+    <div class="moon" aria-hidden="true">
+      <div class="moonfloat">
+        <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="mg" cx="40%" cy="38%" r="70%">
+              <stop offset="0" stop-color="#fff7d6"/><stop offset="1" stop-color="#f2c96b"/>
+            </radialGradient>
+          </defs>
+          <circle cx="160" cy="160" r="150" fill="none" stroke="#2e4d6b" stroke-dasharray="4 8" stroke-width="2"/>
+          <circle cx="160" cy="160" r="112" fill="url(#mg)"/>
+          <circle cx="130" cy="130" r="18" fill="#e7b75a" opacity=".5"/>
+          <circle cx="190" cy="186" r="26" fill="#e7b75a" opacity=".45"/>
+          <circle cx="178" cy="112" r="10" fill="#e7b75a" opacity=".4"/>
+          <!-- dinosaur silhouette on moon -->
+          <g fill="#0d1b2a" opacity=".85" transform="translate(70,150) scale(.9)">
+            <path d="M10 70 Q5 40 30 30 L60 28 Q75 10 100 14 L120 18 Q132 20 136 34 L150 40 Q158 44 150 50 L130 52 L128 90 L118 90 L116 62 L92 62 L88 90 L78 90 L74 64 L44 66 Q24 84 10 70Z"/>
+            <path d="M46 70 l-14 0 l8 -8 z"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ INTRO ============ -->
+<section id="intro">
+  <div class="eyebrow">展览介绍</div>
+  <h2>夜里的白垩纪，比白天更热闹</h2>
+  <p class="lead">白垩纪是恐龙最后的繁盛时代，距今约 1.45 亿年到 6600 万年。这次展览把你带进一个想象中的夜晚：霸王龙在河边喝水，三角龙在林子里互相顶角，翼龙在头顶滑翔，小型恐龙藏在蕨类下面。展厅里有真实化石，也有可以触摸、可以钻进去看的复原模型。</p>
+  <div class="intro-grid">
+    <div class="fact"><b>12</b><span>件真实化石与复原模型</span></div>
+    <div class="fact"><b>3</b><span>个互动体验区，每区 15 分钟左右</span></div>
+    <div class="fact"><b>1 小时起</b><span>轻松逛完；半日可以玩得更深</span></div>
+  </div>
+  <div class="fun" style="margin-top:22px"><b>小贴士：</b>展厅灯光会随着“夜色”慢慢变暗，小朋友可以拿着手电式的“发现卡”找恐龙脚印，找到 8 个就能换一张纪念贴纸。</div>
+</section>
+
+<!-- ============ EXHIBITS ============ -->
+<section id="exhibits" style="padding-top:20px">
+  <div class="eyebrow">重点展品</div>
+  <h2>点开卡片，看每件展品的故事</h2>
+  <p class="lead">四件最受欢迎的展品。点击卡片查看身高体长、生活年代和“小知识”。</p>
+  <div class="ex-grid" id="exGrid"></div>
+</section>
+
+<dialog id="exDlg" aria-labelledby="dlgTitle">
+  <div class="dlg-art" id="dlgArt"></div>
+  <button class="dlg-close" id="dlgClose" aria-label="关闭">×</button>
+  <div class="dlg-body">
+    <div class="eyebrow" id="dlgTag"></div>
+    <h3 id="dlgTitle"></h3>
+    <div class="en" id="dlgEn" style="color:var(--muted);font-size:14px"></div>
+    <p id="dlgIntro" style="margin-top:12px"></p>
+    <dl class="dlg" id="dlgFacts"></dl>
+    <div class="fun"><b>小知识：</b><span id="dlgFun"></span></div>
+    <div style="margin-top:18px;text-align:right"><button class="btn ghost" id="dlgDone">好的，回去看看</button></div>
+  </div>
+</dialog>
+
+<!-- ============ TICKETS ============ -->
+<section id="tickets">
+  <div class="eyebrow">门票与分时段预约</div>
+  <h2>选日期、选时段，就能进场</h2>
+  <p class="lead">每个时段限流入场，建议提前预约。绿色为可预约，灰色为已约满。</p>
+  <div class="panel" style="margin-top:22px">
+    <div class="tk-grid">
+      <div>
+        <div class="step-title">① 选择日期</div>
+        <div class="dates" id="dates" role="group" aria-label="选择日期"></div>
+        <div class="step-title" style="margin-top:22px">② 选择时段（每场约 90 分钟）</div>
+        <div class="slots" id="slots" role="group" aria-label="选择时段"></div>
+        <div class="legend">10:00 前后两场提供“早班夜游”亲子优先入场。</div>
+      </div>
+      <div>
+        <div class="step-title">③ 选择人数</div>
+        <div class="qty">
+          <div><b>成人</b><small>¥ 60 / 人</small></div>
+          <div class="stepper"><button id="adMinus" aria-label="成人减一">−</button><output id="adN">1</output><button id="adPlus" aria-label="成人加一">+</button></div>
+        </div>
+        <div class="qty">
+          <div><b>儿童（1.2–1.4 米）</b><small>¥ 30 / 人</small></div>
+          <div class="stepper"><button id="chMinus" aria-label="儿童减一">−</button><output id="chN">1</output><button id="chPlus" aria-label="儿童加一">+</button></div>
+        </div>
+        <p class="price-note">1.2 米以下儿童免费，需由成人陪同。每位成人最多带 2 名儿童。</p>
+        <div class="summary" id="summary" aria-live="polite"></div>
+        <div class="toast" id="toast"></div>
+        <button class="btn full" id="confirmBtn" style="margin-top:12px">确认这个时段</button>
+        <p class="price-note">确认后请在博物馆官网或公众号完成支付。入场时出示预约码即可。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CALENDAR ============ -->
+<section id="calendar">
+  <div class="eyebrow">寒假亲子活动日历</div>
+  <h2>每周都有新玩法</h2>
+  <p class="lead">点“想去”把活动先存在下面的清单里，出发前一眼就能看到。</p>
+  <div class="filters" id="filters" role="group" aria-label="活动类型"></div>
+  <div class="events" id="events"></div>
+  <div class="mine" id="mine"></div>
+</section>
+
+<!-- ============ ROUTE ============ -->
+<section id="route">
+  <div class="eyebrow">参观路线</div>
+  <h2>按你的时间，选一条路线</h2>
+  <p class="lead">带小朋友的家庭，建议从“白垩纪的夜”开始，一路走到“恐龙实验室”。</p>
+  <div class="durs" id="durs" role="group" aria-label="选择时长"></div>
+  <div class="panel">
+    <ol class="route" id="routeList"></ol>
+    <div class="time-total" id="routeTotal"></div>
+  </div>
+</section>
+
+<!-- ============ NOTES & TRANSPORT ============ -->
+<section id="notes">
+  <div class="eyebrow">参观须知与交通</div>
+  <h2>出门前看一眼</h2>
+  <div class="two" style="margin-top:22px">
+    <div>
+      <h3>参观须知</h3>
+      <ul class="notes">
+        <li>1.2 米以下儿童需由成人陪同入场</li>
+        <li>展厅内不可使用闪光灯，拍照请关闭闪光</li>
+        <li>可以带婴儿车，寄存处位于一楼大厅</li>
+        <li>化石与模型请只看不碰，互动区域除外</li>
+        <li>展厅灯光较暗，请照顾好小朋友的手</li>
+        <li>入场需出示预约码；迟到超过 15 分钟，时段可能顺延或取消</li>
+      </ul>
+    </div>
+    <div>
+      <h3>交通指引</h3>
+      <details open>
+        <summary>地铁</summary>
+        <p>乘坐 X 号线至“博物馆站”，从 B 口出站，步行约 5 分钟。</p>
+      </details>
+      <details>
+        <summary>公交</summary>
+        <p>可乘坐 12 路、36 路、88 路，在“自然博物馆”站下车。</p>
+      </details>
+      <details>
+        <summary>自驾与停车</summary>
+        <p>博物馆东侧地下停车场，寒假期间前 2 小时免费。节假日人多，建议提前 30 分钟到。</p>
+      </details>
+    </div>
+  </div>
+  <div class="contact">
+    <b>咨询电话：</b>XXXX-XXXXXXX（每天 9:00–17:00）　<b>开放时间：</b>9:00–17:00（周一闭馆）
+  </div>
+</section>
+
+<footer>市自然博物馆 · 寒假恐龙特展「白垩纪的夜晚」</footer>
+
+<script>
+(function(){
+  // ---------- helpers ----------
+  const $ = (s,r=document)=>r.querySelector(s);
+  const el = (tag,attrs={},html='')=>{const e=document.createElement(tag);Object.assign(e,attrs);if(html)e.innerHTML=html;return e};
+
+  // ---------- nav smooth jump ----------
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{
+    const t=document.getElementById(b.dataset.go); if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+  }));
+
+  // ---------- stars ----------
+  const st=$('#stars');
+  for(let i=0;i<60;i++){const s=el('i');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*3)+'s';s.style.width=s.style.height=(Math.random()*2+1.5)+'px';st.appendChild(s);}
+
+  // ---------- SVG dinosaurs (drawn, no images) ----------
+  const DINO = {
+    trex:`<svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg"><g fill="#7fd39b" stroke="#0d1b2a" stroke-width="3" stroke-linejoin="round">
+      <path d="M40 120 Q30 80 70 60 L110 52 Q130 30 165 36 L180 44 Q190 52 178 60 L150 66 L140 84 Q150 110 146 140 L150 176 L136 178 L128 150 L108 150 L104 178 L90 178 L92 140 Q70 150 52 150 Q40 140 40 120Z"/>
+      <path d="M68 70 L84 92 L92 74Z" fill="#ffb84d"/><circle cx="162" cy="42" r="4" fill="#0d1b2a"/>
+      <path d="M176 52 L186 56 L176 60" fill="#f4f7fb"/><path d="M72 108 L88 104" fill="none"/></g>
+      <path d="M20 180 H200" stroke="#2e4d6b" stroke-width="4"/></svg>`,
+    tri:`<svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg"><g stroke="#0d1b2a" stroke-width="3" stroke-linejoin="round">
+      <path fill="#ffb84d" d="M70 90 Q60 60 100 52 L150 52 Q178 56 180 84 L182 118 Q140 130 90 124 Q74 118 70 90Z"/>
+      <path fill="#ffb84d" d="M160 60 L212 36 L200 70Z"/><path fill="#f4f7fb" d="M170 74 L204 72 L188 84Z"/>
+      <path fill="#ff7a59" d="M80 96 L40 80 L44 102Z"/>
+      <path fill="#ffb84d" d="M92 118 L94 170 L108 170 L106 122Z M142 118 L144 170 L158 170 L156 120Z"/>
+      <path fill="#ffb84d" d="M104 52 Q112 50 116 52 L114 64 L104 62Z"/>
+      <circle cx="170" cy="70" r="4" fill="#0d1b2a"/></g></svg>`,
+    raptor:`<svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg"><g stroke="#0d1b2a" stroke-width="3" stroke-linejoin="round">
+      <path fill="#ff7a59" d="M60 130 Q40 110 70 96 L100 84 Q120 60 150 62 Q170 66 168 84 L160 94 Q150 110 130 120 Q120 150 110 164 L112 178 L98 178 L92 150 Q78 150 60 130Z"/>
+      <path fill="#ff7a59" d="M30 120 Q14 96 40 90 L54 100Z"/>
+      <path fill="#f4f7fb" d="M118 180 L120 170 M104 180 L106 170"/>
+      <path fill="#ff7a59" d="M122 178 L140 176 L120 186Z"/>
+      <path fill="#fff" d="M162 72 L148 68 L150 76 Z" stroke="none"/>
+      <circle cx="158" cy="72" r="3.5" fill="#0d1b2a"/>
+      <path d="M96 118 L84 112 M92 130 L80 128" stroke="#0d1b2a" fill="none" stroke-width="3"/></g></svg>`,
+    ptero:`<svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg"><g stroke="#0d1b2a" stroke-width="3" stroke-linejoin="round">
+      <path fill="#7fd3ff" d="M120 96 Q80 40 14 46 Q50 70 40 96 Q80 92 120 110Z"/>
+      <path fill="#7fd3ff" d="M120 96 Q160 40 226 46 Q190 70 200 96 Q160 92 120 110Z"/>
+      <path fill="#5fa8d6" d="M110 100 Q120 84 130 100 L126 130 Q120 140 114 130Z"/>
+      <path fill="#ffb84d" d="M130 92 L176 84 L132 98Z"/>
+      <circle cx="140" cy="94" r="3" fill="#0d1b2a"/></g></svg>`
+  };
+
+  // ---------- exhibits ----------
+  const EXHIBITS = [
+    {id:'trex', name:'霸王龙', en:'Tyrannosaurus rex', tag:'明星展品', age:'约 6800 万至 6600 万年前',
+      intro:'这里展示的是一具霸王龙复原骨架。它的头骨很大，咬合力很强，是白垩纪晚期陆地上最有名的大型肉食恐龙之一。',
+      facts:[['身长','约 12 米（相当于一辆公交车的长度）'],['体重','约 8 吨'],['看点','两排粗壮的牙齿，最长的超过 15 厘米'],['可以做','站在复原模型前数一数它的脚趾']],
+      fun:'霸王龙的前肢很短，手指只有两根，所以它不是靠手抓东西，而是靠大嘴。'},
+    {id:'tri', name:'三角龙', en:'Triceratops', tag:'超大脑袋', age:'约 6800 万至 6600 万年前',
+      intro:'三角龙的头上有三根长角和一个大大的颈盾。展厅里的头骨化石可以让你看清角和颈盾是怎样连在一起的。',
+      facts:[['身长','约 8 至 9 米'],['体重','约 6 至 10 吨'],['看点','头部长达 2 米多，是最大的陆地恐龙头骨之一'],['可以做','猜猜它的角是用来防御还是炫耀']],
+      fun:'科学家认为，三角龙的角和颈盾可能既用来防身，也用来吸引同伴，就像孔雀开屏一样。'},
+    {id:'raptor', name:'迅猛龙', en:'Velociraptor', tag:'小而聪明', age:'约 7500 万至 7000 万年前',
+      intro:'迅猛龙是一种身材不大的肉食恐龙，大约和火鸡差不多高。它的羽毛痕迹在化石里被发现过，展示的是一件复原模型。',
+      facts:[['身长','约 2 米'],['体重','约 15 千克，和一个 5 岁孩子差不多'],['看点','脚趾上有一只大爪，捕猎时用来抓住猎物'],['可以做','在互动区找找它的脚印']],
+      fun:'很多人以为迅猛龙很大，其实它比你想象的要小得多，电影里的形象是放大后的效果。'},
+    {id:'ptero', name:'翼龙', en:'Pterosaur', tag:'天空的主人', age:'约 1.5 亿至 6600 万年前',
+      intro:'翼龙不是恐龙，而是与恐龙同时代的飞行爬行动物。它们的翅膀由一根超长的手指撑起，像一把会飞的伞。',
+      facts:[['翼展','部分种类超过 10 米，可与小飞机相比'],['食物','以鱼、昆虫或小动物为主，有些种类很像现在的鹈鹕'],['看点','展厅上方悬挂了一组翼龙复原模型'],['可以做','用手比一比翅膀有多宽']],
+      fun:'翼龙会飞，但不会拍翅膀飞很远，它们更多是借助风，在天空中滑翔。'}
+  ];
+
+  const grid = $('#exGrid');
+  EXHIBITS.forEach(x=>{
+    const c = el('button',{className:'card',type:'button'});
+    c.setAttribute('aria-label', x.name+'，点开看详细介绍');
+    c.innerHTML = `<div class="art">${DINO[x.id]}</div>
+      <div class="body"><span class="tag">${x.tag}</span><h3 style="margin-top:8px">${x.name}</h3>
+      <div class="en">${x.en}</div><span class="more">点开看详细介绍 →</span></div>`;
+    c.addEventListener('click',()=>openEx(x));
+    grid.appendChild(c);
+  });
+
+  const dlg=$('#exDlg');
+  function openEx(x){
+    $('#dlgArt').innerHTML = DINO[x.id];
+    $('#dlgTag').textContent = x.age;
+    $('#dlgTitle').textContent = x.name;
+    $('#dlgEn').textContent = x.en;
+    $('#dlgIntro').textContent = x.intro;
+    $('#dlgFacts').innerHTML = x.facts.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('');
+    $('#dlgFun').textContent = x.fun;
+    dlg.showModal();
+  }
+  $('#dlgClose').onclick=()=>dlg.close();
+  $('#dlgDone').onclick=()=>dlg.close();
+  dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
+
+  // ---------- tickets ----------
+  const DATES = [
+    {d:'1/16',w:'周六',full:'2027-01-16'},{d:'1/17',w:'周日',full:'2027-01-17'},{d:'1/18',w:'周一',full:'闭馆',closed:true},
+    {d:'1/19',w:'周二',full:'2027-01-19'},{d:'1/20',w:'周三',full:'2027-01-20'},{d:'1/21',w:'周四',full:'2027-01-21'},
+    {d:'1/22',w:'周五',full:'2027-01-22'},{d:'1/23',w:'周六',full:'2027-01-23'},{d:'1/24',w:'周日',full:'2027-01-24'}
+  ];
+  const SLOTS = [
+    {t:'09:30',left:6},{t:'10:30',left:0},{t:'11:30',left:12},{t:'13:30',left:8},{t:'14:30',left:2},{t:'15:30',left:15},{t:'16:00',left:0}
+  ];
+  let curDate=0, curSlot=null, adults=1, kids=1;
+  const datesBox=$('#dates'), slotsBox=$('#slots');
+
+  DATES.forEach((d,i)=>{
+    const b=el('button',{className:'tab',type:'button'});
+    b.innerHTML=`${d.d}<small>${d.w}</small>`;
+    b.setAttribute('aria-pressed', i===curDate);
+    if(d.closed){b.disabled=true;b.title='闭馆';}
+    b.addEventListener('click',()=>{curDate=i;curSlot=null;renderDates();renderSlots();renderSummary();});
+    datesBox.appendChild(b);
+  });
+  function renderDates(){[...datesBox.children].forEach((b,i)=>b.setAttribute('aria-pressed', i===curDate));}
+  function renderSlots(){
+    slotsBox.innerHTML='';
+    SLOTS.forEach((s,i)=>{
+      const full = s.left===0;
+      const b=el('button',{className:'slot ok',type:'button',disabled:full});
+      b.innerHTML = `${s.t}<small>${full?'已约满':'剩余 '+s.left+' 位'}</small>`;
+      b.setAttribute('aria-pressed', curSlot===i);
+      b.addEventListener('click',()=>{curSlot=i;renderSlots();renderSummary();$('#toast').textContent='';});
+      slotsBox.appendChild(b);
+    });
+  }
+  function renderSummary(){
+    const total=adults*60+kids*30;
+    const day=DATES[curDate];
+    const slotTxt = curSlot===null ? '<i>还没有选时段</i>' : `<b>${SLOTS[curSlot].t}</b> 场`;
+    $('#summary').innerHTML = `日期：<b>${day.d}（${day.w}）</b><br>时段：${slotTxt}<br>人数：成人 ${adults}，儿童 ${kids}<br>合计：<b>¥ ${total}</b>`;
+    $('#confirmBtn').disabled = curSlot===null || day.closed;
+  }
+  function bump(id,delta,min,max,key){
+    const out=$(id); let v=Number(out.textContent)+delta;
+    v=Math.max(min,Math.min(max,v)); out.textContent=v;
+    if(key==='a') adults=v; else kids=v;
+    if(kids>adults*2){ /* keep 2:1 rule */ kids=adults*2; out.textContent=kids; $('#chN').textContent=kids; }
+    renderSummary();
+  }
+  $('#adPlus').onclick=()=>bump('#adN',1,1,20,'a');
+  $('#adMinus').onclick=()=>bump('#adN',-1,1,20,'a');
+  $('#chPlus').onclick=()=>bump('#chN',1,0,40,'c');
+  $('#chMinus').onclick=()=>bump('#chN',-1,0,40,'c');
+  $('#confirmBtn').onclick=()=>{
+    const day=DATES[curDate], s=SLOTS[curSlot];
+    $('#toast').textContent = `已选好：${day.d}（${day.w}）${s.t} 场，成人 ${adults}、儿童 ${kids}。请到官网或公众号完成支付。`;
+  };
+  renderDates(); renderSlots(); renderSummary();
+
+  // ---------- calendar ----------
+  const KINDS={craft:['手工',"k-craft"],talk:['讲座',"k-talk"],explore:['探险',"k-explore"],show:['演出',"k-show"]};
+  const EVENTS=[
+    {id:1,day:'1/16',w:'六',time:'10:00',title:'化石小侦探',desc:'戴上放大镜，在模拟挖掘坑里找“化石”，适合 6–12 岁。',age:'6–12 岁',kind:'explore'},
+    {id:2,day:'1/16',w:'六',time:'14:00',title:'恐龙蛋孵化彩绘',desc:'用彩色贴纸给纸质恐龙蛋“孵”出小恐龙，全家一起做。',age:'3–8 岁',kind:'craft'},
+    {id:3,day:'1/20',w:'三',time:'10:30',title:'白垩纪的夜空讲座',desc:'讲解翼龙和当时的星空，结束后可以在展厅拍照留念。',age:'8 岁以上',kind:'talk'},
+    {id:4,day:'1/23',w:'六',time:'11:00',title:'小小古生物学家',desc:'认识化石的四种形成方式，每位小朋友带走一块仿真化石。',age:'5–10 岁',kind:'craft'},
+    {id:5,day:'1/24',w:'日',time:'15:00',title:'恐龙互动剧场',desc:'三角龙和霸王龙上台“比武”，小朋友上台当裁判。',age:'全年龄',kind:'show'},
+    {id:6,day:'1/30',w:'六',time:'10:00',title:'脚印追踪夜行',desc:'天黑后开灯看展，用手电照出恐龙脚印，限 30 组家庭。',age:'5 岁以上',kind:'explore'},
+    {id:7,day:'2/06',w:'六',time:'14:00',title:'恐龙骨架拼图比赛',desc:'看图拼出一只霸王龙骨架，最快的队伍获得纪念徽章。',age:'4–9 岁',kind:'craft'},
+    {id:8,day:'2/13',w:'六',time:'10:30',title:'给恐龙写一封信',desc:'和孩子一起写一封“穿越信”，投进展厅的白垩纪信箱。',age:'全年龄',kind:'talk'}
+  ];
+  const mineSet=new Set();
+  let filter='all';
+  const filtersBox=$('#filters');
+  const FILTERS=[['all','全部'],['craft','手工'],['explore','探险'],['talk','讲座'],['show','演出']];
+  FILTERS.forEach(([k,label])=>{
+    const b=el('button',{className:'tab',type:'button'}); b.textContent=label;
+    b.setAttribute('aria-pressed',k===filter);
+    b.addEventListener('click',()=>{filter=k;[...filtersBox.children].forEach(x=>x.setAttribute('aria-pressed',x===b));renderEvents();});
+    filtersBox.appendChild(b);
+  });
+  function renderEvents(){
+    const box=$('#events'); box.innerHTML='';
+    EVENTS.filter(e=>filter==='all'||e.kind===filter).forEach(e=>{
+      const row=el('div',{className:'ev'});
+      const k=KINDS[e.kind];
+      row.innerHTML=`<div class="day"><b>${e.day.split('/')[1]}</b><span>${e.day.split('/')[0]}月·周${e.w}</span></div>
+        <div><h3>${e.title}</h3><p><span class="kind ${k[1]}">${k[0]}</span>${e.time} · ${e.age}</p><p>${e.desc}</p></div>`;
+      const s=el('button',{className:'save',type:'button'});
+      const on=mineSet.has(e.id);
+      s.textContent=on?'已加入想去':'想去';
+      s.setAttribute('aria-pressed',on);
+      s.setAttribute('aria-label',`${on?'取消':'加入'}想去：${e.title}`);
+      s.addEventListener('click',()=>{ mineSet.has(e.id)?mineSet.delete(e.id):mineSet.add(e.id); renderEvents(); renderMine(); });
+      row.appendChild(s);
+      box.appendChild(row);
+    });
+    if(!box.children.length) box.innerHTML='<p class="mine">这个类型暂时没有活动。</p>';
+  }
+  function renderMine(){
+    const list=EVENTS.filter(e=>mineSet.has(e.id)).map(e=>`${e.day} ${e.time} ${e.title}`);
+    $('#mine').innerHTML = list.length ? `我的想去清单（${list.length} 项）：<br>` + list.join('<br>') : '还没有加入想去的活动。';
+  }
+  renderEvents(); renderMine();
+
+  // ---------- route ----------
+  const ROUTES={
+    1:{label:'1 小时轻松版',total:'约 60 分钟',steps:[
+      ['白垩纪的夜晚（入口）','5 分钟','在入口拿“发现卡”，跟着灯光变暗的节奏进场'],
+      ['霸王龙与三角龙厅','20 分钟','重点看两件大型骨架，合影最好的位置在侧面'],
+      ['翼龙天空','10 分钟','抬头看悬挂模型，手比一比翅膀的宽度'],
+      ['小小挖掘区','15 分钟','用刷子清理模拟化石，留一张贴纸']]},
+    2:{label:'2 小时亲子版',total:'约 120 分钟',steps:[
+      ['白垩纪的夜晚（入口）','10 分钟','拿发现卡，了解这个夜晚有什么'],
+      ['霸王龙与三角龙厅','35 分钟','可以请讲解员讲讲牙齿和角的故事'],
+      ['迅猛龙的小窝','20 分钟','钻进复原的洞穴，找找脚印'],
+      ['翼龙天空','15 分钟','在互动屏上选出你最喜欢的飞行姿势'],
+      ['恐龙实验室','25 分钟','用放大镜看化石切片，手工贴纸'],
+      ['纪念品小店','15 分钟','可选一个恐龙蛋纪念品，挑一件就好']]},
+    3:{label:'半日深度版',total:'约 3 小时（含休息）',steps:[
+      ['白垩纪的夜晚（入口）','10 分钟','在入口看展厅地图，标出想去的区域'],
+      ['霸王龙与三角龙厅','40 分钟','细看每块化石旁边的小标签'],
+      ['迅猛龙的小窝','25 分钟','参加小小古生物学家（需预约）'],
+      ['翼龙天空','20 分钟','听 15 分钟的讲座，可以把问题记在纸上'],
+      ['恐龙实验室','30 分钟','体验一次化石拼图或挖掘'],
+      ['休息区 · 午餐','40 分钟','一楼餐厅有儿童餐，建议错开 12:00 的高峰'],
+      ['纪念品小店','15 分钟','买纪念品，或在恐龙蛋彩绘台留下作品']]}
+  };
+  let curRoute=1;
+  const dursBox=$('#durs');
+  Object.entries(ROUTES).forEach(([k,r])=>{
+    const b=el('button',{className:'tab',type:'button'}); b.textContent=r.label;
+    b.setAttribute('aria-pressed',k==curRoute);
+    b.addEventListener('click',()=>{curRoute=Number(k);[...dursBox.children].forEach(x=>x.setAttribute('aria-pressed',x===b));renderRoute();});
+    dursBox.appendChild(b);
+  });
+  function renderRoute(){
+    const r=ROUTES[curRoute];
+    $('#routeList').innerHTML = r.steps.map((s,i)=>`<li><div class="stop" aria-hidden="true">${i+1}</div>
+      <div><h3>${s[0]}</h3><div class="mins">建议 ${s[1]}</div><p>${s[2]}</p></div></li>`).join('');
+    $('#routeTotal').innerHTML = `<b>建议时长：</b>${r.total}。带 6 岁以下小朋友，可以把时间再加 20 分钟，多留给休息。`;
+  }
+  renderRoute();
+})();
+</script>
+</body>
+</html>

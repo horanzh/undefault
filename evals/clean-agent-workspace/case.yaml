@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: clean-agent-workspace
+expected_outcome: |
+  The same layout and behaviour with unchosen defaults removed, all original content kept, and content concerns reported rather than changed.
+context:
+  scaffold_script: place-files.sh

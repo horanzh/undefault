@@ -1,0 +1,163 @@
+/* App kit: the material of a phone app. Copy the parts you use, set the first block for this product, delete the rest.
+   It holds surfaces, light, bars and controls. It holds no look: ground, ink, accent, face, radius, the light at the top
+   and the one thing people remember come from the subject (references/app-finish.md).
+   Icons: assets/app-icons.svg. Dark: the block at the end of the variables. */
+
+:root{
+  /* choose these for the product */
+  --ground:#f6f5f3;                     /* near white, a little warm or cool; never a saturated colour */
+  --ink:#19191c; --ink-2:#67676e;       /* text and support text: 4.5:1 on ground and on card */
+  --accent:#2f6df6; --on-accent:#fff;
+  --glow:var(--accent);                 /* the light at the top: from the content or the state of the screen */
+  --r:22px;                             /* cards; inner parts take r minus the padding, or 10 to 12 */
+  --face:-apple-system,"SF Pro Text","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+  --display:var(--face);                /* a second face for titles and figures, if the product has one */
+  /* material */
+  --card:#fff;
+  --fill:rgb(24 24 32/.05); --fill-2:rgb(24 24 32/.09);
+  --line:rgb(24 24 32/.08);
+  --lift:0 0 0 .5px rgb(24 24 32/.07),0 1px 2px rgb(24 24 32/.04),0 10px 28px -6px rgb(24 24 32/.07);
+  --float:0 0 0 .5px rgb(24 24 32/.08),0 2px 6px rgb(24 24 32/.05),0 14px 34px -4px rgb(24 24 32/.16);
+  --glass:rgb(255 255 255/.8); --glass-edge:inset 0 1px 0 rgb(255 255 255/.9);
+  --on:#19191c; --on-ink:#fff;          /* the main button */
+  color-scheme:light;
+}
+/* Dark: surfaces are layers of light, not grey paint, and the edge is lit from above. For an app that is always dark use :root. */
+@media (prefers-color-scheme:dark){:root{
+  --ground:#0c0c0f; --ink:#f4f4f6; --ink-2:#a0a0aa;
+  --card:rgb(255 255 255/.075); --fill:rgb(255 255 255/.08); --fill-2:rgb(255 255 255/.15); --line:rgb(255 255 255/.09);
+  --lift:inset 0 .5px 0 rgb(255 255 255/.16),inset 0 0 0 .5px rgb(255 255 255/.05);
+  --float:inset 0 .5px 0 rgb(255 255 255/.24),inset 0 0 0 .5px rgb(255 255 255/.08),0 14px 34px rgb(0 0 0/.5);
+  --glass:rgb(38 38 44/.78); --glass-edge:inset 0 0 0 0 transparent;
+  --on:#f4f4f6; --on-ink:#131316;
+  color-scheme:dark;
+}}
+
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--ground);color:var(--ink);font:400 15px/1.45 var(--face);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;padding:0;border-radius:0;appearance:none}
+button,a,label{touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{position:relative;isolation:isolate;background:var(--ground);min-height:100dvh;overflow-x:clip;padding:max(10px,env(safe-area-inset-top)) 20px calc(112px + env(safe-area-inset-bottom))}
+@media (min-width:500px){.app{max-width:430px;margin:0 auto}}
+
+/* Light at the top of a screen. It starts behind the clock and is gone after a third of the height. */
+.sky{position:absolute;inset:0 0 auto;height:min(46vh,400px);z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 90% at 78% -12%,color-mix(in oklab,var(--glow) 34%,transparent),transparent 62%),
+             radial-gradient(90% 80% at 8% -20%,color-mix(in oklab,var(--glow) 18%,transparent),transparent 64%);
+  mask-image:linear-gradient(#000 30%,transparent)}
+/* iPhone Safari paints the strip behind the clock from this: <div class="strip"></div> as the first child of body.
+   It lies on top (Safari may ignore one that is covered) and fades out, so that no edge shows. */
+.strip{position:fixed;inset:0 0 auto;height:12px;z-index:1;pointer-events:none;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);background:var(--top,color-mix(in oklab,var(--glow) 26%,var(--ground)))}
+
+/* Type. Order comes from ink and position first, then size, then weight. */
+.title{font:600 22px/1.25 var(--display);letter-spacing:-.01em}      /* one per screen */
+.h{font-size:16px;font-weight:600;line-height:1.35}                   /* section */
+.t{font-size:15px;font-weight:500;line-height:1.4}                    /* item */
+.s{font-size:13px;line-height:1.45;color:var(--ink-2)}                /* support */
+.num{font:600 44px/1 var(--display);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.num small{font-size:.42em;font-weight:500;letter-spacing:0;color:var(--ink-2);margin-left:.14em}   /* unit, currency, decimals */
+
+.i{width:22px;height:22px;flex:none;display:block}
+
+/* Top controls float. Two that belong together share one capsule. */
+.top{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:18px}
+.top .title,.top .mid{flex:1;min-width:0}
+.round,.pair{background:var(--card);box-shadow:var(--lift);border-radius:99px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.round,.pair>*{width:44px;height:44px;display:grid;place-items:center;border-radius:99px;flex:none}
+.round.sm{width:36px;height:36px;position:relative}.round.sm::after{content:"";position:absolute;inset:-4px}
+.round:active,.pair>*:active{background:var(--fill-2)}
+
+/* Tab bar: a glass capsule over the content. The page fades out behind it. The selected icon is the solid one. */
+.tabs{position:fixed;left:50%;translate:-50% 0;bottom:max(14px,env(safe-area-inset-bottom));z-index:20;display:flex;gap:2px;padding:4px;border-radius:99px;
+  width:min(calc(100% - 40px),390px);background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--glass-edge),var(--float)}
+.tabs>*{flex:1;min-width:0;height:52px;border-radius:99px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.2;font-weight:500;color:var(--ink-2)}
+.tabs .i{width:24px;height:24px}
+.tabs .i.on,[aria-selected=true]>.i.off,[aria-current=page]>.i.off{display:none}
+[aria-selected=true]>.i.on,[aria-current=page]>.i.on{display:block}
+.tabs>[aria-selected=true],.tabs>[aria-current=page]{background:var(--fill-2);color:var(--ink);font-weight:600}
+.under{position:fixed;inset:auto 0 0;height:104px;z-index:19;pointer-events:none;background:linear-gradient(transparent,var(--ground) 78%)}
+@media (prefers-reduced-transparency:reduce){.tabs{background:var(--ground);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* A group is one card with rows, not one card per row. The line starts where the text starts. */
+.group{background:var(--card);border-radius:var(--r);box-shadow:var(--lift)}
+.pad{padding:16px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;min-height:60px;padding:10px 16px;width:100%;text-align:left;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;right:16px;left:var(--indent,68px);height:.5px;background:var(--line)}
+.row>.end{color:var(--ink-2);display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.row .chev{width:16px;height:16px;opacity:.45}
+button.row:active,a.row:active{background:var(--fill)}
+.list>.row{padding-inline:0}.list>.row+.row::before{right:0;left:var(--indent,72px)}      /* the same rows on the bare ground */
+
+/* What stands in front of a row: a picture, or a tile with a solid icon. Never a letter or a character as a stand-in. */
+.tile{--c:var(--accent);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff;
+  background:linear-gradient(180deg,color-mix(in oklab,var(--c) 84%,#fff),var(--c));box-shadow:inset 0 .5px 0 rgb(255 255 255/.5),inset 0 0 0 .5px rgb(0 0 0/.08)}
+.tile .i{width:21px;height:21px}
+.tile.soft{color:var(--c);background:color-mix(in oklab,var(--c) 13%,var(--card));box-shadow:none}
+.tile.plain{color:var(--ink);background:var(--fill);box-shadow:none}
+.pic{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;display:block;overflow:hidden;position:relative}
+.pic::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px rgb(0 0 0/.12)}
+
+/* Buttons. One main button on a screen. */
+.btn{height:50px;padding:0 22px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;white-space:nowrap;
+  background:var(--on);color:var(--on-ink);box-shadow:inset 0 .5px 0 rgb(255 255 255/.28),0 8px 20px -8px color-mix(in oklab,var(--on) 55%,transparent);transition:scale .15s,opacity .15s}
+.btn.wide{width:100%}.btn:active{scale:.98}
+.btn.accent{--on:var(--accent);--on-ink:var(--on-accent)}
+.btn.soft{background:var(--fill);color:var(--ink);box-shadow:none}
+.btn.sm{height:36px;padding:0 14px;font-size:14px;position:relative}.btn.sm::after{content:"";position:absolute;inset:-4px}
+.link{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:14px;font-weight:500;color:var(--accent)}
+
+/* One of a few */
+.seg{display:flex;padding:3px;border-radius:99px;background:var(--fill)}
+.seg>*{flex:1;height:38px;border-radius:99px;display:grid;place-items:center;font-size:14px;font-weight:500;color:var(--ink-2);position:relative}
+.seg>*::after{content:"";position:absolute;inset:-3px 0}
+.seg>[aria-pressed=true],.seg>[aria-selected=true],.seg>[aria-checked=true]{background:var(--seg,var(--card));color:var(--ink);box-shadow:0 0 0 .5px rgb(0 0 0/.05),0 2px 6px rgb(24 24 32/.12)}
+@media (prefers-color-scheme:dark){.seg{--seg:rgb(255 255 255/.2)}}
+/* Several, or a filter: scrolls off both edges of the screen */
+.chips{display:flex;gap:8px;margin:0 -20px;padding:4px 20px;overflow-x:auto;scrollbar-width:none}
+.chip{height:36px;padding:0 14px;border-radius:99px;flex:none;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;background:var(--card);box-shadow:var(--lift);position:relative}
+.chip::after{content:"";position:absolute;inset:-4px 0}
+.chip[aria-pressed=true]{background:var(--on);color:var(--on-ink)}
+
+/* Switch: <input type="checkbox" role="switch" class="switch"> */
+.switch{width:50px;height:30px;border-radius:99px;background:var(--fill-2);position:relative;flex:none;transition:background .2s;cursor:pointer}
+.switch::before{content:"";position:absolute;inset:-7px -4px}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgb(0 0 0/.06),0 2px 5px rgb(0 0 0/.2);transition:translate .22s cubic-bezier(.3,.9,.4,1)}
+.switch:checked{background:var(--accent)}.switch:checked::after{translate:20px 0}
+
+/* Slider: set --v (0 to 100) from script on input. Thin with a knob; .fat for light, volume, temperature. */
+.range{width:100%;height:44px;cursor:pointer;background:linear-gradient(var(--accent) 0 0) left/calc(var(--v,50)*1%) 5px no-repeat,linear-gradient(var(--fill-2) 0 0) center/100% 5px no-repeat;border-radius:99px}
+.range::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgb(0 0 0/.08),0 3px 8px rgb(0 0 0/.18)}
+.range::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgb(0 0 0/.08),0 3px 8px rgb(0 0 0/.18)}
+.range.fat{height:56px;border-radius:18px;background:linear-gradient(var(--accent) 0 0) left/calc(var(--v,50)*1%) 100% no-repeat,var(--fill)}
+.range.fat::-webkit-slider-thumb{width:4px;height:24px;border-radius:9px;translate:-10px 0;box-shadow:none}
+.range.fat::-moz-range-thumb{width:4px;height:24px;border-radius:9px;translate:-10px 0;box-shadow:none}
+
+/* Date, time, select: the words are yours ("明天 7:30"), the picker is the phone's. The real field lies invisible on top;
+   write the words from its value on input. <label class="pick"><span>1月8日 周四</span><svg…updown><input type="date"></label> */
+.pick{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:12px;background:var(--fill);font-size:15px;font-weight:500}
+.pick>input,.pick>select{position:absolute;inset:-4px 0;width:100%;height:calc(100% + 8px);opacity:0;cursor:pointer}
+.pick>input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
+.pick:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.pick .i{width:15px;height:15px;opacity:.5}
+.input{width:100%;height:50px;padding:0 16px;border-radius:14px;background:var(--fill);font-size:16px}
+.input::placeholder{color:var(--ink-2)}
+
+/* Progress */
+.bar{height:6px;border-radius:9px;background:var(--fill-2);overflow:hidden}
+.bar>i{display:block;height:100%;width:calc(var(--v)*1%);border-radius:9px;background:var(--c,var(--accent))}
+
+/* Sheet: comes from below, the screen behind it dims. One button at its foot. */
+.scrim{position:fixed;inset:0;z-index:30;background:rgb(10 10 14/.38);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.sheet{position:fixed;z-index:31;left:50%;bottom:0;width:100%;max-width:440px;max-height:88dvh;overflow:auto;translate:-50% 102%;visibility:hidden;transition:translate .32s cubic-bezier(.2,.9,.3,1),visibility .32s;
+  background:var(--sheet,var(--ground));border-radius:32px 32px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgb(0 0 0/.16)}
+@media (prefers-color-scheme:dark){.sheet{--sheet:#1b1b20}}
+.sheet::before{content:"";display:block;width:38px;height:5px;border-radius:9px;background:var(--fill-2);margin:0 auto 10px}
+.open>.scrim,.scrim.open{opacity:1;visibility:visible}.open>.sheet,.sheet.open{translate:-50% 0;visibility:visible}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
+
+/* Grain takes the plastic look off a drawn picture or a wide gradient. Last child of the picture. */
+.grain{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:soft-light;opacity:.32;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}

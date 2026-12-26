@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#23262d">
+<title>走走 · 京都 5 天</title>
+<style>
+/* 底色是雪地的白，深色是雪夜；朱红只管“点这里 / 你在这里”，绿色只管“办好了 / 收回来”。金色只出现在画里。 */
+:root{
+  --ground:#f4f5f7;--ink:#1d1f24;--ink-2:#62656d;--edge:#878b95;
+  --accent:#c93c20;--ok:#1f7a58;--glow:#9fb0c6;
+  --paper:#fff;--fill:rgb(24 28 38/.05);--fill-2:rgb(24 28 38/.09);--line:rgb(24 28 38/.1);
+  --lift:0 0 0 .5px rgb(24 28 38/.08),0 1px 2px rgb(24 28 38/.04),0 10px 28px -6px rgb(24 28 38/.08);
+  --float:0 0 0 .5px rgb(24 28 38/.08),0 2px 6px rgb(24 28 38/.05),0 14px 34px -4px rgb(24 28 38/.18);
+  --drop:drop-shadow(0 0 .5px rgb(24 28 38/.3)) drop-shadow(0 8px 14px rgb(24 28 38/.08));
+  --glass:rgb(255 255 255/.82);--glass-edge:inset 0 1px 0 rgb(255 255 255/.9);
+  --on:#1d1f24;--on-ink:#fff;--stage:#dcdfe4;
+  --land:#e9ebee;--road:#fff;--hill:#d3ddd4;--hill-2:#c4d1c7;--water:#b4cfe3;--route:#1d1f24;
+  --cloud-a:#cbd3df;--cloud-b:#94a2b8;
+  --r:22px;--r-in:14px;
+  --fs-tab:.6875rem;--fs-s:.8125rem;--fs-t:.9375rem;--fs-h:1.0625rem;--fs-title:1.375rem;--fs-time:1.75rem;--fs-lead:2.625rem;
+  --face:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --num:"DIN Alternate","Bahnschrift",-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --code:ui-monospace,"SF Mono",Menlo,monospace;
+  --sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --ground:#0e1014;--ink:#f2f3f5;--ink-2:#a1a5af;--edge:#7d828d;
+  --accent:#ff8266;--ok:#63c99f;--glow:#5d7391;
+  --paper:#1b1e24;--fill:rgb(255 255 255/.08);--fill-2:rgb(255 255 255/.15);--line:rgb(255 255 255/.11);
+  --lift:inset 0 .5px 0 rgb(255 255 255/.16),inset 0 0 0 .5px rgb(255 255 255/.06);
+  --float:inset 0 .5px 0 rgb(255 255 255/.24),inset 0 0 0 .5px rgb(255 255 255/.08),0 14px 34px rgb(0 0 0/.5);
+  --drop:drop-shadow(0 -.5px 0 rgb(255 255 255/.16)) drop-shadow(0 10px 18px rgb(0 0 0/.35));
+  --glass:rgb(36 39 47/.82);--glass-edge:inset 0 0 0 0 transparent;
+  --on:#f2f3f5;--on-ink:#15171b;--stage:#000;
+  --land:#1c2025;--road:#2e333b;--hill:#1c2a25;--hill-2:#22342d;--water:#27435a;--route:#f2f3f5;
+  --cloud-a:#c3ccda;--cloud-b:#7f8da5;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font:400 var(--fs-t)/1.45 var(--face);color:var(--ink);background:var(--ground);display:flex;align-items:center;justify-content:center;-webkit-font-smoothing:antialiased;overflow:hidden}
+/* iPhone 上时钟后面那一条的颜色跟着页面走 */
+.strip{position:fixed;inset:0 0 auto;height:12px;background:var(--top,var(--ground))}
+#app{position:relative;width:100%;height:100vh;height:100dvh;background:var(--ground);overflow:hidden;isolation:isolate;container-type:inline-size}
+@media (min-width:500px){body{background:var(--stage)}.strip{display:none}#app{width:390px;height:min(844px,100dvh);border-radius:36px;box-shadow:0 0 0 .5px rgb(24 28 38/.1),0 30px 80px -20px rgb(24 28 38/.35)}}
+button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0;appearance:none;-webkit-appearance:none}
+button{cursor:pointer;text-align:inherit;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block}
+b,strong,em{font-weight:inherit;font-style:normal}
+.i{width:22px;height:22px;flex:none}
+.grow{flex:1;min-width:0}
+/* 字：大标题 22，段落标题 17，条目 15，说明 13 */
+h1{font:600 var(--fs-title)/1.3 var(--face)}
+h2{font:600 var(--fs-h)/1.4 var(--num)}
+.t{display:block;font-weight:500;line-height:1.4}
+.s{font-size:var(--fs-s);line-height:1.45;color:var(--ink-2)}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.code{font-family:var(--code);font-weight:600;letter-spacing:.04em}
+.go{color:var(--accent);font-weight:500}
+.up{color:var(--ok)}.down{color:var(--accent)}
+
+.screen{position:absolute;inset:0;overflow:hidden auto;padding-bottom:calc(120px + var(--sb));display:none;scrollbar-width:none;isolation:isolate}
+.screen::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+.screen.on{display:block}
+.sky{position:absolute;inset:0 0 auto;height:300px;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 90% at 80% -14%,color-mix(in oklab,var(--glow) 38%,transparent),transparent 64%),radial-gradient(90% 80% at 6% -20%,color-mix(in oklab,var(--glow) 24%,transparent),transparent 66%);
+  -webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+.top{padding:calc(24px + var(--st)) 20px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.top p{margin-top:2px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:32px 20px 12px}
+.sec .go{font-size:var(--fs-s);padding:12px 0 12px 20px;margin:-12px 0;min-height:44px}
+
+/* 面 */
+.group{background:var(--paper);border-radius:var(--r);box-shadow:var(--lift);margin:0 20px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 16px;position:relative}
+.row+.row:before{content:"";position:absolute;top:0;right:16px;left:var(--indent,68px);height:1px;background:var(--line)}
+.row .chev{width:16px;height:16px;color:var(--ink-2);opacity:.7;margin-left:-4px}
+.row .val{font-family:var(--num);font-size:var(--fs-h);font-weight:500;white-space:nowrap}
+button.row:active{background:var(--fill);border-radius:var(--r)}
+.list{margin:0 20px}.list>.row{padding-inline:0;--indent:44px;min-height:64px}.list>.row+.row:before{right:0}
+.tile{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--fill)}
+.av{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;font-size:var(--fs-s);font-weight:500;color:#fff;flex:none;background:linear-gradient(180deg,var(--c),color-mix(in oklab,var(--c) 84%,#000));box-shadow:inset 0 .5px 0 rgb(255 255 255/.4)}
+.stack{display:flex}.stack .av{width:30px;height:30px;margin-left:-4px;outline:2px solid #282b33}.stack .av:first-child{margin-left:0}
+.bar{display:block;height:6px;background:var(--fill-2);border-radius:99px;overflow:hidden;margin-top:8px;max-width:150px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .35s}
+
+/* 票：两侧真的缺一个口，露出后面的东西 */
+.tick{display:block;width:calc(100% - 40px);margin:0 20px;filter:var(--drop)}
+.paper{display:block;background:var(--paper);border-radius:var(--r);--ny:calc(100% - 3.25rem);
+  -webkit-mask:radial-gradient(circle 8px at 0 var(--ny),#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% var(--ny),#0000 96%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 8px at 0 var(--ny),#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% var(--ny),#0000 96%,#000) right/51% 100% no-repeat}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;height:3.25rem;padding:0 16px;position:relative}
+.foot:before,.tear:before{content:"";position:absolute;top:-.5px;left:16px;right:16px;border-top:1px dashed var(--edge);opacity:.55}
+.foot .code{font-size:var(--fs-t)}
+
+/* 按钮 */
+.btn{min-height:44px;padding:0 18px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;white-space:nowrap;flex:none;background:var(--on);color:var(--on-ink);transition:scale .15s}
+.btn:active,.tick:active,.daycard:active{scale:.985}
+.btn .i{width:18px;height:18px;margin-left:-4px}
+.btn.wide{width:100%;min-height:50px;font-size:1rem}
+.btn.soft{background:var(--fill);color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:var(--fs-s);font-weight:500;position:relative}.btn.sm:after{content:"";position:absolute;inset:-4px 0}
+.seg{display:flex;background:var(--fill);border-radius:99px;padding:3px;margin:0 20px 16px}
+.seg button{flex:1;text-align:center;border-radius:99px;min-height:38px;font-size:var(--fs-s);font-weight:500;color:var(--ink-2);position:relative}
+.seg button:after{content:"";position:absolute;inset:-3px 0}
+.seg button[aria-pressed=true]{background:var(--thumb,#fff);color:var(--ink);box-shadow:0 0 0 .5px rgb(0 0 0/.05),0 2px 6px rgb(24 28 38/.12)}
+.tickbox{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--edge);display:grid;place-items:center;color:transparent;flex:none;transition:background .2s,border-color .2s}
+.tickbox .i{width:16px;height:16px}
+[aria-checked=true] .tickbox{background:var(--ok);border-color:var(--ok);color:var(--paper);animation:pop .3s}
+@keyframes pop{50%{scale:1.2}}
+.grain{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:soft-light;opacity:.3;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* 首页 */
+.hero{position:relative;height:calc(420px + var(--st));height:calc(clamp(384px,107cqw,460px) + var(--st));overflow:hidden;background:#23262d;color:#fff}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .head{position:relative;display:flex;justify-content:space-between;align-items:center;padding:calc(16px + var(--st)) 20px 0}
+.logo{font-size:var(--fs-h);font-weight:600;letter-spacing:.08em}
+.hero .title{position:relative;padding:16px 20px 0;display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:12px}
+.hero .title>*{grid-column:1}
+.hero .title .s{color:rgb(255 255 255/.8)}
+.hero h1{font:600 var(--fs-lead)/1.25 var(--num);white-space:nowrap}
+.hero .count{grid-area:2/2;font-size:var(--fs-s);white-space:nowrap}
+.count b{font:500 var(--fs-time)/1 var(--num);margin:0 4px}
+.hero .dates{grid-column:1/-1}
+.snow i{position:absolute;top:-10px;left:var(--x);width:var(--d);height:var(--d);border-radius:50%;background:#fff;opacity:var(--o);animation:fall var(--t) linear infinite;animation-delay:var(--w)}
+@keyframes fall{to{transform:translate(26px,480px)}}
+.pass{position:relative;margin-top:-40px;margin-bottom:12px}
+.pass .paper>.ln{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 16px 0}
+.route{display:flex;align-items:flex-start;gap:12px;padding:12px 16px 14px}
+.route b{display:block;font:500 var(--fs-time)/1.15 var(--num);letter-spacing:.01em}
+.route .s{display:block;white-space:nowrap}
+.route .r{text-align:right}
+.fly{flex:1;min-width:0;text-align:center}
+.fly i{display:flex;align-items:center;gap:6px;height:calc(var(--fs-time)*1.15);color:var(--ink-2)}
+.fly i:before,.fly i:after{content:"";flex:1;height:1px;background:var(--edge);opacity:.5}
+.fly .i{width:18px;height:18px;rotate:45deg;color:var(--ink)}
+.wx{display:grid;grid-template-columns:repeat(5,1fr);padding:12px 8px 0;text-align:center}
+.wx>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:var(--r-in)}
+.wx>.n{background:var(--fill)}
+.wx .num{font-size:var(--fs-s);color:var(--ink-2);white-space:nowrap}.wx strong{font-size:var(--fs-h);color:var(--ink)}
+.tip{padding:12px 16px 16px;font-size:var(--fs-s);line-height:1.55;}
+.tip span{display:inline-block}
+.hs{display:flex;gap:12px;overflow-x:auto;padding:0 20px 4px;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none}
+.daycard{flex:none;width:160px;scroll-snap-align:start}
+.daycard .s{display:block;margin-top:8px}
+.pic{position:relative;display:block;height:148px;border-radius:var(--r);overflow:hidden}
+.pic svg{width:100%;height:100%}
+.pic:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px rgb(0 0 0/.14)}
+.mine{margin-top:32px}
+.mine .val small{font:400 var(--fs-s) var(--face);color:var(--ink-2)}
+
+/* 行程 */
+.days{display:flex;gap:4px;padding:0 20px 16px}
+.days button{flex:1;text-align:center;border-radius:var(--r-in);padding:8px 0;min-height:60px}
+.days .s{display:block}
+.days b{font:500 var(--fs-h)/1.3 var(--num)}
+.days button[aria-pressed=true]{background:var(--on);color:var(--on-ink)}
+.days button[aria-pressed=true] .s{color:inherit;opacity:.78}
+.map{overflow:hidden;position:relative}
+.map svg{width:100%;height:auto}
+.map .tag{position:absolute;left:50%;translate:-50% 0;bottom:8px;white-space:nowrap;background:var(--glass);border-radius:99px;padding:4px 10px;font-size:.75rem;color:var(--ink-2)}
+.pin{cursor:pointer}.pin:focus-visible{outline:none}.pin:focus-visible .dot{stroke:var(--ink)}
+.pin text{font:500 13px var(--num);fill:#fff}
+.dot{stroke:#fff;stroke-width:2.5;fill:#1d1f24}.done>.dot{fill:#1f7a58}.on>.dot{fill:#c93c20}
+.daysum{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin:24px 20px 8px}
+.daysum .s{white-space:nowrap}
+.daysum .up{display:inline-flex;align-items:center;gap:4px;font-weight:500}.daysum .up .i{width:16px;height:16px}
+.tl{margin:0 8px}
+.leg,.stop{position:relative}
+.leg:before,.stop:before{content:"";position:absolute;top:0;bottom:0;left:73px;width:2px;background:var(--fill-2)}
+.tl>:first-child:before{top:20px}.tl>:last-child:before{bottom:auto;height:24px}
+.leg{display:flex;align-items:center;gap:10px;padding:8px 4px 8px 62px;color:var(--ink-2)}
+.leg .s span{display:inline-block}
+.leg i{position:relative;width:24px;height:24px;border-radius:50%;background:var(--ground);display:grid;place-items:center;flex:none}
+.leg .i{width:16px;height:16px}
+.stop{display:flex;align-items:flex-start;border-radius:var(--r)}
+.stop.sel{background:var(--paper);box-shadow:var(--lift)}
+.stop .main{display:flex;gap:10px;flex:1;min-width:0;padding:12px 0 12px 12px;align-items:flex-start;border-radius:var(--r)}
+.stop time{order:-1;width:40px;flex:none;font:500 var(--fs-t)/24px var(--num)}
+.n0{position:relative;width:24px;height:24px;border-radius:50%;background:#1d1f24;color:#fff;font:500 var(--fs-s)/24px var(--num);text-align:center;flex:none;box-shadow:0 0 0 .5px rgb(255 255 255/.25)}
+.stop.done .n0{background:#1f7a58}.stop.sel .n0{background:#c93c20}
+.stop .t{line-height:24px}
+.stop.sel .t{font-weight:600}
+.note{display:block;margin-top:6px;font-size:var(--fs-s);line-height:1.5}
+.check{width:48px;min-height:48px;flex:none;display:grid;place-items:center}
+.stop.done .t{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:1px}
+.stop.done time{color:var(--ink-2)}
+
+/* 预订 */
+.bk{margin-bottom:12px}
+.bk .row{min-height:72px}
+.fine{text-align:center;margin:20px 20px 0}
+
+/* 记账 */
+.sum{padding:16px 16px 0;height:6.625rem}
+.sum .big{font:500 var(--fs-lead)/1.2 var(--num);margin-top:2px}
+.settle .paper{--ny:6.625rem}
+.tear{position:relative;padding:12px 0 8px}
+.tear>.s{padding:0 16px}
+.xfer{display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:60px}
+.pair{display:flex;align-items:center;gap:2px;color:var(--ink-2)}.pair .av{width:28px;height:28px}.pair .i{width:14px;height:14px}
+.xfer .val{display:block;font:500 var(--fs-h)/1.3 var(--num)}
+.xfer .btn .i{color:var(--ok);width:16px;height:16px}
+.xfer.paid .val{color:var(--ink-2)}.xfer.paid .btn{background:none}
+.person .val{text-align:right;line-height:1.3}
+.person .val .s{display:block;font-family:var(--face);font-weight:400}
+
+/* 行李 */
+.ringwrap{display:flex;gap:20px;align-items:center;margin:4px 20px 0}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:500 var(--fs-title)/1 var(--num)}
+.ring circle{fill:none;stroke-width:10;stroke:var(--fill-2)}.ring circle+circle{stroke:var(--ok)}
+.ringwrap h2{font-size:var(--fs-title);line-height:1.35}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;position:relative}
+.item+.item:before{content:"";position:absolute;top:0;right:0;left:36px;height:1px;background:var(--line)}
+.item[aria-checked=true] .txt{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:1px}
+.newitem{display:flex;gap:8px;margin:24px 20px 0}
+.field{width:100%;min-width:0;background:var(--paper);box-shadow:var(--lift);border-radius:var(--r-in);min-height:50px;padding:0 16px;font-size:1rem;user-select:text;-webkit-user-select:text}
+.field::placeholder{color:var(--ink-2)}
+.newitem .field{border-radius:99px;min-height:44px}
+
+/* 导航、弹层 */
+nav{position:absolute;left:20px;right:20px;bottom:max(14px,var(--sb));z-index:5;display:flex;gap:2px;padding:4px;border-radius:99px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--glass-edge),var(--float)}
+nav button{flex:1;min-width:0;height:54px;border-radius:99px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--fs-tab);line-height:1.2;font-weight:500;color:var(--ink-2)}
+nav .i{width:24px;height:24px}
+nav button[aria-current=page]{background:var(--fill-2);color:var(--ink);font-weight:600}
+.under{position:absolute;inset:auto 0 -2px;height:112px;z-index:4;pointer-events:none;background:linear-gradient(transparent,var(--ground) 64%)}
+.scrim{position:absolute;inset:0;background:rgb(10 12 16/.42);z-index:10;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;background:var(--sheet,var(--ground));border-radius:32px 32px 0 0;z-index:11;translate:0 105%;visibility:hidden;transition:translate .32s cubic-bezier(.2,.9,.3,1),visibility .32s;padding:0 20px calc(20px + var(--sb));box-shadow:0 -12px 40px rgb(0 0 0/.16)}
+.open .scrim{opacity:1;visibility:visible}.open .sheet{translate:0 0;visibility:visible}
+.grab{position:sticky;top:0;background:inherit;display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;gap:12px;z-index:1}
+.grab h2{font:600 var(--fs-title)/1.3 var(--face)}
+.x{width:44px;height:44px;border-radius:50%;background:var(--fill);display:grid;place-items:center;flex:none}
+.sheet .group,.sheet .tick{margin-inline:0}.sheet .tick{width:100%}
+.sheet .btn.wide{margin-top:16px}
+.conf{text-align:center;padding:16px 16px 0;height:9.875rem}
+.conf .code{display:block;font-size:var(--fs-time);line-height:1.3;margin:2px 0 14px;user-select:all;-webkit-user-select:all}
+.sheet .paper{--ny:9.875rem}
+.kv{padding:4px 16px}
+.kv div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0}
+.kv .s{flex:none}.kv b{text-align:right;font-weight:500;text-wrap:balance}
+.lab{display:block;margin:16px 0 8px}
+.amount{font:500 var(--fs-time)/1.2 var(--num);min-height:60px}
+.who{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.who button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 10px;border-radius:var(--r-in);color:var(--ink-2);font-size:var(--fs-s);position:relative}
+.who .av{width:40px;height:40px;font-size:var(--fs-t)}
+.who .mark{position:absolute;left:calc(50% + 8px);top:36px;width:20px;height:20px;border-radius:50%;background:var(--on);color:var(--on-ink);display:none;place-items:center;outline:2px solid var(--paper)}
+.who .mark .i{width:14px;height:14px}
+.who button[aria-pressed=true]{background:var(--paper);box-shadow:var(--lift);color:var(--ink);font-weight:500}
+.who button[aria-pressed=true] .mark{display:grid}
+.err{color:var(--accent);font-size:var(--fs-s);min-height:20px;margin-top:12px}
+.sheet .err+.btn{margin-top:4px}
+.btn.danger{background:color-mix(in oklab,var(--accent) 10%,transparent);color:color-mix(in oklab,var(--accent) 84%,var(--ink))}
+#toast{position:absolute;left:50%;bottom:calc(88px + max(0px,var(--sb) - 14px));translate:-50% 10px;background:var(--on);color:var(--on-ink);border-radius:99px;padding:10px 18px;font-size:var(--fs-s);font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,translate .25s;z-index:20}
+#toast.on{opacity:1;translate:-50% 0}
+@media (max-width:350px){:root{--fs-time:1.5rem;--fs-lead:2.375rem}.route,.xfer{gap:8px}.xfer .btn{padding:0 10px}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--thumb:rgb(255 255 255/.2);--sheet:#14161b}}
+@media (prefers-reduced-transparency:reduce){nav{background:var(--ground);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.snow{display:none}}
+</style>
+</head>
+<body>
+<div class="strip" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs><linearGradient id="w-sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8cb5c"/><stop offset="1" stop-color="#e79f2a"/></linearGradient><linearGradient id="w-cloud" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--cloud-a)"/><stop offset="1" stop-color="var(--cloud-b)"/></linearGradient></defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.2a2.4 2.4 0 0 1 .9-1.9l5.6-4.4a2.4 2.4 0 0 1 3 0l5.6 4.4a2.4 2.4 0 0 1 .9 1.9v6.4a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 17.600ZM9.4 16.200h5.200" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-home-on" viewBox="0 0 24 24"><path d="M4 11.2a2.4 2.4 0 0 1 .9-1.9l5.6-4.4a2.4 2.4 0 0 1 3 0l5.6 4.4a2.4 2.4 0 0 1 .9 1.9v6.4a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 17.600ZM9.6 17.1A0.9 0.9 0 0 1 9.6 15.3L14.4 15.3A0.9 0.9 0 0 1 14.4 17.1Z" fill="currentColor" fill-rule="evenodd"/><path d="M4 11.2a2.4 2.4 0 0 1 .9-1.9l5.6-4.4a2.4 2.4 0 0 1 3 0l5.6 4.4a2.4 2.4 0 0 1 .9 1.9v6.4a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 17.600Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M9 5.200 4.600 6.900a1 1 0 0 0-.6.900v10.300a1 1 0 0 0 1.400.9L9 17.600l6 1.900 4.400-1.700a1 1 0 0 0 .6-.9V6.600a1 1 0 0 0-1.400-.9L15 7.100ZM9 5.200v12.400M15 7.100v12.400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-map-on" viewBox="0 0 24 24"><path d="M9 5.200 4.600 6.900a1 1 0 0 0-.6.900v10.300a1 1 0 0 0 1.400.9L9 17.600l6 1.900 4.400-1.700a1 1 0 0 0 .6-.9V6.600a1 1 0 0 0-1.400-.9L15 7.100ZM8.1 7.5A0.9 0.9 0 0 1 9.9 7.5L9.9 15A0.9 0.9 0 0 1 8.1 15ZM14.1 9.5A0.9 0.9 0 0 1 15.9 9.5L15.9 17A0.9 0.9 0 0 1 14.1 17Z" fill="currentColor" fill-rule="evenodd"/><path d="M9 5.200 4.600 6.900a1 1 0 0 0-.6.900v10.300a1 1 0 0 0 1.400.9L9 17.600l6 1.900 4.400-1.700a1 1 0 0 0 .6-.9V6.600a1 1 0 0 0-1.400-.9L15 7.100Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.900a2.200 2.200 0 0 0 0 4.200V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.900a2.200 2.200 0 0 0 0-4.200ZM14.200 9.500v.01M14.200 12v.01M14.200 14.500v.01" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-ticket-on" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.900a2.200 2.200 0 0 0 0 4.200V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.900a2.200 2.200 0 0 0 0-4.200ZM13.25 9.3a0.95 0.95 0 1 0 1.9 0a0.95 0.95 0 1 0 -1.9 0ZM13.25 12a0.95 0.95 0 1 0 1.9 0a0.95 0.95 0 1 0 -1.9 0ZM13.25 14.7a0.95 0.95 0 1 0 1.9 0a0.95 0.95 0 1 0 -1.9 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.900a2.200 2.200 0 0 0 0 4.200V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.900a2.200 2.200 0 0 0 0-4.200Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.900a2.900 2.900 0 0 1 2.900-2.900h9.300a2 2 0 0 1 2 2v1.200a2.300 2.300 0 0 1 2 2.300v6.600a2.900 2.900 0 0 1-2.900 2.900H6.900A2.900 2.900 0 0 1 4 17.100ZM7.500 8.200h10.700M16 13.800h.01" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-wallet-on" viewBox="0 0 24 24"><path d="M4 7.900a2.900 2.900 0 0 1 2.900-2.900h9.300a2 2 0 0 1 2 2v1.200a2.300 2.300 0 0 1 2 2.300v6.600a2.900 2.900 0 0 1-2.900 2.900H6.900A2.900 2.900 0 0 1 4 17.100ZM8 9.5A0.8 0.8 0 0 1 8 7.9L14.5 7.9A0.8 0.8 0 0 1 14.5 9.5ZM14.65 14.2a1.35 1.35 0 1 0 2.7 0a1.35 1.35 0 1 0 -2.7 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M4 7.900a2.900 2.900 0 0 1 2.900-2.900h9.300a2 2 0 0 1 2 2v1.200a2.300 2.300 0 0 1 2 2.300v6.600a2.900 2.900 0 0 1-2.900 2.900H6.900A2.900 2.900 0 0 1 4 17.100Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-suitcase" viewBox="0 0 24 24"><path d="M6.9 7.6h10.2a2.9 2.9 0 0 1 2.9 2.9v6.2a2.9 2.9 0 0 1 -2.9 2.9h-10.2a2.9 2.9 0 0 1 -2.9 -2.9v-6.2a2.9 2.9 0 0 1 2.9 -2.9ZM8.800 7.600V6.200a2.200 2.200 0 0 1 2.200-2.200h2a2.200 2.200 0 0 1 2.200 2.200v1.400M9 11v5.200M15 11v5.200" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-suitcase-on" viewBox="0 0 24 24"><path d="M6.9 7.6h10.2a2.9 2.9 0 0 1 2.9 2.9v6.2a2.9 2.9 0 0 1 -2.9 2.9h-10.2a2.9 2.9 0 0 1 -2.9 -2.9v-6.2a2.9 2.9 0 0 1 2.9 -2.9ZM8.1 11.2A0.9 0.9 0 0 1 9.9 11.2L9.9 16A0.9 0.9 0 0 1 8.1 16ZM14.1 11.2A0.9 0.9 0 0 1 15.9 11.2L15.9 16A0.9 0.9 0 0 1 14.1 16Z" fill="currentColor" fill-rule="evenodd"/><path d="M6.9 7.6h10.2a2.9 2.9 0 0 1 2.9 2.9v6.2a2.9 2.9 0 0 1 -2.9 2.9h-10.2a2.9 2.9 0 0 1 -2.9 -2.9v-6.2a2.9 2.9 0 0 1 2.9 -2.9ZM8.800 7.600V6.200a2.200 2.200 0 0 1 2.200-2.200h2a2.200 2.200 0 0 1 2.200 2.200v1.400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="M20.300 4.200c-.8-.8-2.100-.8-3 .1l-3.300 3.300-8.200-2.300a.7.7 0 0 0-.7.2l-.8.800a.5.5 0 0 0 .1.800l6.500 3.700-3.300 3.400-2.600-.5a.6.6 0 0 0-.5.2l-.5.500a.5.5 0 0 0 .1.800l3 1.700 1.700 3a.5.5 0 0 0 .8.1l.5-.5a.6.6 0 0 0 .2-.5l-.5-2.600 3.400-3.300 3.700 6.500a.5.5 0 0 0 .8.1l.8-.8a.7.7 0 0 0 .2-.7l-2.300-8.200 3.800-3.800c.9-.900.900-2.200.1-3Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-plane-on" viewBox="0 0 24 24"><path d="M20.300 4.200c-.8-.8-2.100-.8-3 .1l-3.300 3.300-8.200-2.300a.7.7 0 0 0-.7.2l-.8.800a.5.5 0 0 0 .1.800l6.500 3.700-3.300 3.400-2.600-.5a.6.6 0 0 0-.5.2l-.5.500a.5.5 0 0 0 .1.800l3 1.700 1.700 3a.5.5 0 0 0 .8.1l.5-.5a.6.6 0 0 0 .2-.5l-.5-2.600 3.400-3.300 3.700 6.500a.5.5 0 0 0 .8.1l.8-.8a.7.7 0 0 0 .2-.7l-2.300-8.200 3.800-3.800c.9-.900.900-2.200.1-3Z" fill="currentColor" fill-rule="evenodd"/><path d="M20.300 4.200c-.8-.8-2.100-.8-3 .1l-3.300 3.300-8.200-2.300a.7.7 0 0 0-.7.2l-.8.800a.5.5 0 0 0 .1.800l6.500 3.700-3.300 3.400-2.600-.5a.6.6 0 0 0-.5.2l-.5.500a.5.5 0 0 0 .1.800l3 1.700 1.700 3a.5.5 0 0 0 .8.1l.5-.5a.6.6 0 0 0 .2-.5l-.5-2.600 3.400-3.300 3.700 6.500a.5.5 0 0 0 .8.1l.8-.8a.7.7 0 0 0 .2-.7l-2.300-8.200 3.800-3.800c.9-.900.900-2.200.1-3Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-bed-on" viewBox="0 0 24 24"><path d="M11.200 10.100h6.200a3 3 0 0 1 3 3v2.700h-9.200ZM5.6 11.7a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M11.200 10.100h6.200a3 3 0 0 1 3 3v2.700h-9.200ZM5.6 11.7a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0ZM3.600 18.800V6.200M3.600 15.800h16.800v3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><path d="M8.8 3.8h6.4a3.4 3.4 0 0 1 3.4 3.4v6.2a3.4 3.4 0 0 1 -3.4 3.4h-6.4a3.4 3.4 0 0 1 -3.4 -3.4v-6.2a3.4 3.4 0 0 1 3.4 -3.4ZM5.400 11h13.200M9 14h.01M15 14h.01M8.400 16.800l-1.700 3.400M15.600 16.800l1.700 3.400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-train-on" viewBox="0 0 24 24"><path d="M8.8 3.8h6.4a3.4 3.4 0 0 1 3.4 3.4v6.2a3.4 3.4 0 0 1 -3.4 3.4h-6.4a3.4 3.4 0 0 1 -3.4 -3.4v-6.2a3.4 3.4 0 0 1 3.4 -3.4ZM8.6 6.2h6.8a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-6.8a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1ZM7.95 13.7a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0ZM13.95 13.7a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0 -2.1 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M8.8 3.8h6.4a3.4 3.4 0 0 1 3.4 3.4v6.2a3.4 3.4 0 0 1 -3.4 3.4h-6.4a3.4 3.4 0 0 1 -3.4 -3.4v-6.2a3.4 3.4 0 0 1 3.4 -3.4ZM8.400 16.800l-1.700 3.400M15.600 16.800l1.700 3.400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24"><path d="M11.5 4.9a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0ZM9.300 20.200l2-4.900M15.700 20.200l-1.800-4.200-2.600-2.300.9-4.700M7.600 12.300l1.300-2.600 3.300-1 2.300 2.600 2.700.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M4 13.400a2.200 2.200 0 0 1 1.300-2l.9-.4 1.500-3.700a2.200 2.200 0 0 1 2-1.400h4.600a2.200 2.200 0 0 1 2 1.400l1.500 3.700.9.400a2.200 2.200 0 0 1 1.300 2v3.700H4ZM6.400 11h11.200M7.300 14.200h.01M16.700 14.200h.01M6.400 17.100v1.800M17.600 17.100v1.800" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-fork" viewBox="0 0 24 24"><path d="M7 3.800v5.100a2.700 2.700 0 0 0 5.400 0V3.800M9.700 3.800v16.400M17.400 20.200V3.800c-2 1.100-2.900 3.500-2.900 6.600 0 1.600.9 2.700 2.900 2.900" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5.300 12.600l4.300 4.300 9.100-9.700" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6.200 6.200l11.600 11.600M17.800 6.200 6.200 17.800" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9.500 5.800l6.200 6.200-6.200 6.200" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24"><path d="M8 4h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM5 11h14M8 18v2M16 18v2M8.500 14.500h.01M15.500 14.500h.01" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div id="app">
+  <main>
+    <section class="screen on" id="home" aria-label="首页"></section>
+    <section class="screen" id="plan" aria-label="行程"></section>
+    <section class="screen" id="book" aria-label="预订"></section>
+    <section class="screen" id="money" aria-label="记账"></section>
+    <section class="screen" id="pack" aria-label="行李"></section>
+  </main>
+  <div class="under" aria-hidden="true"></div>
+  <nav aria-label="主导航"></nav>
+  <div id="toast" role="status"></div>
+  <div class="scrim" data-act="close"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="详情"></div>
+</div>
+<script>
+const $=(s,el=document)=>el.querySelector(s);
+const ic=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const M=[{n:'小满',c:'#d9482d',me:1},{n:'阿哲',c:'#3b63c4'},{n:'可可',c:'#8b4bb0'},{n:'大鹏',c:'#1f7a58'}];
+const av=i=>`<span class="av" style="--c:${M[i].c}" title="${M[i].n}">${M[i].n.slice(-1)}</span>`;
+const name=i=>M[i].me?'我':M[i].n;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const yuan=c=>'¥'+(c/100).toLocaleString('zh-CN',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+/* 行程数据: [时间, 地点, 停留, 交通方式, 分钟, 交通说明, 提示, x, y] */
+const DAYS=[
+ {d:8,w:'周五',t:'抵达 · 祇园夜色',art:'night',s:[
+  ['12:10','关西国际机场','约 45 分钟','plane',135,'上海浦东飞来，08:55 起飞','入境后到 JR 柜台取 HARUKA 车票',34,192],
+  ['14:45','鸭川小宿 · 放行李','约 40 分钟','train',95,'HARUKA 到京都站，再打车','15:00 起办理入住，可先寄存',168,150],
+  ['16:00','锦市场','约 1 小时','walk',14,'沿四条通往西','小吃多，现金备一些',132,108],
+  ['17:30','八坂神社','约 40 分钟','walk',18,'过四条大桥往东','天黑后灯笼亮起来最好看',252,116],
+  ['18:30','祇园 · 花见小路晚饭','约 1.5 小时','walk',8,'穿过石板小巷','私人小路请勿进入、勿拍艺伎',224,142]]},
+ {d:9,w:'周六',t:'清水寺到银阁寺',art:'temple',s:[
+  ['08:30','清水寺','约 1.5 小时','bus',20,'市巴士到五条坂，再走上坡','早点到，人少光线好',270,170],
+  ['10:15','二年坂 · 三年坂','约 1 小时','walk',8,'顺着石阶下行','石阶结冰时慢一点',252,142],
+  ['11:30','和服体验 · 八坂塔下','约 2 小时','walk',6,'就在坡下','已预约，凭确认号到店',222,122],
+  ['14:00','哲学之道','约 50 分钟','taxi',18,'四人打车更省事','沿水渠慢慢走',300,76],
+  ['15:15','银阁寺','约 1 小时','walk',6,'水渠北端右转','16:30 前后关门，别太晚',316,38]]},
+ {d:10,w:'周日',t:'岚山与金阁',art:'bamboo',s:[
+  ['08:40','岚山竹林小径','约 40 分钟','train',35,'阪急线到岚山站，步行过桥','清晨几乎没有人',44,82],
+  ['09:30','天龙寺','约 1 小时','walk',5,'竹林出口即到','庭园借景岚山',74,108],
+  ['10:45','渡月桥','约 1 小时','walk',9,'往南走到河边','桥头顺便吃汤豆腐',62,146],
+  ['14:00','金阁寺','约 1 小时','taxi',30,'从岚山打车过去','下过雪就是“雪金阁”',132,36],
+  ['18:30','鸭川边怀石晚餐','约 2 小时','bus',40,'市巴士回四条河原町','已订位，迟到请先打电话',194,120]]},
+ {d:11,w:'周一',t:'千本鸟居与宇治',art:'torii',s:[
+  ['08:00','伏见稻荷大社','约 2 小时','train',12,'JR 奈良线到稻荷站','走到四辻再折返就很值',206,148],
+  ['10:30','东福寺','约 1 小时','train',5,'JR 坐一站到东福寺','冬天清静，适合发呆',180,120],
+  ['12:30','宇治 · 抹茶午饭','约 1.5 小时','train',25,'JR 奈良线到宇治站','热门店需要现场取号',268,184],
+  ['14:15','平等院凤凰堂','约 1.5 小时','walk',10,'沿参道走到底','十元硬币上的那座',316,196]]},
+ {d:12,w:'周二',t:'带点京都回家',art:'fuji',s:[
+  ['08:00','退房','约 30 分钟','walk',0,'从房间出发','护照和充电器别落下',236,70],
+  ['08:45','京都站 · 伴手礼','约 30 分钟','taxi',12,'带着箱子打车','八桥、抹茶点心在站内买齐',164,128],
+  ['09:20','HARUKA 去关西机场','车程约 80 分钟','walk',5,'走到 30 号站台','指定席看车票上的车厢号',120,154],
+  ['13:10','返程航班 ZZ 516','14:50 到浦东','train',80,'11:00 左右抵达机场','提前两小时办托运',34,192]]}
+];
+const BK=[
+ {k:'机票',i:'plane',c:'#3b63c4',t:'上海浦东 → 大阪关西',s:'1月8日 周五 · ZZ 515 · 08:55',code:'QK7M2P',kv:[['起飞','1月8日 08:55 浦东 T2'],['到达','1月8日 12:10 关西 T1'],['乘客','小满、阿哲、可可、大鹏'],['行李','每人托运 23 kg'],['往返总价','¥9,920']]},
+ {k:'机票',i:'plane',c:'#3b63c4',t:'大阪关西 → 上海浦东',s:'1月12日 周二 · ZZ 516 · 13:10',code:'QK7M2P',kv:[['起飞','1月12日 13:10 关西 T1'],['到达','1月12日 14:50 浦东 T2'],['乘客','小满、阿哲、可可、大鹏'],['说明','与去程同一订单']]},
+ {k:'酒店',i:'bed',c:'#8b4bb0',t:'鸭川小宿',s:'1月8日 – 12日 · 4 晚 · 2 间双床房',code:'HT-508163',kv:[['入住','1月8日 15:00 起'],['退房','1月12日 11:00 前'],['地址','京都市下京区 · 鸭川西岸'],['早餐','含'],['总价','¥4,680']]},
+ {k:'门票',i:'train',c:'#1f7a58',t:'HARUKA 特急 · 往返',s:'关西机场 ⇄ 京都 · 4 人',code:'HRK-20931',kv:[['使用日期','1月8日、1月12日'],['取票','凭护照和确认号'],['总价','¥720']]},
+ {k:'门票',i:'ticket',c:'#d9482d',t:'和服体验',s:'1月9日 11:30 · 八坂塔下 · 4 人',code:'KM-0109-44',kv:[['时间','1月9日 11:30'],['归还','当天 17:00 前'],['包含','和服、着付、发型'],['总价','¥880']]},
+ {k:'门票',i:'ticket',c:'#b0761f',t:'怀石晚餐订位',s:'1月10日 18:30 · 鸭川边 · 4 人',code:'RS-77250',kv:[['时间','1月10日 18:30'],['定金','¥600（已付）'],['取消','提前 3 天免费']]}
+];
+const def={done:{},paid:{},
+ ex:[{t:'往返机票',p:0,c:992000,w:[0,1,2,3],d:'11月20日'},{t:'酒店 4 晚',p:1,c:468000,w:[0,1,2,3],d:'11月22日'},{t:'和服体验',p:2,c:88000,w:[0,1,2,3],d:'12月6日'},{t:'HARUKA 车票',p:3,c:72000,w:[0,1,2,3],d:'12月12日'},{t:'怀石晚餐定金',p:2,c:60000,w:[0,1,2,3],d:'12月18日'}],
+ pk:[['证件和钱',[['护照（有效期半年以上）',1],['日本签证',1],['信用卡和少量日元',0],['旅行保险单',0]]],['衣物',[['厚羽绒服',0],['保暖内衣 2 套',0],['防滑的鞋',0],['毛线帽和手套',0],['厚袜子',1]]],['电子',[['充电器和充电宝',0],['流量卡 / eSIM',1],['相机和备用电池',0]]],['洗护和药',[['润唇膏、面霜',0],['常备药',0],['暖宝宝',0]]]]};
+let S;try{S=JSON.parse(localStorage.getItem('zouzou-v1'))}catch(e){}
+if(!S||!S.ex||!S.pk)S=JSON.parse(JSON.stringify(def));
+const save=()=>{try{localStorage.setItem('zouzou-v1',JSON.stringify(S))}catch(e){}};
+let day=0,sel=0,filter='全部';
+/* 插画：全部用 SVG 画，不依赖图片文件 */
+const rnd=(n=>()=>(n=Math.sin(n)*1e4,n-=Math.floor(n),n))(7);
+const grad=(id,x2,y2,...c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${c.map(([o,k,a])=>`<stop offset="${o}" stop-color="${k}"${a==null?'':` stop-opacity="${a}"`}/>`).join('')}</linearGradient>`;
+/* 一排针叶树：body 是树，snow 是枝上的积雪 */
+function trees(n,base,h,w){
+ let body='',snow='';
+ for(let i=0;i<=n;i++){
+  const x=i*402/n-6+rnd()*6,y=base(x)+rnd()*4,H=h*(.6+rnd()*.7),W=w*(.7+rnd()*.5);
+  body+=`M${(x-W).toFixed(1)} ${y+40}V${y}L${x.toFixed(1)} ${(y-H).toFixed(1)}L${(x+W).toFixed(1)} ${y}V${y+40}z`;
+  for(let k=1;k<4;k++){const yy=y-H+H*k*.24,ww=W*k*.24;snow+=`M${(x-ww).toFixed(1)} ${(yy+1.6).toFixed(1)}L${x.toFixed(1)} ${(yy-1.4).toFixed(1)}L${(x+ww*.55).toFixed(1)} ${(yy+.8).toFixed(1)}`}
+ }
+ body+='M-6 344';for(let x=-6;x<=396;x+=12)body+=`L${x} ${(base(x)-2).toFixed(1)}`;return {body:body+'L396 344z',snow};
+}
+/* 雪里的金阁寺（第 3 天），水面以 y=0 为界 */
+function pavilion(){
+ const cols=(xs,y,h,w,c)=>xs.map(x=>`<rect x="${x-w/2}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`).join('');
+ const rail=(r,y)=>`<path d="M${-r} ${y-9}H${r}M${-r} ${y-5}H${r}${Array.from({length:Math.round(r/6)+1},(_,i)=>`M${(-r+i*2*r/Math.round(r/6)).toFixed(1)} ${y-9.5}V${y}`).join('')}" stroke="#f3c763" stroke-width="1" fill="none"/><path d="M${-r-1} ${y-10}H${r+1}" stroke="#fff" stroke-width="1.6" opacity=".9"/>`;
+ const raft=(a,b,y1,y2,n)=>Array.from({length:n+1},(_,i)=>{const t=i/n*2-1;return `M${(a*t).toFixed(1)} ${(y1-Math.abs(t)**6*5).toFixed(1)}L${(b*t).toFixed(1)} ${y2}`}).join('');
+ const roof=(e,r,y0,y1)=>{const m=(y0+y1)/2;return `M${-e} ${y0-7}Q${-e*.93} ${y0-1} ${-e*.8} ${y0}H${e*.8}Q${e*.93} ${y0-1} ${e} ${y0-7}C${e*.8} ${y0-11} ${r+(e-r)*.42} ${m-1} ${r} ${y1}H${-r}C${-r-(e-r)*.42} ${m-1} ${-e*.8} ${y0-11} ${-e} ${y0-7}z`};
+ return `<g>
+ <path d="M-100 0V-5Q-60 -9 0 -8T100 -5V0z" fill="#3b3a3c"/><path d="M-104 -4Q-60 -10 0 -9T104 -4Q60 -5 0 -5T-104 -4z" fill="#eef1f5"/>
+ <rect x="-72" y="-46" width="144" height="38" fill="url(#k-room)"/>
+ <path d="M-72 -40h24v20h-24zM48 -40h24v20H48z" fill="#e6dccb"/><path d="M-72 -20h24v12h-24zM48 -20h24v12H48z" fill="#5a3f27"/>
+ <path d="M-46 -38h92v3h-92z" fill="#ffdf94" opacity=".7"/>
+ ${cols([-84,84],-46,38,2.4,'#4a3220')}${cols([-72,-48,-24,0,24,48,72],-46,38,3,'#3c2818')}
+ <rect x="-88" y="-11" width="176" height="3.4" fill="#6b4a2e"/>
+ <rect x="-88" y="-50" width="176" height="5" fill="url(#k-gold)"/><path d="M-88 -45H88" stroke="#5b3512" stroke-width="1.4"/>
+ <rect x="-70" y="-90" width="140" height="40" fill="url(#k-wall)"/>
+ <path d="M-34 -82h68v32h-68z" fill="#5a3614"/><path d="M-34 -82h68v32h-68z" fill="url(#k-lamp)"/>
+ <path d="M-22.700 -82v32M-11.300 -82v32M0 -82v32M11.300 -82v32M22.700 -82v32M-34 -71h68M-34 -60h68" stroke="#e9b64c" stroke-width="1.3"/>
+ <path d="M-68 -74h31M37 -74h31M-68 -84h136" stroke="#a96f22" stroke-width="1"/>
+ ${cols([-70,-52,-35,35,52,70],-90,40,3,'url(#k-col)')}
+ ${rail(88,-50)}
+ <path d="M-114 -95Q-104 -89 -92 -88H92Q104 -89 114 -95L72 -80H-72z" fill="#6d4313"/><path d="${raft(108,72,-90,-81,44)}" stroke="#f0bb52" stroke-width="1.1" opacity=".85"/>
+ <path d="${roof(120,44,-90,-126)}" fill="#3a2f29" transform="translate(0 2.200)"/><path d="${roof(120,44,-90,-126)}" fill="url(#k-snow)"/>
+ <path d="M44 -126C62 -112 90 -101 120 -97Q112 -91 96 -90H78C72 -104 56 -118 44 -126z" fill="#aeb9c8" opacity=".55"/><path d="M-44 -126C-56 -118 -72 -104 -78 -90" stroke="#c3ccd8" stroke-width="1" fill="none"/>
+ <rect x="-50" y="-131" width="100" height="5" fill="url(#k-gold)"/><path d="M-50 -126H50" stroke="#5b3512" stroke-width="1.2"/>
+ <rect x="-37" y="-166" width="74" height="35" fill="url(#k-wall)"/>
+ <path d="M-10 -159h20v28h-20z" fill="#5a3614"/><path d="M-10 -159h20v28h-20z" fill="url(#k-lamp)"/><path d="M0 -159v28M-10 -150h20M-10 -141h20" stroke="#e9b64c" stroke-width="1.200"/>
+ ${[-23.500,23.500].map(x=>`<path d="M${x-7} -138V-149Q${x-7} -154 ${x-3.500} -155Q${x-1} -156 ${x} -159Q${x+1} -156 ${x+3.500} -155Q${x+7} -154 ${x+7} -149V-138z" fill="#4a2b0e"/><path d="M${x-3} -139V-153M${x} -139V-157M${x+3} -139V-153" stroke="#ffd884" stroke-width="1" opacity=".8"/>`).join('')}
+ ${cols([-37,-12,12,37],-166,35,2.600,'url(#k-col)')}
+ ${rail(50,-131)}
+ <path d="M-64 -171Q-58 -166 -50 -165H50Q58 -166 64 -171L38 -158H-38z" fill="#6d4313"/><path d="${raft(60,38,-167,-159,26)}" stroke="#f0bb52" stroke-width="1" opacity=".85"/>
+ <path d="${roof(68,2.500,-167,-206)}" fill="#3a2f29" transform="translate(0 2)"/><path d="${roof(68,2.500,-167,-206)}" fill="url(#k-snow)"/>
+ <path d="M2.500 -206C14 -190 40 -178 68 -174Q62 -168 52 -167H42C34 -184 14 -198 2.500 -206z" fill="#aeb9c8" opacity=".55"/>
+ <path d="M-4 -205h8v-4h-8z" fill="#c98a2c"/><path d="M-1.500 -209l.5 -5M1.500 -209l0 -5" stroke="#e9b64c" stroke-width="1.200"/><path d="M-9 -223.500L-6 -226Q-3.500 -226 -3.500 -223Q-3.500 -219.500 -1 -219.500Q-1.500 -227 3 -231Q3.500 -227 5 -225.500Q7 -228.500 10 -229.500Q9 -224 6 -219.500Q10 -219 14 -222Q12 -215 5 -213.500Q-2 -212.500 -5 -216.500Q-6.500 -219 -6 -222.500z" fill="#f6cb62"/>
+ </g>`;
+}
+const HERO=(()=>{
+ const far=x=>214-34*Math.exp(-(((x-70)/70)**2))-26*Math.exp(-(((x-352)/62)**2)),
+  a=trees(62,x=>262-26*Math.exp(-(((x-40)/90)**2))-22*Math.exp(-(((x-372)/70)**2)),24,5),
+  b=trees(34,x=>322-34*Math.exp(-(((x+8)/60)**2))-40*Math.exp(-(((x-402)/46)**2)),44,8.500);
+ let ridge='M-12 340';for(let x=-12;x<=404;x+=8)ridge+=`L${x} ${(far(x)+rnd()*3).toFixed(1)}`;
+ return `<svg viewBox="0 0 390 448" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+ ${grad('k-sky',0,1,[0,'#23262d'],[.3,'#3d4149'],[.52,'#75777c'],[.7,'#b9b2a8'])}
+ ${grad('k-far',0,1,[0,'#7d8087'],[.6,'#aaa7a3'],[1,'#b9b2a8'])}
+ ${grad('k-mid',0,1,[0,'#464b52'],[.45,'#6e7175'],[1,'#a29e99'])}
+ ${grad('k-near',0,1,[0,'#23272b'],[.6,'#32373b'],[1,'#4b4f52'])}
+ ${grad('k-snow',0,1,[0,'#ffffff'],[.6,'#eef2f7'],[1,'#c9d2de'])}
+ ${grad('k-wall',0,1,[0,'#7c4c15'],[.22,'#c98a2b'],[.6,'#f6cc6a'],[1,'#d99d3a'])}
+ ${grad('k-gold',0,1,[0,'#ffe39a'],[1,'#c4862a'])}
+ ${grad('k-col',0,1,[0,'#8a5719'],[.3,'#e2ab46'],[1,'#ffe19a'])}
+ ${grad('k-room',0,1,[0,'#1f1712'],[.6,'#5e3d1f'],[1,'#8a5a29'])}
+ ${grad('k-water',0,1,[0,'#6d6e70'],[.35,'#43464b'],[1,'#25282e'])}
+ ${grad('k-bank',0,1,[0,'#f6f8fb'],[1,'#a9b2be'])}
+ <radialGradient id="k-lamp"><stop stop-color="#ffe9ae" stop-opacity=".95"/><stop offset="1" stop-color="#e69a35" stop-opacity=".25"/></radialGradient>
+ <radialGradient id="k-glow"><stop stop-color="#ffd27a" stop-opacity=".62"/><stop offset=".5" stop-color="#f0b558" stop-opacity=".2"/><stop offset="1" stop-color="#f0b558" stop-opacity="0"/></radialGradient>
+ <linearGradient id="k-fade" gradientUnits="userSpaceOnUse" x1="0" y1="350" x2="0" y2="448"><stop stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient><mask id="k-mask"><rect y="350" width="390" height="98" fill="url(#k-fade)"/></mask>
+ <filter id="k-blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.100 1.800"/></filter><filter id="k-soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="14 7"/></filter></defs>
+ <rect width="390" height="448" fill="url(#k-sky)"/>
+ <g transform="translate(0 12)"><path d="${ridge}L404 340z" fill="url(#k-far)"/>
+ <path d="${a.body}" fill="url(#k-mid)"/><path d="${a.snow}" stroke="#eef2f7" stroke-width="1" opacity=".4" fill="none"/>
+ <ellipse cx="200" cy="296" rx="230" ry="16" fill="#c9c3ba" opacity=".55" filter="url(#k-soft)"/>
+ <path d="${b.body}" fill="url(#k-near)"/><path d="${b.snow}" stroke="#f4f7fb" stroke-width="1.500" opacity=".72" fill="none" stroke-linejoin="round"/></g>
+ <circle cx="222" cy="284" r="160" fill="url(#k-glow)"/>
+ <path transform="translate(0 14)" d="M-4 340V322Q40 312 84 324T168 328H262Q300 318 340 322T394 312V340z" fill="url(#k-bank)"/>
+ <rect y="350" width="390" height="98" fill="url(#k-water)"/>
+ <g mask="url(#k-mask)"><g filter="url(#k-blur)" transform="translate(222 350) scale(.8 -.8)"><use href="#kinkaku"/></g></g>
+ <ellipse cx="222" cy="357" rx="150" ry="10" fill="#ffd27a" opacity=".28" filter="url(#k-soft)"/>
+ <g stroke="#fff" stroke-linecap="round" opacity=".16"><path d="M34 367h34M108 361h22M322 363h36M340 376h34M66 381h30"/></g>
+ <g id="kinkaku-at" transform="translate(222 350) scale(.8)"><g id="kinkaku">${pavilion()}</g></g>
+ <path transform="translate(0 14)" d="M-4 342V330Q26 322 52 332T92 341zM394 342V326Q366 322 344 334T316 341z" fill="url(#k-bank)"/>
+ </svg>`;
+})();
+/* 每天一张小画 */
+const pic=(id,defs,g)=>`<span class="pic"><svg viewBox="0 0 160 148" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${g}</svg><i class="grain"></i></span>`;
+const ART={
+ /* 祇园：一盏亮着的灯笼 */
+ night(){
+  const lamp=(x,y,r,h,o)=>{const ribs=Array.from({length:9},(_,i)=>{const t=(i+1)/10*2-1,w=r*Math.sqrt(1-Math.abs(t)**2.6)*1;return `M${(x-w).toFixed(1)} ${(y+t*h).toFixed(1)}Q${x} ${(y+t*h+r*.16).toFixed(1)} ${(x+w).toFixed(1)} ${(y+t*h).toFixed(1)}`}).join('');
+   return `<g opacity="${o}"><path d="M${x} -4V${y-h-6}" stroke="#0b0705" stroke-width="2"/><path d="M${x-r*.5} ${y-h+2}C${x-r*1.15} ${y-h*.7} ${x-r*1.15} ${y+h*.7} ${x-r*.5} ${y+h-2}H${x+r*.5}C${x+r*1.150} ${y+h*.7} ${x+r*1.150} ${y-h*.7} ${x+r*.5} ${y-h+2}z" fill="url(#n-l)"/><path d="${ribs}" stroke="#8c2f0c" stroke-opacity=".34" stroke-width="1.100" fill="none"/><rect x="${x-r*.56}" y="${y-h-6}" width="${r*1.12}" height="9" rx="2" fill="#170d09"/><rect x="${x-r*.56}" y="${y+h-3}" width="${r*1.120}" height="9" rx="2" fill="#170d09"/><path d="M${x-r*.5} ${y-h-5.500}h${r}M${x-r*.5} ${y+h-2.500}h${r}" stroke="#ffb760" stroke-opacity=".5"/></g>`};
+  return pic('n',`${grad('n-b',0,1,[0,'#120c0b'],[.6,'#2c1811'],[1,'#4a2614'])}<radialGradient id="n-l" cy=".56"><stop stop-color="#fff3cf"/><stop offset=".45" stop-color="#ffcf7d"/><stop offset=".8" stop-color="#ee8a35"/><stop offset="1" stop-color="#b44a17"/></radialGradient><radialGradient id="n-g"><stop stop-color="#ffb052" stop-opacity=".7"/><stop offset="1" stop-color="#ff8b32" stop-opacity="0"/></radialGradient><filter id="n-f"><feGaussianBlur stdDeviation="2.200"/></filter>`,
+  `<rect width="160" height="148" fill="url(#n-b)"/><circle cx="26" cy="58" r="46" fill="url(#n-g)" opacity=".5"/><g filter="url(#n-f)">${lamp(26,56,17,21,.85)}</g><circle cx="102" cy="80" r="98" fill="url(#n-g)"/>${lamp(102,78,42,50,1)}`)},
+ /* 清水寺到银阁寺：八坂塔的檐角 */
+ temple(){
+  const tier=(y,e,b)=>`<rect x="${98-b}" y="${y}" width="${2*b}" height="40" fill="url(#t-w)"/><path d="M${98-b} ${y+13}h${2*b}M${98-b} ${y+30}h${2*b}M${98-b*.36} ${y}v40M${98+b*.36} ${y}v40" stroke="#1c1210" stroke-width="2.400" opacity=".7"/><path d="M${98-e+4} ${y-3}L${98-b-2} ${y+9}H${98+b+2}L${98+e-4} ${y-3}z" fill="#2a1a16"/><path d="${Array.from({length:25},(_,i)=>{const t=i/12-1;return `M${(98+(e-6)*t).toFixed(1)} ${(y-2-Math.abs(t)**6*4).toFixed(1)}L${(98+b*t).toFixed(1)} ${y+8}`}).join('')}" stroke="#c07a55" stroke-width="1.300" opacity=".75"/><path d="M${98-e} ${y-11}Q${98-e*.86} ${y-3} ${98-e*.7} ${y-2}H${98+e*.7}Q${98+e*.86} ${y-3} ${98+e} ${y-11}C${98+e*.76} ${y-15} ${98+b+8} ${y-22} ${98+b-2} ${y-32}H${98-b+2}C${98-b-8} ${y-22} ${98-e*.76} ${y-15} ${98-e} ${y-11}z" fill="url(#t-r)"/><path d="M${98-e} ${y-11}Q${98-e*.86} ${y-3} ${98-e*.7} ${y-2}H${98+e*.7}" stroke="#ffd9b8" stroke-width="1.200" fill="none" opacity=".7"/>`;
+  return pic('t',`${grad('t-s',0,1,[0,'#7f93aa'],[.5,'#d7c3b8'],[1,'#f7d2a6'])}${grad('t-w',1,0,[0,'#a2664a'],[.5,'#5b3529'],[1,'#33201c'])}${grad('t-r',1,.25,[0,'#8b7d7a'],[.4,'#5a5054'],[1,'#33303a'])}<radialGradient id="t-g"><stop stop-color="#fff1d2" stop-opacity=".95"/><stop offset="1" stop-color="#ffdca8" stop-opacity="0"/></radialGradient>`,
+  `<rect width="160" height="148" fill="url(#t-s)"/><circle cx="22" cy="112" r="70" fill="url(#t-g)"/><path d="M98 -4V6" stroke="#33303a" stroke-width="3"/>${tier(126,92,42)}${tier(82,78,34)}${tier(38,65,27)}`)},
+ /* 岚山：竹子 */
+ bamboo(){
+  const st=(x,w,g,o,ys)=>`<g opacity="${o}"><rect x="${x}" y="-2" width="${w}" height="152" fill="url(#${g})"/>${ys.map(y=>`<path d="M${x-1} ${y}q${w/2+1} 3 ${w+2} 0v3.600q${-w/2-1} 3 ${-w-2} 0z" fill="#e4efc6" opacity=".75"/><path d="M${x} ${y+5.500}q${w/2} 3 ${w} 0" stroke="#12301d" stroke-width="1.600" fill="none" opacity=".55"/>`).join('')}</g>`;
+  return pic('b',`${grad('b-s',0,1,[0,'#f0f3cf'],[.5,'#b9cfa0'],[1,'#5f8a66'])}${grad('b-a',1,0,[0,'#1d4a30'],[.34,'#8fbf72'],[.5,'#c9e09a'],[.75,'#4d8a52'],[1,'#143824'])}${grad('b-c',1,0,[0,'#7ea67c'],[.4,'#c3d9a4'],[1,'#74a077'])}<radialGradient id="b-g"><stop stop-color="#fffbe0" stop-opacity=".95"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient>`,
+  `<rect width="160" height="148" fill="url(#b-s)"/>${st(20,9,'b-c',.6,[40,104])}${st(58,8,'b-c',.55,[18,82,140])}${st(84,10,'b-c',.7,[56,118])}${st(116,8,'b-c',.55,[30,96])}<circle cx="78" cy="30" r="84" fill="url(#b-g)"/>${st(-9,26,'b-a',1,[62,132])}${st(38,17,'b-a',.94,[28,98])}${st(97,15,'b-a',.92,[70,136])}${st(127,29,'b-a',1,[38,112])}`)},
+ /* 伏见稻荷：一层套一层的鸟居 */
+ torii(){
+  let g='';
+  for(let i=7;i>=0;i--){const s=1.120*Math.pow(.74,i),X=x=>(80+x*s).toFixed(1),Y=y=>(92+y*s).toFixed(1),w=11,f=i/7;
+   g+=`<g style="filter:brightness(${(.74+f*.5).toFixed(2)}) saturate(${(1.050-f*.35).toFixed(2)})"><path d="M${X(-62)} ${Y(-62)}H${X(-62+w)}L${X(-60+w)} ${Y(70)}H${X(-66)}z" fill="url(#o-p)"/><path d="M${X(62-w)} ${Y(-62)}H${X(62)}L${X(66)} ${Y(70)}H${X(60-w)}z" fill="url(#o-q)"/><path d="M${X(-66)} ${Y(-54)}H${X(66)}V${Y(-45)}H${X(-66)}z" fill="#b8321a"/><path d="M${X(-86)} ${Y(-82)}Q${X(0)} ${Y(-72)} ${X(86)} ${Y(-82)}V${Y(-68)}Q${X(0)} ${Y(-59)} ${X(-86)} ${Y(-68)}z" fill="url(#o-b)"/><path d="M${X(-88)} ${Y(-87)}Q${X(0)} ${Y(-76)} ${X(88)} ${Y(-87)}V${Y(-81)}Q${X(0)} ${Y(-71)} ${X(-88)} ${Y(-81)}z" fill="#231512"/><path d="M${X(-67)} ${Y(62)}h${(16*s).toFixed(1)}v${(9*s).toFixed(1)}h${(-16*s).toFixed(1)}zM${X(51)} ${Y(62)}h${(16*s).toFixed(1)}v${(9*s).toFixed(1)}h${(-16*s).toFixed(1)}z" fill="#1c1210"/></g>`}
+  return pic('o',`${grad('o-s',0,1,[0,'#5a5e5b'],[.6,'#d9dcd8'],[1,'#8f8d86'])}${grad('o-p',1,0,[0,'#8f2411'],[.6,'#e2512c'],[1,'#ff8a5c'])}${grad('o-q',1,0,[0,'#ff8a5c'],[.4,'#e2512c'],[1,'#8f2411'])}${grad('o-b',0,1,[0,'#e8552e'],[1,'#a62c14'])}${grad('o-f',0,1,[0,'#f1efe9'],[1,'#6f655c'])}<radialGradient id="o-g"><stop stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`,
+  `<rect width="160" height="148" fill="url(#o-s)"/><path d="M76 96h8L148 150H12z" fill="url(#o-f)"/><circle cx="80" cy="88" r="40" fill="url(#o-g)"/>${g}`)},
+ /* 回家：舷窗 */
+ fuji(){
+  return pic('w',`${grad('w-w',1,1,[0,'#f3f2f0'],[.55,'#d8d8d8'],[1,'#a9acb1'])}${grad('w-s',0,1,[0,'#2f5f98'],[.45,'#86b0d6'],[.68,'#f5d9c1'],[1,'#fbeee2'])}${grad('w-c',0,1,[0,'#ffffff'],[1,'#c4cfe0'])}${grad('w-r',0,1,[0,'#8f9399'],[.5,'#e9e9ea'],[1,'#ffffff'])}<clipPath id="w-p"><rect x="37" y="14" width="86" height="118" rx="40"/></clipPath><radialGradient id="w-g"><stop stop-color="#fff6df"/><stop offset="1" stop-color="#ffe3b8" stop-opacity="0"/></radialGradient><filter id="w-f"><feGaussianBlur stdDeviation="1.200"/></filter>`,
+  `<rect width="160" height="148" fill="url(#w-w)"/><rect x="24" y="1" width="112" height="144" rx="53" fill="url(#w-r)"/><rect x="33" y="10" width="94" height="126" rx="44" fill="#84888f"/><g clip-path="url(#w-p)"><rect x="37" y="14" width="86" height="118" fill="url(#w-s)"/><circle cx="96" cy="84" r="34" fill="url(#w-g)"/><g filter="url(#w-f)" fill="url(#w-c)"><path d="M30 140V104q10 -12 22 -5q8 -15 24 -8q10 -9 21 1q14 -6 30 10V140z"/></g><path d="M37 118L104 101l6 -14 5 -1 -1 17 12 3v6l-40 6 -49 14z" fill="#eef1f5"/><path d="M37 126L86 117l40 -6v-2.500L37 121z" fill="#8c9bb0"/></g><rect x="37" y="14" width="86" height="118" rx="40" fill="none" stroke="#3c4048" stroke-opacity=".35" stroke-width="3"/>`)}
+};
+
+const snow=Array.from({length:22},(_,i)=>`<i style="--x:${(i*53)%100}%;--d:${[2,3,2,4,3,6][i%6]}px;--o:${[.55,.8,.4,.7,.5,.28][i%6]};--t:${9+i%5*2}s;--w:-${(i*1.37)%11}s"></i>`).join('');
+const SKY='<div class="sky" aria-hidden="true"></div>';
+const GLOW={night:'#f2a95a',temple:'#e2ae90',bamboo:'#86b67c',torii:'#e4603f',fuji:'#6d9fd0'};
+/* 天气图标：晴、多云、小雪 */
+const CLOUD=y=>`<path transform="translate(0 ${y})" d="M8.600 23.500a5 5 0 0 1-.5-9.970 7 7 0 0 1 13.250.9 4.600 4.600 0 0 1-.65 9.070z" fill="url(#w-cloud)"/>`;
+const wxIcon=t=>`<svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="${{s:'晴',c:'多云',n:'小雪'}[t]}">${t==='s'?'<circle cx="15" cy="15" r="6.500" fill="url(#w-sun)"/><path d="M15 3.500v2M15 24.500v2M3.500 15h2M24.500 15h2M6.900 6.900l1.400 1.400M21.700 21.700l1.400 1.400M23.100 6.900l-1.400 1.400M8.300 21.700l-1.400 1.400" stroke="#e9a52f" stroke-width="2" stroke-linecap="round"/>':t==='c'?`<circle cx="19.500" cy="10.500" r="6" fill="url(#w-sun)"/>${CLOUD(1)}`:`${CLOUD(-4)}<g fill="var(--cloud-b)"><circle cx="10" cy="23.500" r="1.500"/><circle cx="15.500" cy="26" r="1.500"/><circle cx="21" cy="23.500" r="1.500"/></g>`}</svg>`;
+
+/* 首页 */
+function totals(){
+ const paid=[0,0,0,0],share=[0,0,0,0];
+ S.ex.forEach(e=>{paid[e.p]+=e.c;const n=e.w.length,b=Math.floor(e.c/n);let r=e.c-b*n;e.w.forEach(i=>{share[i]+=b+(r>0?1:0);r--})});
+ return {paid,share,net:paid.map((p,i)=>p-share[i]),total:S.ex.reduce((a,e)=>a+e.c,0)};
+}
+const packStat=()=>{const a=S.pk.flatMap(g=>g[1]);return {n:a.length,d:a.filter(x=>x[1]).length}};
+function home(){
+ const t=totals(),k=packStat(),me=t.net[0];
+ $('#home').innerHTML=`
+ <div class="hero">${HERO}<div class="snow" aria-hidden="true">${snow}</div>
+  <div class="head"><span class="logo">走走</span><span class="stack">${[0,1,2,3].map(av).join('')}</span></div>
+  <div class="title"><small class="s">下一趟旅行</small><h1>京都 5 天</h1><div class="dates s">1月8日 – 1月12日 · 4 人同行</div><div class="count"><span>还有</span><b>14</b><span>天出发</span></div></div>
+ </div>
+ <button class="tick pass" data-act="bk" data-i="0"><span class="paper">
+  <span class="ln"><span class="t">去程 · 1月8日 周五</span><span class="s">ZZ 515</span></span>
+  <span class="route"><span><b>08:55</b><span class="s">上海浦东 PVG</span></span><span class="fly"><i>${ic('plane-on')}</i><span class="s">2 小时 15 分</span></span><span class="r"><b>12:10</b><span class="s">大阪关西 KIX</span></span></span>
+  <span class="foot"><span class="s">确认号 <span class="code" style="color:var(--ink)">QK7M2P</span></span><span class="go">查看机票</span></span></span>
+ </button>
+ <div class="group"><button class="row" data-act="bk" data-i="2"><span class="tile">${ic('bed-on')}</span><span class="grow"><b class="t">鸭川小宿</b><span class="s">4 晚 · 2 间 · 15:00 起入住</span></span>${ic('right','chev')}</button></div>
+ <div class="sec"><h2>京都天气</h2><span class="s">往年同期参考</span></div>
+ <div class="group"><div class="wx">${[['周五','c',9,2],['周六','s',10,1],['周日','n',6,0],['周一','s',9,1],['周二','c',10,3]].map(x=>`<div class="${x[1]}"><span class="s">${x[0]}</span>${wxIcon(x[1])}<span class="num"><strong>${x[2]}°</strong> ${x[3]}°</span></div>`).join('')}</div><p class="tip"><span>周日可能下雪，正好去看金阁寺。</span><span>记得带防滑鞋和暖宝宝。</span></p></div>
+ <div class="sec"><h2>这 5 天去哪</h2><button class="go" data-act="tab" data-t="plan">看行程</button></div>
+ <div class="hs">${DAYS.map((d,i)=>`<button class="daycard" data-act="day" data-i="${i}">${ART[d.art]()}<span class="s">第 ${i+1} 天 · 1/${d.d}</span><b class="t">${d.t}</b></button>`).join('')}</div>
+ <div class="group mine">
+  <button class="row" data-act="tab" data-t="pack"><span class="tile">${ic('suitcase-on')}</span><span class="grow"><span class="t">行李已收</span><span class="bar"><i style="width:${k.n?k.d/k.n*100:0}%"></i></span></span><span class="val">${k.d}<small> / ${k.n} 件</small></span>${ic('right','chev')}</button>
+  <button class="row" data-act="tab" data-t="money"><span class="tile">${ic('wallet-on')}</span><span class="grow"><span class="t">${me>=0?'我该收回':'我该付出'}</span><span class="s">大家已花 ${yuan(t.total)}</span></span><span class="val">${yuan(Math.abs(me))}</span>${ic('right','chev')}</button>
+ </div>`;
+}
+
+/* 行程 */
+function mapSvg(d){
+ const pts=d.s.map(x=>[x[7],x[8]]),line=(a,f)=>a.map(f).join('');
+ return `<svg viewBox="0 0 360 224" role="group" aria-label="当天路线示意图">
+ <rect width="360" height="224" fill="var(--land)"/>
+ <path d="${line([62,79,96,130,147,164,215,232,266,283,300,317],x=>`M${x} 0v224`)}${line([14,34,74,92,128,144,182,200],y=>`M40 ${y}h300`)}" stroke="var(--road)" stroke-width="1.250" fill="none"/>
+ <path d="M113 0v224M181 0v224M249 0v224M40 54h300M40 110h300M40 164h300" stroke="var(--road)" stroke-width="4" fill="none"/>
+ <path d="M168 -6C174 24 190 40 203 64M242 -6C232 24 214 40 203 64C200 98 205 122 199 150S187 196 191 230" stroke="var(--water)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M-6 126C20 132 44 140 62 149S94 178 102 230" stroke="var(--water)" stroke-width="9" fill="none"/>
+ <path d="M168 54h70M184 110h36M182 164h34M52 146l22 6" stroke="var(--road)" stroke-width="4" fill="none"/>
+ <path d="M0 0H78C62 18 70 40 50 56S24 98 0 108zM360 0V176C342 164 338 138 328 120S322 86 332 62 316 24 292 0zM0 224V204C28 194 60 204 80 224z" fill="var(--hill)"/>
+ <path d="M0 0H52C44 16 46 34 32 44S14 78 0 84zM360 0V146C350 136 350 118 342 104S338 78 346 56 334 20 318 0zM0 224V214C20 206 42 214 54 224z" fill="var(--hill-2)"/>
+ <path d="M${pts.join('L')}" stroke="var(--land)" stroke-width="6" fill="none" stroke-linejoin="round"/><path d="M${pts.join('L')}" stroke="var(--route)" stroke-width="2" fill="none" stroke-linejoin="round"/>
+ ${d.s.map((x,i)=>{const on=i===sel;return `<g class="pin ${S.done[day+'-'+i]?'done':''} ${on?'on':''}" data-act="pin" data-i="${i}" role="button" tabindex="0" aria-label="${x[1]}" transform="translate(${x[7]},${x[8]})"><circle r="29" fill="transparent"/><circle class="dot" r="${on?15:12}"/><text y="4.500" text-anchor="middle">${i+1}</text></g>`}).join('')}
+ </svg>`;
+}
+/* 地图上两个点挨得近时，按离手指最近的那个算 */
+const near=(e,i)=>{if(!e.clientX)return i;const r=$('.map svg').getBoundingClientRect(),k=360/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;return DAYS[day].s.map((s,j)=>[Math.hypot(s[7]-x,s[8]-y),j]).sort((a,b)=>a[0]-b[0])[0][1]};
+const MODE={walk:'步行',bus:'巴士',train:'电车',taxi:'打车',plane:'飞机'};
+const dur=m=>m<60?m+' 分钟':Math.floor(m/60)+' 小时'+(m%60?' '+m%60+' 分':'');
+function plan(){
+ const d=DAYS[day],n=d.s.filter((_,i)=>S.done[day+'-'+i]).length;
+ $('#plan').innerHTML=`${SKY}
+ <header class="top"><div><h1>行程</h1><p class="s">京都 · 1月8日 – 12日</p></div></header>
+ <div class="days">${DAYS.map((x,i)=>`<button data-act="day" data-i="${i}" aria-pressed="${i===day}" aria-label="第${i+1}天"><span class="s">${x.w}</span><b>${x.d}</b></button>`).join('')}</div>
+ <div class="group map">${mapSvg(d)}<span class="tag">路线示意 · 非实际比例</span></div>
+ <div class="daysum"><div><h2>${d.t}</h2><span class="s">第 ${day+1} 天 · ${d.s.length} 个安排</span></div><span class="s ${n===d.s.length?'up':''}">${n===d.s.length?ic('check')+'今天走完啦':'去过 '+n+' / '+d.s.length}</span></div>
+ <div class="tl">${d.s.map((x,i)=>{const done=!!S.done[day+'-'+i];return `${x[4]?`<div class="leg"><i>${ic(x[3]==='taxi'?'car':x[3])}</i><span class="s">${MODE[x[3]]} ${dur(x[4])} · <span>${x[5]}</span></span></div>`:''}
+  <div class="stop ${done?'done':''} ${i===sel?'sel':''}" id="st${i}"><button class="main" data-act="stop" data-i="${i}"><span class="n0">${i+1}</span><time>${x[0]}</time><span class="grow"><b class="t">${x[1]}</b><span class="s">${x[2]}</span>${i===sel?`<span class="note">${x[6]}</span>`:''}</span></button><button class="check" role="checkbox" aria-checked="${done}" aria-label="去过 ${x[1]}" data-act="done" data-i="${i}"><span class="tickbox">${ic('check')}</span></button></div>`}).join('')}
+ </div>`;
+}
+
+/* 预订：同一个确认号的放在一张票上 */
+const BI=['plane-on','plane-on','bed-on','train-on','ticket-on','fork'];
+function book(){
+ const g=[];
+ BK.forEach((b,i)=>{if(filter!=='全部'&&b.k!==filter)return;const l=g[g.length-1];l&&BK[l[0]].code===b.code?l.push(i):g.push([i])});
+ const row=(i,tag,at)=>`<${tag} class="row" ${at}><span class="tile">${ic(BI[i])}</span><span class="grow"><b class="t">${BK[i].t}</b><span class="s">${BK[i].s}</span></span></${tag}>`;
+ const foot=(i,tag,at)=>`<${tag} class="foot" ${at}><span class="s">确认号</span><span class="code">${BK[i].code}</span></${tag}>`;
+ $('#book').innerHTML=`${SKY}
+ <header class="top"><div><h1>预订</h1><p class="s">都订好了，到现场打开就能看</p></div></header>
+ <div class="seg">${['全部','机票','酒店','门票'].map(f=>`<button data-act="filter" data-f="${f}" aria-pressed="${f===filter}">${f}</button>`).join('')}</div>
+ ${g.map(l=>l.length>1?`<div class="tick bk"><div class="paper">${l.map(i=>row(i,'button',`data-act="bk" data-i="${i}"`)).join('')}${foot(l[0],'button',`data-act="bk" data-i="${l[0]}"`)}</div></div>`
+  :`<button class="tick bk" data-act="bk" data-i="${l[0]}"><span class="paper">${row(l[0],'span','')}${foot(l[0],'span','')}</span></button>`).join('')}
+ <p class="s fine">原型中的航班、店名和确认号均为示例</p>`;
+}
+
+/* 记账 */
+function transfers(net){
+ const a=net.map((v,i)=>({i,v})),out=[];
+ for(;;){a.sort((x,y)=>x.v-y.v);const f=a[0],t=a[a.length-1],m=Math.min(-f.v,t.v);if(m<=0)break;out.push([f.i,t.i,m]);f.v+=m;t.v-=m}
+ return out;
+}
+function money(){
+ const t=totals(),x=transfers(t.net);
+ $('#money').innerHTML=`${SKY}
+ <header class="top"><div><h1>记账</h1><p class="s">4 人一起花，走完一次算清</p></div><button class="btn" data-act="addex">${ic('plus')}记一笔</button></header>
+ <div class="tick settle"><div class="paper"><div class="sum"><p class="s">大家一共花了</p><div class="big">${yuan(t.total)}</div></div>
+  <div class="tear"><p class="s">${x.length?`最后这样结清，只要转 ${x.length} 笔`:'账已经平了，不用转钱'}</p>
+  ${x.map(([f,to,c])=>{const key=f+'-'+to+'-'+c,p=S.paid[key];return `<div class="xfer ${p?'paid':''}"><span class="pair">${av(f)}${ic('right')}${av(to)}</span><span class="grow"><span class="s">${name(f)} 给 ${name(to)}</span><b class="val">${yuan(c)}</b></span><button class="btn soft sm" data-act="paid" data-k="${key}" aria-pressed="${!!p}">${p?ic('check')+'已转':'标记已转'}</button></div>`}).join('')}</div>
+ </div></div>
+ <div class="sec"><h2>每个人</h2></div>
+ <div class="list">${M.map((m,i)=>`<div class="row person">${av(i)}<span class="grow"><b class="t">${name(i)}</b><span class="s">付了 ${yuan(t.paid[i])} · 应摊 ${yuan(t.share[i])}</span></span><span class="val ${t.net[i]>0?'up':t.net[i]<0?'down':''}">${t.net[i]>0?'+':t.net[i]<0?'−':''}${yuan(Math.abs(t.net[i]))}<span class="s">${t.net[i]>0?'应收':t.net[i]<0?'应付':'已平'}</span></span></div>`).join('')}</div>
+ <div class="sec"><h2>明细</h2><span class="s">${S.ex.length} 笔</span></div>
+ <div class="list">${S.ex.map((e,i)=>({e,i})).reverse().map(({e,i})=>`<button class="row" data-act="exd" data-i="${i}">${av(e.p)}<span class="grow"><b class="t">${esc(e.t)}</b><span class="s">${e.d} · ${name(e.p)}付 · ${e.w.length===4?'4 人均摊':e.w.map(name).join('、')+'分'}</span></span><b class="val">${yuan(e.c)}</b>${ic('right','chev')}</button>`).join('')||'<p class="row s">还没有记录，点“记一笔”开始</p>'}</div>`;
+}
+
+/* 行李 */
+function pack(){
+ const k=packStat(),r=46,C=2*Math.PI*r,f=k.n?k.d/k.n:0;
+ $('#pack').innerHTML=`${SKY}
+ <header class="top"><div><h1>行李</h1><p class="s">出发前 14 天，慢慢收</p></div></header>
+ <div class="ringwrap"><div class="ring"><svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="${r}"/><circle cx="52" cy="52" r="${r}" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" opacity="${f?1:0}" transform="rotate(-90 52 52)"/></svg><b>${Math.round(f*100)}%</b></div><div><h2>${f===1?'收好了，出发！':'还差 '+(k.n-k.d)+' 件'}</h2><p class="s">${f===1?'京都见。':'护照和签证先放进随身包。'}</p></div></div>
+ ${S.pk.map((g,a)=>`<div class="sec"><h2>${g[0]}</h2><span class="s num">${g[1].filter(x=>x[1]).length} / ${g[1].length}</span></div><div class="list">${g[1].map((x,b)=>`<button class="item" role="checkbox" aria-checked="${!!x[1]}" data-act="pk" data-a="${a}" data-b="${b}"><span class="tickbox">${ic('check')}</span><span class="txt grow">${esc(x[0])}</span></button>`).join('')}</div>`).join('')}
+ <form class="newitem" id="newitem"><input class="field" name="v" maxlength="30" placeholder="还要带什么？" aria-label="新物品"><button class="btn" type="submit">添加</button></form>`;
+}
+
+const R={home,plan,book,money,pack};
+const TABS=[['home','首页','home'],['plan','行程','map'],['book','预订','ticket'],['money','记账','wallet'],['pack','行李','suitcase']];
+let tab='home';
+/* 顶上的光：行程跟着当天的画走，其余是雪天的灰蓝；时钟后面那条同色 */
+function light(){
+ const s=document.documentElement.style;
+ tab==='plan'?s.setProperty('--glow',GLOW[DAYS[day].art]):s.removeProperty('--glow');
+ const y=$('#'+tab).scrollTop,first=tab==='home';
+ s.setProperty('--top',y>(first?330:140)?'var(--ground)':first?'#23262d':'color-mix(in oklab,var(--glow) 36%,var(--ground))');
+ $('meta[name=theme-color]').content=getComputedStyle($('.strip')).backgroundColor;
+}
+function go(t){
+ tab=t;R[t]();
+ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===t));light();
+ $('nav').innerHTML=TABS.map(x=>`<button data-act="tab" data-t="${x[0]}" ${x[0]===t?'aria-current="page"':''}>${ic(x[2]+(x[0]===t?'-on':''))}${x[1]}</button>`).join('');
+}
+document.querySelectorAll('.screen').forEach(s=>s.addEventListener('scroll',light,{passive:true}));
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',light);
+let tm;const toast=s=>{const el=$('#toast');el.textContent=s;el.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>el.classList.remove('on'),1600)};
+const sheet=$('.sheet');let opener;
+function open(title,html){opener=document.activeElement;sheet.innerHTML=`<div class="grab"><h2>${title}</h2><button class="x" data-act="close" aria-label="关闭">${ic('close')}</button></div>${html}`;sheet.scrollTop=0;$('#app').classList.add('open');setInert(true);setTimeout(()=>$('.x',sheet).focus({preventScroll:true}),60)}
+function close(){$('#app').classList.remove('open');setInert(false);if(opener&&opener.isConnected)opener.focus({preventScroll:true})}
+function setInert(v){$('main').inert=v;$('nav').inert=v}
+const kv=(l,c='')=>`<div class="kv ${c}">${l.map(v=>`<div><span class="s">${v[0]}</span><b>${v[1]}</b></div>`).join('')}</div>`;
+let draft;
+function exForm(){
+ const who=(act,on)=>`<div class="who">${M.map((m,i)=>`<button type="button" data-act="${act}" data-i="${i}" aria-pressed="${on(i)}">${av(i)}${name(i)}<span class="mark">${ic('check')}</span></button>`).join('')}</div>`;
+ open('记一笔',`<form id="exform" novalidate>
+ <label class="s lab" for="ex-t" style="margin-top:0">花在哪</label><input class="field" id="ex-t" name="t" maxlength="20" placeholder="比如：抹茶午饭">
+ <label class="s lab" for="ex-c">多少钱（元）</label><input class="field amount" id="ex-c" name="c" inputmode="decimal" placeholder="0.00">
+ <div class="s lab">谁付的</div>${who('payer',i=>i===draft.p)}
+ <div class="s lab">谁一起分</div>${who('with',i=>draft.w.has(i))}
+ <div class="err" role="alert"></div><button class="btn wide" type="submit">记下来</button></form>`);
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const a=b.dataset.act,i=+b.dataset.i;
+ if(a==='tab'){close();go(b.dataset.t)}
+ else if(a==='day'){day=i;sel=0;go('plan');$('#plan').scrollTop=0;$(`#plan [data-act=day][data-i="${i}"]`).focus({preventScroll:true})}
+ else if(a==='stop'){sel=i;plan();$(`#st${i} .main`).focus({preventScroll:true})}
+ else if(a==='pin'){sel=near(e,i);plan();$(`#st${sel} .main`).focus({preventScroll:true});$('#st'+sel).scrollIntoView({block:'center',behavior:'smooth'})}
+ else if(a==='done'){const k=day+'-'+i;S.done[k]=!S.done[k];save();plan();$(`#plan [data-act=done][data-i="${i}"]`).focus({preventScroll:true});if(S.done[k])toast('打卡成功：'+DAYS[day].s[i][1])}
+ else if(a==='filter'){filter=b.dataset.f;book();$(`#book [data-f="${filter}"]`).focus({preventScroll:true})}
+ else if(a==='bk'){const x=BK[i];open(x.t,`<div class="tick"><div class="paper"><div class="conf"><span class="s">确认号</span><span class="code">${x.code}</span><button class="btn" data-act="copy" data-c="${x.code}">复制确认号</button></div><div class="tear">${kv(x.kv)}</div></div></div><button class="btn soft wide" data-act="close">好的</button>`)}
+ else if(a==='copy'){const c=b.dataset.c,fail=()=>toast('请长按确认号复制');navigator.clipboard?navigator.clipboard.writeText(c).then(()=>toast('已复制 '+c),fail):fail()}
+ else if(a==='paid'){const k=b.dataset.k;S.paid[k]=!S.paid[k];save();money();$(`#money [data-k="${k}"]`).focus({preventScroll:true})}
+ else if(a==='addex'){draft={p:0,w:new Set([0,1,2,3])};exForm()}
+ else if(a==='payer'||a==='with'){
+  if(a==='payer')draft.p=i;else draft.w.has(i)?draft.w.delete(i):draft.w.add(i);
+  b.parentNode.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',a==='payer'?j===draft.p:draft.w.has(j)))}
+ else if(a==='exd'){const x=S.ex[i];open(esc(x.t),`${kv([['金额',yuan(x.c)],['付款人',name(x.p)],['一起分',x.w.map(name).join('、')],['日期',x.d]],'group')}<button class="btn wide danger" data-act="delex" data-i="${i}">删除这笔</button>`)}
+ else if(a==='delex'){if(b.dataset.sure){S.ex.splice(i,1);save();close();money();toast('已删除')}else{b.dataset.sure=1;b.textContent='再点一次确认删除'}}
+ else if(a==='pk'){const x=S.pk[+b.dataset.a][1][+b.dataset.b];x[1]=x[1]?0:1;save();pack();$(`#pack [data-a="${b.dataset.a}"][data-b="${b.dataset.b}"]`).focus({preventScroll:true})}
+ else if(a==='close')close();
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target;
+ if(f.id==='newitem'){const v=f.elements.v.value.trim();if(!v){f.elements.v.focus();return}
+  let g=S.pk.find(x=>x[0]==='其他');if(!g)S.pk.push(g=['其他',[]]);g[1].push([v,0]);save();pack();toast('已加到“其他”')}
+ if(f.id==='exform'){const t=f.elements.t.value.trim(),raw=f.elements.c.value.trim().replace(/[,，¥\s]/g,''),c=Math.round(Number(raw)*100);
+  const msg=!t?'写一下花在哪了':!(c>0&&c<1e10)?'填一个大于 0 的金额':!draft.w.size?'至少选一个一起分的人':'';
+  if(msg){$('.err',f).textContent=msg;return}
+  S.ex.push({t,p:draft.p,c,w:[...draft.w].sort(),d:'12月25日'});save();close();money();toast('记好了')}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')close();
+ const p=e.target.closest&&e.target.closest('.pin');if(p&&(e.key==='Enter'||e.key===' '))p.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+});
+go('home');
+</script>
+</body>
+</html>

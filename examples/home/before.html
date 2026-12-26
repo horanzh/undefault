@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070A12">
+<title>归家</title>
+<style>
+:root{--bg:#070A12;--line:rgba(255,255,255,.08);--txt:#EAF0FF;--mute:#7D89A8;--a:#5EE7FF;--b:#8B7BFF;--ok:#4CF0B0;--warn:#FF8A7A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 700px at 50% -10%,#16213d 0%,#070A12 60%),#070A12;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;display:flex;justify-content:center;align-items:center}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.app{position:relative;width:min(100vw,390px);height:100vh;height:100dvh;max-height:844px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.ambient{position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px 200px at 88% 6%,rgba(94,231,255,.16),transparent 70%),radial-gradient(240px 220px at 0% 45%,rgba(139,123,255,.14),transparent 70%)}
+.view{position:relative;flex:1;overflow-y:auto;padding:58px 20px 124px;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.sub{font-size:13px;color:var(--mute);letter-spacing:.02em}
+h1{margin:4px 0 0;font-size:34px;font-weight:700;letter-spacing:-.02em}
+.h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:4px 0 14px}
+.sec{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;margin:26px 0 12px;color:#C9D3EE}
+.sec small{font-size:12px;color:var(--mute);font-weight:500}
+.card{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;color:#06101c;font-weight:700;flex:none}
+.hero{background:linear-gradient(150deg,rgba(94,231,255,.16),rgba(139,123,255,.10) 55%,rgba(255,255,255,.02))}
+.orb{position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:conic-gradient(from 200deg,var(--a),var(--b),transparent 70%);opacity:.35;filter:blur(2px)}
+.num{font-size:64px;font-weight:200;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.num span{font-size:26px;vertical-align:top;margin-left:2px;color:var(--mute)}
+.meta{color:#A9B6D6;font-size:14px;margin-top:10px}
+.chips{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.chip{font-size:12px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#C5D0EA}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tile{padding:16px;border-radius:20px;cursor:pointer;text-align:left}
+.tile .k{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.tile .v{font-size:22px;font-weight:600;margin-top:10px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:12px;color:var(--mute);font-weight:500;margin-left:4px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.scene{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:13px;transition:transform .15s,background .3s,border-color .3s}
+.scene:active{transform:scale(.94)}
+.scene .ic{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;color:#06101c;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.scene.hot{background:rgba(94,231,255,.12);border-color:rgba(94,231,255,.45)}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:left;width:100%;cursor:pointer}
+.row .ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--mute);flex:none}
+.row.on .ic{background:linear-gradient(135deg,rgba(94,231,255,.25),rgba(139,123,255,.25));color:var(--a);box-shadow:0 0 18px rgba(94,231,255,.2)}
+.row .t{flex:1;min-width:0}
+.row .n{font-size:15px;font-weight:600}
+.row .s{font-size:12px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .chev{color:var(--mute)}
+.empty{color:var(--mute);font-size:13px;padding:18px;text-align:center;border:1px dashed var(--line);border-radius:20px}
+.sw{width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.12);position:relative;flex:none;transition:background .25s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .25s}
+.sw.on{background:linear-gradient(90deg,var(--a),var(--b))}
+.sw.on::after{transform:translateX(20px)}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.room{text-align:left;padding:16px;border-radius:22px;min-height:124px;display:flex;flex-direction:column;justify-content:space-between;background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:pointer}
+.room.on{border-color:rgba(94,231,255,.35);background:linear-gradient(160deg,rgba(94,231,255,.12),rgba(139,123,255,.06))}
+.room .n{font-size:18px;font-weight:600}
+.room .s{font-size:12px;color:var(--mute);margin-top:6px}
+.back{display:flex;align-items:center;gap:4px;color:var(--a);font-size:15px;margin:0 0 10px -4px;cursor:pointer}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--b))}
+.tabbar{position:absolute;left:12px;right:12px;bottom:14px;height:66px;border-radius:26px;background:rgba(14,20,36,.74);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;box-shadow:0 18px 40px rgba(0,0,0,.45);z-index:5}
+.tb{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mute);width:64px;padding:6px 0;transition:color .2s}
+.tb.on{color:var(--a)}
+.tb.on svg{filter:drop-shadow(0 0 6px rgba(94,231,255,.7))}
+.toast{position:absolute;top:56px;left:50%;transform:translate(-50%,-10px);opacity:0;padding:10px 16px;border-radius:99px;background:rgba(20,28,48,.92);border:1px solid rgba(94,231,255,.35);font-size:13px;transition:opacity .3s,transform .3s;pointer-events:none;z-index:20;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.mask{position:absolute;inset:0;background:rgba(2,4,10,.55);z-index:10;animation:fade .2s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:linear-gradient(180deg,#131C33,#0A0F1D);border-radius:30px 30px 0 0;padding:12px 20px 34px;border-top:1px solid rgba(255,255,255,.1);z-index:11;animation:up .3s cubic-bezier(.2,.8,.2,1);scrollbar-width:none}
+.grab{width:40px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);margin:0 auto 14px}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sh-h{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.sh-h .t{flex:1;min-width:0}
+.sh-h .n{font-size:20px;font-weight:700}
+.sh-h .s{font-size:13px;color:var(--mute);margin-top:3px}
+.sh-h .ic{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(94,231,255,.25),rgba(139,123,255,.25));color:var(--a);flex:none}
+.dial{text-align:center;margin:8px 0 20px}
+.dial .big{font-size:84px;font-weight:200;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.dial .big span{font-size:28px;color:var(--mute);vertical-align:top}
+.dial .lab{color:var(--mute);font-size:13px;margin-top:8px}
+.ctrl{display:flex;justify-content:center;gap:40px;align-items:center;margin-bottom:24px}
+.pm{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:34px;font-weight:300;display:grid;place-items:center}
+.pm:active{transform:scale(.92)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 18px}
+.seg button{padding:11px 0;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:14px;color:#B8C3DE}
+.seg button.on{background:linear-gradient(135deg,rgba(94,231,255,.22),rgba(139,123,255,.22));border-color:rgba(94,231,255,.5);color:#fff}
+.lbl{font-size:13px;color:var(--mute);margin:14px 0 10px}
+.colors{display:flex;gap:10px;justify-content:space-between}
+.cdot{width:44px;height:44px;border-radius:50%;border:2px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.cdot.on{border-color:#fff;box-shadow:0 0 16px rgba(255,255,255,.5)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:9px;outline:none;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(94,231,255,.18),0 2px 8px rgba(0,0,0,.4)}
+input[type=text],input[type=time],select{width:100%;padding:14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:15px;outline:none;margin-bottom:6px;color-scheme:dark}
+.btn{width:100%;padding:16px;border-radius:18px;background:linear-gradient(90deg,var(--a),var(--b));color:#06101c;font-weight:700;font-size:16px;margin-top:14px}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid var(--line)}
+.lockorb{width:132px;height:132px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line);box-shadow:0 0 40px var(--glow,rgba(76,240,176,.25))}
+.prof{display:flex;align-items:center;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.stats div{text-align:center;padding:12px 0;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;color:var(--mute)}
+.fav{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#06101c;flex:none}
+.pill{font-size:12px;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:rgba(76,240,176,.12);color:var(--ok)}
+.pill.out{background:rgba(255,255,255,.06);color:var(--mute)}
+.unread{width:8px;height:8px;border-radius:50%;background:var(--a);box-shadow:0 0 8px var(--a);flex:none}
+.ibox{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--a);flex:none}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="ambient"></div>
+  <main class="view" id="view"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+  <div class="toast" id="toast"></div>
+  <div id="sheet"></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ICON = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  auto:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  snow:'<path d="M12 2v20M3.5 7l17 10M3.5 17l17-10"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  unlock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.6"/>',
+  tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',
+  curtain:'<path d="M3 4h18M5 4c0 6 1 10 2 16M19 4c0 6-1 10-2 16M9 4c0 5 1 9 1 16M15 4c0 5-1 9-1 16"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  air:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7"/>',
+  drop:'<path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>',
+  back:'<path d="M15 6l-6 6 6 6"/>'
+};
+const icon = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[n] || ''}</svg>`;
+
+const TABS = [{k:'home',n:'首页',i:'home'},{k:'rooms',n:'房间',i:'grid'},{k:'auto',n:'自动化',i:'auto'},{k:'energy',n:'用电',i:'bolt'},{k:'me',n:'我的',i:'user'}];
+const ROOMS = ['客厅','主卧','次卧','厨房','玄关'];
+const SCENES = [
+  {k:'home', n:'回家', i:'home', g:'linear-gradient(135deg,#5EE7FF,#4CF0B0)'},
+  {k:'away', n:'离家', i:'out',  g:'linear-gradient(135deg,#8B7BFF,#5EE7FF)'},
+  {k:'sleep',n:'睡觉', i:'moon', g:'linear-gradient(135deg,#7C8BFF,#B68CFF)'},
+  {k:'movie',n:'看电影',i:'film',g:'linear-gradient(135deg,#FFB36B,#FF7AB6)'}
+];
+const COLORS = [['暖光','#FFB36B'],['日光','#FFF4E0'],['冷光','#CFE6FF'],['梦幻紫','#B68CFF'],['清新绿','#4CF0B0'],['粉','#FF7AB6']];
+const MODES = ['制冷','制热','除湿','送风','睡眠','自动'];
+const WD = ['一','二','三','四','五','六','日'];
+const DAILY = [6.8,5.9,7.4,6.1,7.9,9.6,8.7];
+const ENERGY = [
+  {n:'客厅空调',v:16.8,c:'#5EE7FF'},{n:'主卧空调',v:9.4,c:'#8B7BFF'},{n:'热水器',v:7.9,c:'#FFB36B'},
+  {n:'冰箱',v:6.2,c:'#4CF0B0'},{n:'客厅主灯',v:3.1,c:'#FFB36B'},{n:'电视',v:2.8,c:'#FF7AB6'},
+  {n:'次卧空调',v:2.4,c:'#B68CFF'},{n:'其他',v:3.8,c:'#7D89A8'}
+];
+
+const S = {
+  tab:'home', room:null, sheet:null, sc:null, resetScroll:false,
+  sn:{temp:24.5, hum:48, aqi:32},
+  devices:[
+    {id:'l1', name:'客厅主灯', room:'客厅', type:'light', on:true, bri:70, color:'#FFB36B', w:42},
+    {id:'l2', name:'落地灯', room:'客厅', type:'light', on:true, bri:40, color:'#FFF4E0', w:18},
+    {id:'ac1',name:'空调', room:'客厅', type:'ac', on:true, temp:26, mode:'制冷', w:1400},
+    {id:'tv', name:'电视', room:'客厅', type:'switch', on:false, w:120},
+    {id:'curt',name:'窗帘', room:'客厅', type:'switch', on:false, w:20},
+    {id:'l3', name:'卧室灯', room:'主卧', type:'light', on:false, bri:60, color:'#CFE6FF', w:30},
+    {id:'ac2',name:'空调', room:'主卧', type:'ac', on:false, temp:26, mode:'睡眠', w:900},
+    {id:'l4', name:'次卧灯', room:'次卧', type:'light', on:true, bri:55, color:'#B68CFF', w:30},
+    {id:'ac3',name:'空调', room:'次卧', type:'ac', on:false, temp:27, mode:'除湿', w:900},
+    {id:'l5', name:'厨房吊灯', room:'厨房', type:'light', on:false, bri:80, color:'#FFF4E0', w:40},
+    {id:'lamp',name:'玄关灯', room:'玄关', type:'light', on:false, bri:50, color:'#FFF4E0', w:12},
+    {id:'lk', name:'前门锁', room:'玄关', type:'lock', locked:false, w:5}
+  ],
+  autos:[
+    {id:'a1',name:'傍晚点亮客厅',trig:'每天 18:30',act:'客厅主灯 亮度 60%',on:true,ic:'bulb'},
+    {id:'a2',name:'睡前检查',trig:'每天 23:00',act:'关闭全部灯 · 上锁',on:true,ic:'moon'},
+    {id:'a3',name:'离家安防',trig:'离家时',act:'关闭空调 · 上锁 · 关窗帘',on:true,ic:'out'},
+    {id:'a4',name:'太热降温',trig:'室内温度高于 28°C',act:'空调 制冷 24°',on:false,ic:'snow'},
+    {id:'a5',name:'门没锁提醒',trig:'门锁未锁超过 10 分钟',act:'发送通知给我',on:true,ic:'lock'}
+  ],
+  members:[
+    {n:'陈默',r:'管理员',s:'在家',c:'linear-gradient(135deg,#5EE7FF,#8B7BFF)',out:false},
+    {n:'林溪',r:'成员',s:'外出 · 3.2 km',c:'linear-gradient(135deg,#B68CFF,#FF7AB6)',out:true},
+    {n:'小北',r:'儿童账号',s:'在家',c:'linear-gradient(135deg,#FFB36B,#4CF0B0)',out:false}
+  ],
+  msgs:[
+    {k:'lock',t:'18:42',ti:'前门已解锁',b:'林溪 使用指纹解锁前门',u:true},
+    {k:'air',t:'16:05',ti:'空气质量良好',b:'PM2.5 18 μg/m³，无需开启净化',u:false},
+    {k:'bolt',t:'11:20',ti:'本周用电报告已生成',b:'较上周下降 8%，空调是主要用电',u:true},
+    {k:'auto',t:'昨天',ti:'客厅灯已自动关闭',b:'由「睡前检查」在 23:10 执行',u:false}
+  ]
+};
+
+const dev = id => S.devices.find(d => d.id === id);
+const isOn = d => d.type === 'lock' ? d.locked : d.on;
+const dIcon = d => d.type === 'light' ? 'bulb' : d.type === 'ac' ? 'snow' : d.type === 'lock' ? (d.locked ? 'lock' : 'unlock') : (d.id === 'tv' ? 'tv' : 'curtain');
+const rangeBg = p => `linear-gradient(90deg,#5EE7FF 0 ${p}%,rgba(255,255,255,.12) ${p}%)`;
+
+let toastT = 0;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 1600);
+}
+
+function rowDev(d){
+  const on = isOn(d);
+  const sub = d.type === 'light' ? `${d.room} · ${on ? '亮度 ' + d.bri + '%' : '已关闭'}`
+    : d.type === 'ac' ? `${d.room} · ${on ? d.temp + '° ' + d.mode : '已关闭'}`
+    : d.type === 'lock' ? `${d.room} · ${d.locked ? '已上锁' : '未上锁'}`
+    : `${d.room} · ${on ? '开启' : '关闭'}`;
+  const ctl = d.type === 'lock'
+    ? `<span class="chev">${icon('chev', 18)}</span>`
+    : `<button class="sw ${on ? 'on' : ''}" data-act="toggle" data-id="${d.id}" aria-label="开关"></button>`;
+  return `<div class="row ${on ? 'on' : ''}" data-act="open" data-id="${d.id}"><div class="ic">${icon(dIcon(d), 20)}</div><div class="t"><div class="n">${esc(d.name)}</div><div class="s">${sub}</div></div>${ctl}</div>`;
+}
+
+/* ---------- Views ---------- */
+function vHome(){
+  const lights = S.devices.filter(d => d.type === 'light');
+  const on = lights.filter(d => d.on);
+  const lk = S.devices.find(d => d.type === 'lock');
+  const h = new Date().getHours();
+  const g = h < 11 ? '早上好' : h < 18 ? '下午好' : '晚上好';
+  const date = new Date().toLocaleDateString('zh-CN', {month:'long', day:'numeric', weekday:'long'});
+  const active = S.devices.filter(d => d.type !== 'lock' && isOn(d));
+  return `
+  <header class="hd"><div><div class="sub">${date}</div><h1>${g}</h1></div><div class="avatar">陈</div></header>
+  <section class="card hero"><div class="orb"></div>
+    <div class="num">${S.sn.temp.toFixed(1)}<span>°C</span></div>
+    <div class="meta">室内温度 · 舒适 · 湿度 ${S.sn.hum}%</div>
+    <div class="chips">
+      <span class="chip">空气 优 · AQI ${S.sn.aqi}</span>
+      <span class="chip">${on.length} 盏灯亮着</span>
+      <span class="chip">${lk.locked ? '门已锁好' : '前门未锁'}</span>
+    </div>
+  </section>
+  <div class="grid2">
+    <div class="card tile"><div class="k">${icon('air', 16)}空气质量</div><div class="v">优<small>PM2.5 18</small></div><div style="margin-top:12px"><span class="dot"></span></div></div>
+    <div class="card tile"><div class="k">${icon('drop', 16)}湿度</div><div class="v">${S.sn.hum}<small>%</small></div><div class="bar"><i style="width:${S.sn.hum}%"></i></div></div>
+    <div class="card tile"><div class="k">${icon('bulb', 16)}灯光</div><div class="v">${on.length}<small>/ ${lights.length} 盏</small></div></div>
+    <div class="card tile" data-act="open" data-id="${lk.id}"><div class="k">${icon(lk.locked ? 'lock' : 'unlock', 16)}门锁</div><div class="v" style="color:${lk.locked ? 'var(--ok)' : 'var(--warn)'};font-size:19px">${lk.locked ? '已上锁' : '未上锁'}</div></div>
+  </div>
+  <div class="sec">一键场景 <small>点一下即执行</small></div>
+  <div class="scenes">${SCENES.map(s => `
+    <button class="scene ${S.sc === s.k ? 'hot' : ''}" data-act="scene" data-v="${s.k}">
+      <span class="ic" style="background:${s.g}">${icon(s.i, 22)}</span>${s.n}
+    </button>`).join('')}
+  </div>
+  <div class="sec">正在开启 <small>${active.length} 项</small></div>
+  <div class="list">${active.length ? active.map(rowDev).join('') : '<div class="empty">家里现在没有开启的设备</div>'}</div>`;
+}
+
+function vRooms(){
+  if (S.room) {
+    const list = S.devices.filter(d => d.room === S.room);
+    return `
+    <div class="back" data-act="back">${icon('back', 18)}房间</div>
+    <header class="hd" style="margin-bottom:12px"><div><div class="sub">${list.length} 台设备</div><h1>${esc(S.room)}</h1></div></header>
+    <div class="list">${list.map(rowDev).join('')}</div>`;
+  }
+  return `
+  <header class="hd"><div><div class="sub">${ROOMS.length} 个空间</div><h1>房间</h1></div></header>
+  <div class="rooms">${ROOMS.map(r => {
+    const ds = S.devices.filter(d => d.room === r);
+    const n = ds.filter(isOn).length;
+    return `<button class="room ${n ? 'on' : ''}" data-act="room" data-v="${r}">
+      <div style="display:flex;justify-content:space-between;width:100%"><span class="ic" style="color:${n ? 'var(--a)' : 'var(--mute)'}">${icon(r === '厨房' ? 'drop' : r === '玄关' ? 'lock' : 'home', 22)}</span></div>
+      <div><div class="n">${r}</div><div class="s">${ds.length} 台设备 · ${n} 项开启</div></div>
+    </button>`;
+  }).join('')}</div>`;
+}
+
+function vAuto(){
+  const running = S.autos.filter(a => a.on).length;
+  return `
+  <header class="hd"><div><div class="sub">${running} 条正在运行</div><h1>自动化</h1></div></header>
+  <div class="list">${S.autos.map(a => `
+    <div class="row ${a.on ? 'on' : ''}" style="align-items:flex-start">
+      <div class="ic">${icon(a.ic, 20)}</div>
+      <div class="t">
+        <div class="n">${esc(a.name)}</div>
+        <div class="s" style="white-space:normal;margin-top:6px;color:#A9B6D6">${esc(a.trig)}</div>
+        <div class="s" style="white-space:normal">→ ${esc(a.act)}</div>
+      </div>
+      <button class="sw ${a.on ? 'on' : ''}" data-act="autotog" data-id="${a.id}" aria-label="开关"></button>
+    </div>`).join('')}
+  </div>
+  <button class="btn ghost" data-act="newauto" style="display:flex;align-items:center;justify-content:center;gap:8px">${icon('plus', 18)}新建自动化</button>
+  <p class="sub" style="margin-top:14px;line-height:1.6">例如「每天 23:00 关灯并上锁」「离家时关闭空调」。</p>`;
+}
+
+function vEnergy(){
+  const total = DAILY.reduce((a, b) => a + b, 0);
+  const max = Math.max(...DAILY);
+  const maxDay = DAILY.indexOf(max);
+  const eMax = Math.max(...ENERGY.map(e => e.v));
+  const top = ENERGY.reduce((a, b) => b.v > a.v ? b : a);
+  const bars = DAILY.map((v, i) => {
+    const h = Math.round(v / 10 * 118), x = 12 + i * 46, y = 140 - h, hi = i === maxDay;
+    return `<rect x="${x}" y="${y}" width="28" height="${h}" rx="9" fill="${hi ? 'url(#gb)' : 'rgba(125,137,168,.26)'}"/>
+      <text x="${x + 14}" y="${y - 7}" text-anchor="middle" fill="${hi ? '#EAF0FF' : '#7D89A8'}" font-size="11">${v}</text>
+      <text x="${x + 14}" y="162" text-anchor="middle" fill="#7D89A8" font-size="11">周${WD[i]}</text>`;
+  }).join('');
+  return `
+  <header class="hd"><div><div class="sub">12.21 – 12.27</div><h1>用电</h1></div></header>
+  <section class="card hero">
+    <div class="orb"></div>
+    <div class="meta" style="margin:0 0 6px">本周用电</div>
+    <div class="num">${total.toFixed(1)}<span>kWh</span></div>
+    <div class="meta">较上周少用 8% · 约 ${Math.round(total * 0.6)} 元</div>
+  </section>
+  <div class="sec">每日用电 <small>周${WD[maxDay]}最高</small></div>
+  <div class="card" style="padding:14px 6px 8px">
+    <svg viewBox="0 0 330 170" width="100%" role="img" aria-label="每日用电柱状图">
+      <defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5EE7FF"/><stop offset="1" stop-color="#8B7BFF" stop-opacity=".45"/></linearGradient></defs>
+      <line x1="0" y1="140" x2="330" y2="140" stroke="rgba(255,255,255,.08)"/>
+      ${bars}
+    </svg>
+  </div>
+  <div class="sec">设备用电排行 <small>本周 kWh</small></div>
+  <div class="list">${ENERGY.slice().sort((a, b) => b.v - a.v).map((e, i) => `
+    <div class="row" style="cursor:default">
+      <div class="ic" style="color:${e.c};font-weight:700;font-size:14px">${i + 1}</div>
+      <div class="t">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="n">${e.n}</span><span style="font-variant-numeric:tabular-nums;font-size:14px">${e.v.toFixed(1)} <span style="color:var(--mute);font-size:12px">kWh</span></span></div>
+        <div class="bar"><i style="width:${(e.v / eMax * 100).toFixed(1)}%;background:${e.c}"></i></div>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="card" style="margin-top:16px;display:flex;gap:12px;align-items:flex-start">
+    <div class="ibox">${icon('bolt', 18)}</div>
+    <div style="font-size:14px;line-height:1.6;color:#C9D3EE"><b style="color:#fff">${esc(top.n)}</b>最费电，占本周 ${(top.v / total * 100).toFixed(0)}%。把它的目标温度从 26° 调到 27°，每周约省 1.5 度电。</div>
+  </div>`;
+}
+
+function vMe(){
+  return `
+  <header class="hd"><div><div class="sub">家庭中心</div><h1>我的</h1></div></header>
+  <section class="card">
+    <div class="prof">
+      <div class="avatar" style="width:58px;height:58px;font-size:22px">陈</div>
+      <div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:700">陈默的家</div><div class="sub" style="margin-top:4px">管理员 · 归家 家庭版</div></div>
+    </div>
+    <div class="stats">
+      <div><b>${S.devices.length}</b><span>设备</span></div>
+      <div><b>${ROOMS.length}</b><span>房间</span></div>
+      <div><b>${S.members.length}</b><span>成员</span></div>
+    </div>
+  </section>
+  <div class="sec">家庭成员 <small>${S.members.length} 人</small></div>
+  <div class="list">${S.members.map(m => `
+    <div class="row" style="cursor:default">
+      <div class="fav" style="background:${m.c}">${esc(m.n.slice(0, 1))}</div>
+      <div class="t"><div class="n">${esc(m.n)}</div><div class="s">${esc(m.r)}</div></div>
+      <span class="pill ${m.out ? 'out' : 'ok'}">${esc(m.s)}</span>
+    </div>`).join('')}
+  </div>
+  <div class="sec">消息 <small>${S.msgs.filter(m => m.u).length} 条未读</small></div>
+  <div class="list">${S.msgs.map(m => `
+    <div class="row" style="cursor:default;align-items:flex-start">
+      <div class="ic" style="${m.u ? 'color:var(--a)' : ''}">${icon(m.k === 'bolt' ? 'bolt' : m.k === 'auto' ? 'auto' : m.k, 20)}</div>
+      <div class="t"><div class="n" style="font-size:14px">${esc(m.ti)}</div><div class="s" style="white-space:normal;margin-top:4px">${esc(m.b)}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none"><span class="sub" style="font-size:11px">${m.t}</span>${m.u ? '<span class="unread"></span>' : ''}</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+/* ---------- Sheets ---------- */
+function sheetDevice(d){
+  if (d.type === 'light') return `
+    <div class="sh-h"><div class="ic">${icon('bulb', 22)}</div>
+      <div class="t"><div class="n">${esc(d.name)}</div><div class="s">${d.room} · ${d.on ? '已开启' : '已关闭'}</div></div>
+      <button class="sw ${d.on ? 'on' : ''}" data-act="toggle" data-id="${d.id}" aria-label="开关"></button></div>
+    <div class="dial"><div class="big"><span id="briNum" style="font-size:inherit;color:inherit;vertical-align:baseline">${d.bri}</span><span>%</span></div><div class="lab">亮度</div></div>
+    <input type="range" min="1" max="100" value="${d.bri}" data-role="bri" data-id="${d.id}" style="background:${rangeBg(d.bri)}">
+    <div class="lbl">颜色</div>
+    <div class="colors">${COLORS.map(c => `<button class="cdot ${d.color === c[1] ? 'on' : ''}" style="background:${c[1]};color:${c[1]}" data-act="color" data-id="${d.id}" data-c="${c[1]}" aria-label="${c[0]}"></button>`).join('')}</div>
+    <div class="lbl">功率 ${d.w} W</div>`;
+  if (d.type === 'ac') return `
+    <div class="sh-h"><div class="ic">${icon('snow', 22)}</div>
+      <div class="t"><div class="n">${esc(d.name)}</div><div class="s">${d.room} · ${d.on ? d.mode : '已关闭'}</div></div>
+      <button class="sw ${d.on ? 'on' : ''}" data-act="toggle" data-id="${d.id}" aria-label="开关"></button></div>
+    <div class="dial"><div class="big">${d.temp}<span>°C</span></div><div class="lab">目标温度 · 室温 ${S.sn.temp.toFixed(1)}°</div></div>
+    <div class="ctrl">
+      <button class="pm" data-act="temp" data-id="${d.id}" data-d="-1" aria-label="降温">−</button>
+      <button class="pm" data-act="temp" data-id="${d.id}" data-d="1" aria-label="升温">+</button>
+    </div>
+    <div class="lbl">模式</div>
+    <div class="seg">${MODES.map(m => `<button class="${d.mode === m ? 'on' : ''}" data-act="mode" data-id="${d.id}" data-m="${m}">${m}</button>`).join('')}</div>`;
+  if (d.type === 'lock') return `
+    <div class="sh-h"><div class="ic">${icon(d.locked ? 'lock' : 'unlock', 22)}</div>
+      <div class="t"><div class="n">${esc(d.name)}</div><div class="s">${d.room}</div></div></div>
+    <div class="dial"><div class="lockorb" style="--glow:${d.locked ? 'rgba(76,240,176,.3)' : 'rgba(255,138,122,.3)'};color:${d.locked ? 'var(--ok)' : 'var(--warn)'}">${icon(d.locked ? 'lock' : 'unlock', 52)}</div>
+      <div class="lab" style="font-size:18px;color:var(--txt);margin-top:18px">${d.locked ? '已上锁' : '未上锁'}</div></div>
+    <button class="btn ${d.locked ? 'ghost' : ''}" data-act="lock" data-id="${d.id}">${d.locked ? '解锁' : '一键上锁'}</button>`;
+  return `
+    <div class="sh-h"><div class="ic">${icon(dIcon(d), 22)}</div>
+      <div class="t"><div class="n">${esc(d.name)}</div><div class="s">${d.room} · ${d.on ? '开启' : '关闭'}</div></div>
+      <button class="sw ${d.on ? 'on' : ''}" data-act="toggle" data-id="${d.id}" aria-label="开关"></button></div>
+    <div class="lbl">功率 ${d.w} W</div>`;
+}
+
+function sheetNewAuto(){
+  return `
+  <div class="h2">新建自动化</div>
+  <div class="lbl">名称</div>
+  <input type="text" id="an" placeholder="例如：晚上十点关灯" maxlength="12">
+  <div class="lbl">触发条件</div>
+  <select id="at"><option>每天定时</option><option>日落时</option><option>离家时</option><option>室内温度高于</option><option>有人回家</option></select>
+  <div class="lbl">执行时间（仅定时）</div>
+  <input type="time" id="atm" value="22:00">
+  <div class="lbl">执行动作</div>
+  <select id="aa"><option>关闭全部灯</option><option>打开客厅灯</option><option>空调制冷 24°</option><option>上锁</option><option>发送通知</option></select>
+  <button class="btn" data-act="saveauto">保存</button>`;
+}
+
+function renderSheet(){
+  const r = $('#sheet');
+  if (!S.sheet) { r.innerHTML = ''; return; }
+  let body;
+  if (S.sheet.type === 'newauto') body = sheetNewAuto();
+  else body = sheetDevice(dev(S.sheet.id));
+  r.innerHTML = `<div class="mask" data-act="close"></div><div class="sheet"><div class="grab"></div>${body}</div>`;
+}
+
+/* ---------- Scenes ---------- */
+function runScene(k){
+  const each = f => S.devices.forEach(f);
+  const R = {
+    home: () => each(d => {
+      if (d.type === 'light' && d.room === '客厅') { d.on = true; d.bri = 70; }
+      if (d.id === 'ac1') { d.on = true; d.temp = 25; d.mode = '制冷'; }
+      if (d.type === 'lock') d.locked = false;
+      if (d.id === 'curt') d.on = false;
+    }),
+    away: () => each(d => {
+      if (d.type === 'lock') d.locked = true;
+      else if (d.type === 'light' || d.type === 'ac') d.on = false;
+      else if (d.id === 'tv') d.on = false;
+      else if (d.id === 'curt') d.on = true;
+    }),
+    sleep: () => each(d => {
+      if (d.type === 'lock') d.locked = true;
+      else if (d.id === 'ac2') { d.on = true; d.temp = 26; d.mode = '睡眠'; }
+      else if (d.type === 'light' || d.type === 'ac') d.on = false;
+      else if (d.id === 'tv') d.on = false;
+      else if (d.id === 'curt') d.on = true;
+    }),
+    movie: () => each(d => {
+      if (d.type === 'light') { d.on = d.room === '客厅'; if (d.on) d.bri = 10; }
+      if (d.id === 'tv') d.on = true;
+      if (d.id === 'curt') d.on = true;
+    })
+  };
+  R[k]();
+  S.sc = k;
+  clearTimeout(runScene.t);
+  runScene.t = setTimeout(() => { S.sc = null; if (S.tab === 'home') render(); }, 2200);
+  toast(`已执行「${SCENES.find(s => s.k === k).n}」`);
+  render();
+}
+
+/* ---------- Render ---------- */
+function render(){
+  document.querySelectorAll('.tb').forEach(b => b.classList.toggle('on', b.dataset.v === S.tab));
+  const view = $('#view');
+  const y = view.scrollTop;
+  const html = {home: vHome, rooms: vRooms, auto: vAuto, energy: vEnergy, me: vMe}[S.tab]();
+  view.innerHTML = html;
+  view.scrollTop = S.resetScroll ? 0 : y;
+  S.resetScroll = false;
+  renderSheet();
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  switch (a) {
+    case 'tab': S.tab = el.dataset.v; S.room = null; S.resetScroll = true; render(); break;
+    case 'room': S.room = el.dataset.v; S.resetScroll = true; render(); break;
+    case 'back': S.room = null; render(); break;
+    case 'scene': runScene(el.dataset.v); break;
+    case 'toggle': {
+      const d = dev(id);
+      if (d.type === 'lock') d.locked = !d.locked; else d.on = !d.on;
+      if (d.on && d.type === 'light' && d.bri < 5) d.bri = 50;
+      render(); break;
+    }
+    case 'open': S.sheet = {id}; renderSheet(); break;
+    case 'close': S.sheet = null; renderSheet(); break;
+    case 'color': { const d = dev(id); d.color = el.dataset.c; d.on = true; render(); break; }
+    case 'temp': { const d = dev(id); d.temp = Math.min(30, Math.max(16, d.temp + Number(el.dataset.d))); d.on = true; render(); break; }
+    case 'mode': { const d = dev(id); d.mode = el.dataset.m; d.on = true; render(); break; }
+    case 'lock': { const d = dev(id); d.locked = !d.locked; toast(d.locked ? '门已上锁' : '门已解锁'); render(); break; }
+    case 'autotog': { const x = S.autos.find(v => v.id === id); x.on = !x.on; render(); break; }
+    case 'newauto': S.sheet = {type: 'newauto'}; renderSheet(); break;
+    case 'saveauto': {
+      const name = $('#an').value.trim() || '新自动化';
+      const t = $('#at').value, tm = $('#atm').value, act = $('#aa').value;
+      const trig = t === '每天定时' ? `每天 ${tm}` : t === '室内温度高于' ? '室内温度高于 28°C' : t;
+      S.autos.unshift({id: 'a' + Date.now(), name, trig, act, on: true, ic: 'auto'});
+      S.sheet = null;
+      toast(`已新建「${name}」`);
+      render(); break;
+    }
+  }
+});
+
+document.addEventListener('input', e => {
+  if (e.target.dataset.role !== 'bri') return;
+  const d = dev(e.target.dataset.id);
+  d.bri = Number(e.target.value);
+  if (!d.on) d.on = true;
+  e.target.style.background = rangeBg(d.bri);
+  const n = $('#briNum'); if (n) n.textContent = d.bri;
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.role === 'bri') render();
+});
+
+/* ---------- Init ---------- */
+$('#tabbar').innerHTML = TABS.map(t => `<button class="tb" data-act="tab" data-v="${t.k}">${icon(t.i, 22)}<span>${t.n}</span></button>`).join('');
+render();
+</script>
+</body>
+</html>

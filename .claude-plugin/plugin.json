@@ -1,0 +1,20 @@
+{
+  "name": "undefault",
+  "version": "1.0.0",
+  "description": "Takes the AI look out of an interface, keeps all of its content, and locks the result so your coding agent does not bring the defaults back.",
+  "author": {
+    "name": "horanzh",
+    "url": "https://github.com/horanzh"
+  },
+  "homepage": "https://github.com/horanzh/undefault",
+  "repository": "https://github.com/horanzh/undefault",
+  "license": "MIT",
+  "keywords": [
+    "design",
+    "ui",
+    "redesign",
+    "anti-slop",
+    "design-system",
+    "mobile"
+  ]
+}

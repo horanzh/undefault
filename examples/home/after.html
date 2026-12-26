@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14233a">
+<title>归家</title>
+<style>
+/* 默认深色。要浅色时在 <html> 上加 data-theme="light"。 */
+:root{
+  --ground:#0b1017; --ink:#f4f2ed; --ink-2:#b1ada6;
+  --accent:#ffb36b; --on-accent:#23160a; --switch:#d98d4b;            /* 暖光：只表示“开着”和主按钮 */
+  --bad:#ff917d;                                    /* 只表示需要处理 */
+  --card:rgb(255 255 255/.075); --fill:rgb(255 255 255/.08); --fill-2:rgb(255 255 255/.16); --line:rgb(255 255 255/.1);
+  --lift:inset 0 .5px 0 rgb(255 255 255/.18),inset 0 0 0 .5px rgb(255 255 255/.05);
+  --float:inset 0 .5px 0 rgb(255 255 255/.24),inset 0 0 0 .5px rgb(255 255 255/.08),0 14px 34px rgb(0 0 0/.5);
+  --glass:rgb(32 40 51/.86); --sheet:#18202b; --thumb:rgb(255 255 255/.2); --track:rgb(255 255 255/.2); --scrim:rgb(4 7 11/.62); --shade:#04070b 62%;
+  --desk:#06090d;
+  /* 首页的房子 */
+  --sky-1:#14233a; --sky-2:#2c4a6c; --sky-3:#8097aa; --far:#182636;
+  --wall-1:#202c3a; --wall-2:#131b25; --slab:#0e151e; --edge:rgb(214 230 245/.3); --glass-1:#2b4058; --glass-2:#141e2a; --wood:#33271f;
+  --r:22px;
+  --face:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  --ground:#f2f4f6; --ink:#171b21; --ink-2:#505964;
+  --accent:#d8751a; --on-accent:#1f1206; --switch:#d8751a; --bad:#bf3a22;
+  --card:#fff; --fill:rgb(20 30 44/.055); --fill-2:rgb(20 30 44/.1); --line:rgb(20 30 44/.09);
+  --lift:0 0 0 .5px rgb(20 30 44/.08),0 1px 2px rgb(20 30 44/.04),0 10px 28px -6px rgb(20 30 44/.08);
+  --float:0 0 0 .5px rgb(20 30 44/.08),0 2px 6px rgb(20 30 44/.05),0 14px 34px -4px rgb(20 30 44/.18);
+  --glass:rgb(255 255 255/.86); --sheet:#fff; --thumb:#fff; --track:rgb(20 30 44/.2); --scrim:rgb(14 20 28/.36); --shade:#0e141c 36%;
+  --desk:#dfe4e9;
+  --sky-1:#c6d7e5; --sky-2:#d3e0ea; --sky-3:#f3ebdf; --far:#b4c3cd;
+  --wall-1:#f3f0ea; --wall-2:#d9d6d0; --slab:#c3c2bf; --edge:rgb(255 255 255/.9); --glass-1:#8ea6b9; --glass-2:#6a8093; --wood:#8d6a4f;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--ground);color:var(--ink);font:400 16px/1.4 var(--face);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;border:0;background:none;padding:0;border-radius:0;appearance:none;-webkit-appearance:none}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.i{width:22px;height:22px;flex:none;display:block}
+
+/* ---------- 外框 ---------- */
+/* iPhone 的 Safari 用这一条给时钟后面上色：要不透明、盖在内容上面；向下淡出，所以看不见它 */
+.strip{position:fixed;inset:0 0 auto;height:12px;z-index:1;pointer-events:none;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);--at:var(--top,var(--sky-1));background-color:var(--at);transition:background-color .25s}
+.down .strip{--at:var(--ground)}
+body:has(.layer.show) .strip{background-color:color-mix(in srgb,var(--at),var(--shade))}
+.app{position:relative;isolation:isolate;background:var(--ground);min-height:100dvh;overflow-x:clip}
+.view{position:relative;container-type:inline-size;padding:0 20px calc(116px + env(safe-area-inset-bottom))}
+.under{position:fixed;inset:auto 0 0;height:104px;z-index:19;pointer-events:none;background:linear-gradient(transparent,var(--ground) 80%)}
+@media (min-width:500px){.app{max-width:430px;margin:0 auto}.strip{display:none}}
+@media (min-width:500px) and (min-height:600px){
+  body{background:var(--desk);min-height:100dvh;display:grid;place-items:center}
+  .app{width:430px;height:min(100dvh - 40px,900px);min-height:0;overflow:hidden;border-radius:44px;transform:translateZ(0);box-shadow:0 0 0 1px var(--line),0 30px 80px rgb(0 0 0/.35)}
+  .view{height:100%;overflow-y:auto;scrollbar-width:none}
+  .view::-webkit-scrollbar{display:none}
+}
+
+/* ---------- 字：60 主数字，22 标题和数值，16 名称和正文，13 说明，11 标签栏 ---------- */
+h1,.v{font-size:22px;font-weight:600;line-height:1.25}
+h2,.t{font-size:16px;font-weight:500;line-height:1.35}
+h2,.btn{font-weight:600}
+.s{font-size:13px;line-height:1.45;color:var(--ink-2)}
+.facts{display:flex;flex-wrap:wrap;gap:0 10px}
+.num{font-size:60px;font-weight:500;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.num small{font-size:.4em;font-weight:500;letter-spacing:0;color:var(--ink-2);margin-left:.16em}
+.end,.v,.bars{font-variant-numeric:tabular-nums}
+
+.top{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding-top:max(12px,env(safe-area-inset-top));margin-bottom:18px;box-sizing:content-box}
+.top h1{white-space:nowrap}
+.top .s{flex:1;padding-top:5px}
+.sky+.sky{-webkit-mask-image:linear-gradient(transparent,#000 48px);mask-image:linear-gradient(transparent,#000 48px)}
+.sky{position:absolute;inset:0 0 auto;height:230px;z-index:-1;pointer-events:none;background:linear-gradient(var(--top,var(--sky-1)),transparent)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:26px 0 10px}
+
+/* ---------- 首页：房子 ---------- */
+.house{--w:calc(100cqw + 40px);position:relative;height:calc(var(--w)*.8)}
+.house .top{margin-bottom:0}
+.house>svg{position:absolute;top:0;left:-20px;width:var(--w);height:calc(var(--w)*.8);z-index:-1;display:block;overflow:visible}
+.house .num{position:relative;font-size:calc(var(--w)*.154);margin-top:calc(var(--w)*.024)}
+.house .num small,.house .feel,.house .top .s{color:inherit}
+.house .feel{position:relative;margin-top:calc(var(--w)*.014)}
+.beam{transition:opacity .7s ease-out}
+.stat{position:relative;display:grid;grid-template-columns:1fr 1fr;row-gap:18px;padding:16px 0}
+.cell{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:end;padding:0 16px;text-align:left}
+.cell .k,.cell .v{grid-column:1}
+.cell .k{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.cell .k .i{width:17px;height:17px}
+.cell .v{margin-top:3px;white-space:nowrap}
+.cell .v small{font-size:13px;font-weight:400;color:var(--ink-2);margin-left:4px}
+.cell .side{grid-row:1/3;grid-column:2;text-align:right;white-space:nowrap}
+.cell .bar{width:46px;margin-bottom:11px}
+.cell>.i{grid-row:1/3;grid-column:2;width:16px;height:16px;color:var(--ink-2);margin-bottom:6px}
+.cell.bad .v,.cell.bad .k .i{color:var(--bad)}
+button.cell::before{content:"";position:absolute;inset:-9px 0;border-radius:16px}
+button.cell:active::before{background:var(--fill)}
+.good{display:inline-block;width:8px;height:8px;border-radius:50%;background:#6fd3a0;margin-left:7px;vertical-align:.12em}
+.scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.scene{height:84px;border-radius:20px;background:var(--card);box-shadow:var(--lift);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:500;transition:background-color .3s,color .3s,scale .15s}
+.scene .i{width:26px;height:26px}
+.scene:active{scale:.96}
+.scene.hot{background:var(--accent);color:var(--on-accent)}
+
+/* ---------- 一组一张卡，里面是行 ---------- */
+.group{background:var(--card);border-radius:var(--r);box-shadow:var(--lift)}
+.row{position:relative;display:flex;align-items:center;gap:12px;min-height:66px;padding:12px 16px}
+.row+.row::before{content:"";position:absolute;top:0;right:16px;left:var(--in,68px);height:1px;background:var(--line);transform:scaleY(.5)}
+.row .main{flex:1;min-width:0;text-align:left}
+.row .main>*{display:flex}
+.row .main .t{display:block}
+.open::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
+.open:active::after{background:var(--fill)}
+.open:focus-visible{outline:0}.open:focus-visible::after{outline:2px solid var(--accent);outline-offset:-3px}
+.row .chev{width:18px;height:18px;color:var(--ink-2)}
+.row .switch,.row .end{position:relative;z-index:1}
+.tile{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--fill);color:var(--ink-2)}
+.tile.lit{background:color-mix(in oklab,var(--c) calc(58% + var(--p,100)*.42%),#3a3632);color:#1d1916;box-shadow:inset 0 .5px 0 rgb(255 255 255/.5),inset 0 0 0 .5px rgb(0 0 0/.1)}
+.empty{color:var(--ink-2);font-size:13px;padding:26px 18px;text-align:center}
+.switch{width:50px;height:30px;border-radius:99px;background:var(--track);position:relative;flex:none;transition:background-color .2s}
+.switch::before{content:"";position:absolute;inset:-7px -6px}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgb(0 0 0/.08),0 2px 5px rgb(0 0 0/.25);transition:translate .22s cubic-bezier(.3,.9,.4,1)}
+.switch[aria-checked=true]{background:var(--switch)}
+.switch[aria-checked=true]::after{translate:20px 0}
+.bar{height:5px;border-radius:9px;background:var(--fill-2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--ink-2)}
+
+/* ---------- 房间：开着灯的房间是亮的 ---------- */
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.room{position:relative;overflow:hidden;isolation:isolate;height:138px;padding:16px;border-radius:var(--r);background:var(--card);box-shadow:var(--lift);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left}
+.room:first-child{grid-column:1/-1;height:176px}
+.room .light{position:absolute;inset:0;z-index:-1;border-radius:inherit}
+.room .i{width:26px;height:26px;color:var(--ink-2)}
+.room.lit .i{color:var(--ink)}
+.room:active{background:var(--fill-2)}
+.room.lit .s{color:color-mix(in oklab,var(--ink) 82%,transparent)}
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-left:-6px;padding-right:12px;font-size:16px;position:relative}
+.backline+div .top{padding-top:0}
+.lamplit .top .s{color:inherit}
+.sky:has(+.sky),.sky+.sky{height:180px}
+.backline{padding-top:max(6px,env(safe-area-inset-top))}
+
+/* ---------- 自动化：条件连到动作 ---------- */
+.rule{align-items:flex-start;padding:16px}
+.rule .t{min-height:30px;display:flex!important;align-items:center}
+.flow{position:relative;display:grid!important;gap:7px;margin-right:-62px;padding:4px 0 2px 18px;font-size:13px;line-height:1.45}
+.flow span{position:relative;color:var(--ink-2)}
+.flow span+span{color:var(--ink)}
+.flow span::before{content:"";position:absolute;left:-18px;top:5px;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink-2)}
+.flow span+span::before{background:var(--accent);box-shadow:none}
+.flow::before{content:"";position:absolute;left:4px;top:19px;bottom:18px;width:1px;background:var(--ink-2);opacity:.6}
+.rule.off .t,.rule.off .flow span{color:var(--ink-2)}
+.rule.off .flow span+span::before{background:var(--ink-2)}
+.btn{width:100%;height:50px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--on-accent);transition:scale .15s}
+.btn:active{scale:.98}
+.btn.soft{background:var(--fill);color:var(--ink)}
+.btn .i{width:20px;height:20px}
+
+/* ---------- 用电 ---------- */
+.week{margin-top:2px}
+.week .s{margin-top:8px}
+.bars{display:flex;justify-content:space-between;gap:6px;height:208px;padding:14px 14px 12px}
+.bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px}
+.bars i{width:30px;max-width:100%;border-radius:10px 10px 4px 4px;background:var(--fill-2)}
+.bars .hi{color:var(--ink);font-weight:600}
+.bars .hi i{background:linear-gradient(var(--accent),color-mix(in oklab,var(--accent) 58%,var(--ground)))}
+.rank{--in:88px;padding-left:14px;gap:10px;min-height:62px}
+.rank>.s{width:12px;text-align:center}
+.rank .bar{margin-top:8px}
+.rank .main>.line{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rank .main>.bar{display:block}
+.rank:first-child .bar i{background:var(--accent)}
+.tip{display:flex;gap:12px;padding:16px;margin-top:12px;line-height:1.6;color:var(--ink-2)}
+.tip b{font-weight:600;color:var(--ink)}
+
+/* ---------- 我的 ---------- */
+.face{--c:#8fcfe8;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:16px;font-weight:600;color:#14202a;background:linear-gradient(color-mix(in oklab,var(--c) 80%,#fff),var(--c))}
+.face.out{background:color-mix(in oklab,var(--c) 20%,var(--ground));color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
+.home{padding:18px 16px 16px}
+.prof{display:flex;align-items:center;gap:14px}
+.prof .face{width:58px;height:58px;font-size:22px}
+.prof .s{margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;text-align:center}
+.stats span{display:block}
+.people{display:grid;grid-template-columns:repeat(3,1fr);padding:18px 4px 16px;text-align:center}
+.people>div{display:grid;justify-items:center}
+.people .face{width:56px;height:56px;font-size:22px;margin-bottom:10px}
+.people .in{color:var(--ink)}
+.people .s+.s{margin-top:6px}
+.msg{align-items:flex-start;padding-block:14px}
+.msg .main .s{margin-top:3px;text-wrap:balance}
+.msg.read .t{color:var(--ink-2)}
+.msg .end{display:grid;justify-items:end;gap:9px}
+.unread{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+/* ---------- 标签栏 ---------- */
+.tabs{position:fixed;left:50%;translate:-50% 0;bottom:max(14px,env(safe-area-inset-bottom));z-index:20;display:flex;gap:2px;padding:4px;border-radius:99px;width:min(100% - 40px,390px);background:var(--glass);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);box-shadow:var(--float)}
+.tabs button{flex:1;min-width:0;height:54px;border-radius:99px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.2;font-weight:500;color:var(--ink-2)}
+.tabs .i{width:24px;height:24px}
+.tabs .solid,.tabs [aria-current] .thin{display:none}
+.tabs [aria-current] .solid{display:block}
+.tabs [aria-current]{background:var(--fill-2);color:var(--ink)}
+
+/* ---------- 提示和面板 ---------- */
+.toast{position:fixed;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px);left:50%;translate:-50% 8px;opacity:0;z-index:40;height:44px;padding:0 20px;border-radius:99px;display:flex;align-items:center;font-size:13px;font-weight:500;white-space:nowrap;pointer-events:none;background:var(--ink);color:var(--ground);box-shadow:0 10px 30px rgb(0 0 0/.35);transition:opacity .25s,translate .25s}
+.toast.show{opacity:1;translate:-50% 0}
+.layer.show~.toast{top:max(14px,env(safe-area-inset-top));bottom:auto}   /* 面板打开时，底部是按钮，提示改到上面 */
+html:has(.layer.show){overflow:hidden}
+.scrim{position:fixed;inset:0;z-index:30;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.sheet{position:fixed;z-index:31;left:50%;bottom:0;width:100%;max-width:440px;max-height:88%;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;translate:-50% 102%;visibility:hidden;transition:translate .32s cubic-bezier(.2,.9,.3,1),visibility .32s;background:var(--sheet);border-radius:32px 32px 0 0;padding:0 20px calc(26px + env(safe-area-inset-bottom));box-shadow:inset 0 .5px 0 var(--line),0 -12px 40px rgb(0 0 0/.2);outline:0}
+.layer.show .scrim{opacity:1;visibility:visible}
+.layer.show .sheet{translate:-50% 0;visibility:visible;transition:translate .32s cubic-bezier(.2,.9,.3,1)}
+.grab{display:block;width:80px;height:44px;margin:-10px auto -4px;position:relative}
+.grab::before{content:"";position:absolute;left:21px;top:19px;width:38px;height:5px;border-radius:9px;background:var(--fill-2)}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.head .main{flex:1;min-width:0}
+.head .tile{width:44px;height:44px;border-radius:14px}
+.lead{text-align:center;margin-bottom:22px}
+.lead .s{margin-top:8px}
+.range{display:block;width:100%;height:60px;cursor:pointer;border-radius:20px;background:linear-gradient(var(--c),var(--c)) left/calc(var(--v)*1%) 100% no-repeat,var(--fill-2)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:26px;border-radius:9px;background:rgb(29 25 22/.55);translate:-10px 0}
+.range::-moz-range-thumb{width:4px;height:26px;border:0;border-radius:9px;background:rgb(29 25 22/.55);translate:-10px 0}
+.lbl{margin:20px 0 10px}
+.colors{display:flex;justify-content:space-between}
+.colors button{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgb(0 0 0/.25)}
+.colors [aria-pressed=true]{box-shadow:0 0 0 3px var(--sheet),0 0 0 5px var(--ink)}
+.power{margin-top:20px;text-align:center}
+.dial{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 12px 0}
+.dial button{width:64px;height:64px;border-radius:50%;background:var(--fill-2);display:grid;place-items:center;flex:none}
+.dial button:active{scale:.94}
+.dial .i{width:26px;height:26px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:20px;background:var(--fill)}
+.modes button{height:44px;border-radius:16px;color:var(--ink-2)}
+.modes [aria-pressed=true]{background:var(--thumb);color:var(--ink);font-weight:500;box-shadow:0 0 0 .5px rgb(0 0 0/.06),0 2px 6px rgb(0 0 0/.14)}
+.bolted{text-align:center;padding:10px 0 28px}
+.bolted .i{width:84px;height:84px;margin:0 auto 14px}
+.bolted.bad .i{color:var(--bad)}
+.sheet h2{font-size:22px;line-height:1.25;margin:2px 0 14px}
+.form{background:var(--fill);border-radius:var(--r);margin-bottom:18px}
+.field{position:relative;display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px}
+.field+.field::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--line);transform:scaleY(.5)}
+.field>span:first-child{flex:none;color:var(--ink-2)}
+.field input[type=text],.field select{flex:1;min-width:0;height:54px;text-align:right;text-align-last:right;text-overflow:ellipsis}
+.field select{margin-right:-26px;padding-right:26px;cursor:pointer}
+.field option{color:#171b21;background:#fff}
+.field input::placeholder{color:var(--ink-2);opacity:1}
+.field .i{width:16px;height:16px;color:var(--ink-2);pointer-events:none}
+.field .when{flex:1;text-align:right}
+.field input[type=time]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.field input[type=time]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
+.field:focus-within{outline:2px solid var(--accent);outline-offset:-2px;border-radius:var(--r)}
+.field :focus-visible{outline:0}
+.field.off{opacity:.4}
+
+@container (max-width:310px){.cell{padding:0 12px;column-gap:4px}.cell .k .i{display:none}.cell .bar{width:36px}.rank{gap:8px}}
+@media (prefers-reduced-transparency:reduce){.tabs{background:var(--sheet);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="strip"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="home" viewBox="0 0 24 24"><path d="M4 11.2a2.4 2.4 0 0 1 .9-1.9l5.6-4.4a2.4 2.4 0 0 1 3 0l5.6 4.4a2.4 2.4 0 0 1 .9 1.9v6.4a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 17.600ZM9.4 16.200h5.200" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="home-on" viewBox="0 0 24 24"><path d="M4 11.2a2.4 2.4 0 0 1 .9-1.9l5.6-4.4a2.4 2.4 0 0 1 3 0l5.6 4.4a2.4 2.4 0 0 1 .9 1.9v6.4a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 17.600ZM9.6 17.1A0.9 0.9 0 0 1 9.6 15.3L14.4 15.3A0.9 0.9 0 0 1 14.4 17.1Z" fill="currentColor" fill-rule="evenodd"/><path d="M4 11.2a2.4 2.4 0 0 1 .9-1.9l5.6-4.4a2.4 2.4 0 0 1 3 0l5.6 4.4a2.4 2.4 0 0 1 .9 1.9v6.4a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 17.600Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M6 4h2.6a2 2 0 0 1 2 2v2.6a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.6a2 2 0 0 1 2 -2ZM15.4 4h2.6a2 2 0 0 1 2 2v2.6a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.6a2 2 0 0 1 2 -2ZM6 13.4h2.6a2 2 0 0 1 2 2v2.6a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.6a2 2 0 0 1 2 -2ZM15.4 13.4h2.6a2 2 0 0 1 2 2v2.6a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.6a2 2 0 0 1 2 -2Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="grid-on" viewBox="0 0 24 24"><path d="M6 4h2.6a2 2 0 0 1 2 2v2.6a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.6a2 2 0 0 1 2 -2ZM15.4 4h2.6a2 2 0 0 1 2 2v2.6a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.6a2 2 0 0 1 2 -2ZM6 13.4h2.6a2 2 0 0 1 2 2v2.6a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.6a2 2 0 0 1 2 -2ZM15.4 13.4h2.6a2 2 0 0 1 2 2v2.6a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.6a2 2 0 0 1 2 -2Z" fill="currentColor" fill-rule="evenodd"/><path d="M6 4h2.6a2 2 0 0 1 2 2v2.6a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.6a2 2 0 0 1 2 -2ZM15.4 4h2.6a2 2 0 0 1 2 2v2.6a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.6a2 2 0 0 1 2 -2ZM6 13.4h2.6a2 2 0 0 1 2 2v2.6a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.6a2 2 0 0 1 2 -2ZM15.4 13.4h2.6a2 2 0 0 1 2 2v2.6a2 2 0 0 1 -2 2h-2.6a2 2 0 0 1 -2 -2v-2.6a2 2 0 0 1 2 -2Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><path d="M3.6 12a8.4 8.4 0 1 0 16.8 0a8.4 8.4 0 1 0 -16.8 0ZM12 7.300v5l3.300 2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="clock-on" viewBox="0 0 24 24"><path d="M3.6 12a8.4 8.4 0 1 0 16.8 0a8.4 8.4 0 1 0 -16.8 0ZM11.100 7.300a.9.9 0 0 1 1.800 0v4.500l2.900 1.700a.9.9 0 0 1-.9 1.560l-3.350-2a.9.9 0 0 1-.45-.78Z" fill="currentColor" fill-rule="evenodd"/><path d="M3.6 12a8.4 8.4 0 1 0 16.8 0a8.4 8.4 0 1 0 -16.8 0Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13.200 3.400 5.700 12.900a.5.5 0 0 0 .4.800h5l-.7 6.600c-.1.500.6.800.9.400l7.200-9.700a.5.5 0 0 0-.4-.8h-4.800l.8-6.400c.1-.5-.6-.8-.9-.4Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="bolt-on" viewBox="0 0 24 24"><path d="M13.200 3.400 5.700 12.900a.5.5 0 0 0 .4.800h5l-.7 6.600c-.1.500.6.800.9.400l7.200-9.700a.5.5 0 0 0-.4-.8h-4.800l.8-6.400c.1-.5-.6-.8-.9-.4Z" fill="currentColor" fill-rule="evenodd"/><path d="M13.200 3.400 5.700 12.900a.5.5 0 0 0 .4.800h5l-.7 6.600c-.1.500.6.800.9.400l7.200-9.700a.5.5 0 0 0-.4-.8h-4.800l.8-6.400c.1-.5-.6-.8-.9-.4Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><path d="M8.3 8.2a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0 -7.4 0ZM4.900 19.700c.7-3.600 3.500-5.500 7.100-5.500s6.400 1.900 7.100 5.500" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="user-on" viewBox="0 0 24 24"><path d="M8.3 8.2a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0 -7.4 0ZM5.200 19.600c.6-3.500 3.300-5.200 6.800-5.200s6.200 1.700 6.800 5.200Z" fill="currentColor" fill-rule="evenodd"/><path d="M8.3 8.2a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0 -7.4 0ZM5.200 19.600c.6-3.500 3.300-5.200 6.800-5.200s6.200 1.700 6.800 5.200Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="bulb-on" viewBox="0 0 24 24"><path d="M12 3.600a6 6 0 0 0-3.700 10.700c.8.700 1.200 1.400 1.200 2.300h5c0-.9.4-1.600 1.200-2.300A6 6 0 0 0 12 3.600Z" fill="currentColor" fill-rule="evenodd"/><path d="M12 3.600a6 6 0 0 0-3.700 10.700c.8.700 1.200 1.400 1.200 2.300h5c0-.9.4-1.600 1.200-2.300A6 6 0 0 0 12 3.600ZM9.900 19.900h4.200" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="lock-on" viewBox="0 0 24 24"><path d="M8 10.2h8a3 3 0 0 1 3 3v4a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-4a3 3 0 0 1 3 -3ZM11.1 14.3A0.9 0.9 0 0 1 12.9 14.3L12.9 16.1A0.9 0.9 0 0 1 11.1 16.1Z" fill="currentColor" fill-rule="evenodd"/><path d="M8 10.2h8a3 3 0 0 1 3 3v4a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-4a3 3 0 0 1 3 -3ZM8.200 10.200V7.600a3.800 3.800 0 0 1 7.600 0v2.600" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="unlock-on" viewBox="0 0 24 24"><path d="M8 10.2h8a3 3 0 0 1 3 3v4a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-4a3 3 0 0 1 3 -3ZM11.1 14.3A0.9 0.9 0 0 1 12.9 14.3L12.9 16.1A0.9 0.9 0 0 1 11.1 16.1Z" fill="currentColor" fill-rule="evenodd"/><path d="M8 10.2h8a3 3 0 0 1 3 3v4a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3v-4a3 3 0 0 1 3 -3ZM8.200 10.200V7.200a3.800 3.800 0 0 1 7.300-1.500" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="tv-on" viewBox="0 0 24 24"><path d="M6 5h12a2.6 2.6 0 0 1 2.6 2.6v6.4a2.6 2.6 0 0 1 -2.6 2.6h-12a2.6 2.6 0 0 1 -2.6 -2.6v-6.4a2.6 2.6 0 0 1 2.6 -2.6Z" fill="currentColor" fill-rule="evenodd"/><path d="M6 5h12a2.6 2.6 0 0 1 2.6 2.6v6.4a2.6 2.6 0 0 1 -2.6 2.6h-12a2.6 2.6 0 0 1 -2.6 -2.6v-6.4a2.6 2.6 0 0 1 2.6 -2.6ZM8.500 20h7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="moon-on" viewBox="0 0 24 24"><path d="M19.900 14.300A8.200 8.200 0 1 1 9.700 4.100a6.700 6.700 0 0 0 10.200 10.200Z" fill="currentColor" fill-rule="evenodd"/><path d="M19.900 14.300A8.200 8.200 0 1 1 9.700 4.100a6.700 6.700 0 0 0 10.200 10.200Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="door-on" viewBox="0 0 24 24"><path d="M6.200 5.700a1.900 1.900 0 0 1 1.900-1.900h7.800a1.900 1.900 0 0 1 1.900 1.900v14.500H6.200ZM13.6 12.2a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M6.200 5.700a1.900 1.900 0 0 1 1.900-1.900h7.800a1.900 1.900 0 0 1 1.900 1.900v14.500H6.200ZM3.800 20.200h16.400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="sofa-on" viewBox="0 0 24 24"><path d="M4.300 11.200a1.900 1.900 0 0 1 3.700.6v2.200h8v-2.200a1.900 1.900 0 0 1 3.700-.6c.3.300.4.800.4 1.200v3.200a2 2 0 0 1-2 2H5.900a2 2 0 0 1-2-2v-3.200c0-.4.1-.9.4-1.200Z" fill="currentColor" fill-rule="evenodd"/><path d="M4.300 11.200a1.900 1.900 0 0 1 3.700.6v2.200h8v-2.200a1.900 1.900 0 0 1 3.700-.6c.3.300.4.800.4 1.200v3.200a2 2 0 0 1-2 2H5.900a2 2 0 0 1-2-2v-3.200c0-.4.1-.9.4-1.200ZM6 9V8.400A3 3 0 0 1 9 5.400h6a3 3 0 0 1 3 3V9M6.500 17.600v1.700M17.500 17.600v1.700" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="bed-on" viewBox="0 0 24 24"><path d="M11.200 10.100h6.200a3 3 0 0 1 3 3v2.700h-9.200ZM5.6 11.7a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M11.200 10.100h6.200a3 3 0 0 1 3 3v2.700h-9.200ZM5.6 11.7a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0ZM3.600 18.800V6.200M3.600 15.800h16.800v3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="pot-on" viewBox="0 0 24 24"><path d="M5.200 10.200h13.600v5.800a3.600 3.600 0 0 1-3.600 3.600H8.800A3.600 3.600 0 0 1 5.200 16Z" fill="currentColor" fill-rule="evenodd"/><path d="M5.200 10.200h13.600v5.800a3.600 3.600 0 0 1-3.600 3.600H8.800A3.600 3.600 0 0 1 5.200 16ZM3.200 12.200h2M18.800 12.200h2M9.300 7.200c-.8-1 .8-1.700 0-2.800M12.300 7.200c-.8-1 .8-1.700 0-2.800M15.300 7.200c-.8-1 .8-1.700 0-2.800" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="wind" viewBox="0 0 24 24"><path d="M3.500 9.200h9.300a2.600 2.600 0 1 0-2.500-3.300M3.500 13h14a2.700 2.700 0 1 1-2.600 3.500M3.500 16.800h6.600a2.100 2.100 0 1 1-2 2.700" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="drop-on" viewBox="0 0 24 24"><path d="M12 3.700c3.600 3.900 5.900 7 5.900 10.200a5.900 5.900 0 0 1-11.800 0C6.100 10.700 8.400 7.600 12 3.700ZM9.200 13.500a.85.85 0 0 1 .85.850 2.100 2.100 0 0 0 2.100 2.100.85.850 0 0 1 0 1.700 3.800 3.800 0 0 1-3.800-3.800.85.850 0 0 1 .85-.85Z" fill="currentColor" fill-rule="evenodd"/><path d="M12 3.700c3.600 3.900 5.900 7 5.900 10.200a5.900 5.900 0 0 1-11.800 0C6.100 10.700 8.400 7.600 12 3.700Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M9.500 5.800l6.200 6.200-6.200 6.200" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M14.500 5.800 8.300 12l6.200 6.200" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="updown" viewBox="0 0 24 24"><path d="M8 9.700l4-4 4 4M8 14.300l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="thermo-on" viewBox="0 0 24 24"><path d="M9.300 6.300a2.700 2.700 0 0 1 5.400 0v7.400a4.300 4.300 0 1 1-5.400 0ZM11.25 8.8A0.75 0.75 0 0 1 12.75 8.8L12.75 15A0.75 0.75 0 0 1 11.25 15ZM10.5 16.9a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M9.300 6.300a2.700 2.700 0 0 1 5.400 0v7.400a4.300 4.300 0 1 1-5.400 0Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="fridge-on" viewBox="0 0 24 24"><path d="M8.7 3.6h6.6a2.7 2.7 0 0 1 2.7 2.7v11.4a2.7 2.7 0 0 1 -2.7 2.7h-6.6a2.7 2.7 0 0 1 -2.7 -2.7v-11.4a2.7 2.7 0 0 1 2.7 -2.7ZM7 10.55A0.75 0.75 0 0 1 7 9.05L17 9.05A0.75 0.75 0 0 1 17 10.55ZM8.4 6A0.9 0.9 0 0 1 10.2 6L10.2 7A0.9 0.9 0 0 1 8.4 7ZM8.4 13A0.9 0.9 0 0 1 10.2 13L10.2 15.2A0.9 0.9 0 0 1 8.4 15.2Z" fill="currentColor" fill-rule="evenodd"/><path d="M8.7 3.6h6.6a2.7 2.7 0 0 1 2.7 2.7v11.4a2.7 2.7 0 0 1 -2.7 2.7h-6.6a2.7 2.7 0 0 1 -2.7 -2.7v-11.4a2.7 2.7 0 0 1 2.7 -2.7Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="plug-on" viewBox="0 0 24 24"><path d="M6.200 7.600h11.600v3a5.800 5.800 0 0 1-11.600 0Z" fill="currentColor" fill-rule="evenodd"/><path d="M6.200 7.600h11.600v3a5.800 5.800 0 0 1-11.600 0ZM9 3.600v4M15 3.600v4M12 16.400v4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="leave-on" viewBox="0 0 24 24"><path d="M6 4h5.500a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="currentColor"/><path d="M17.200 8.600 20.600 12l-3.400 3.400M16.400 12h4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="film-on" viewBox="0 0 24 24"><path d="M6 4.600h12a2.800 2.800 0 0 1 2.800 2.800v9.200a2.800 2.800 0 0 1-2.800 2.800H6a2.800 2.800 0 0 1-2.800-2.800V7.400A2.800 2.800 0 0 1 6 4.600ZM10 9.300v5.400c0 .6.650.950 1.150.620l4-2.700a.75.75 0 0 0 0-1.240l-4-2.700A.75.75 0 0 0 10 9.300Z" fill="currentColor" fill-rule="evenodd"/></symbol>
+<symbol id="ac-on" viewBox="0 0 24 24"><path d="M5.800 4.800h12.400a2.600 2.600 0 0 1 2.600 2.600v3.800a2.600 2.600 0 0 1-2.600 2.600H5.800a2.600 2.600 0 0 1-2.600-2.600V7.400a2.600 2.600 0 0 1 2.600-2.600ZM7 9.900a.8.800 0 0 0 0 1.600h10a.8.800 0 0 0 0-1.600Z" fill="currentColor" fill-rule="evenodd"/><path d="M7.600 16.800v1.900M12 16.800v3M16.400 16.800v1.900" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+<symbol id="curtain-on" viewBox="0 0 24 24"><path d="M4.800 6h5.700c.1 5.600-1.300 9.800-3.900 13.300a1 1 0 0 1-1.800-.6ZM19.200 6h-5.700c-.1 5.600 1.300 9.800 3.900 13.300a1 1 0 0 0 1.800-.6Z" fill="currentColor"/><path d="M3.400 4.500h17.200" fill="none" stroke="currentColor" stroke-width="1.750" stroke-linecap="round"/></symbol>
+</svg>
+<div class="app" id="app">
+  <main class="view" id="view"></main>
+  <div class="under"></div>
+  <nav class="tabs" id="tabbar" aria-label="主导航"></nav>
+  <div class="layer" id="sheet"><div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon = (n, c = '') => `<svg class="i ${c}" aria-hidden="true"><use href="#${n}"/></svg>`;
+const facts = (...a) => a.map(x => `<span>${x}</span>`).join('');
+
+const TABS = [{k:'home',n:'首页',i:'home'},{k:'rooms',n:'房间',i:'grid'},{k:'auto',n:'自动化',i:'clock'},{k:'energy',n:'用电',i:'bolt'},{k:'me',n:'我的',i:'user'}];
+const ROOMS = ['客厅','主卧','次卧','厨房','玄关'];
+const ROOM_ICON = {客厅:'sofa-on',主卧:'bed-on',次卧:'bed-on',厨房:'pot-on',玄关:'door-on'};
+const SCENES = [
+  {k:'home', n:'回家', i:'home-on'},
+  {k:'away', n:'离家', i:'leave-on'},
+  {k:'sleep',n:'睡觉', i:'moon-on'},
+  {k:'movie',n:'看电影',i:'film-on'}
+];
+const COLORS = [['暖光','#FFB36B'],['日光','#FFF4E0'],['冷光','#CFE6FF'],['梦幻紫','#B68CFF'],['清新绿','#4CF0B0'],['粉','#FF7AB6']];
+const MODES = ['制冷','制热','除湿','送风','睡眠','自动'];
+const WD = ['一','二','三','四','五','六','日'];
+const DAILY = [6.8,5.9,7.4,6.1,7.9,9.6,8.7];
+const ENERGY = [
+  {n:'客厅空调',v:16.8,i:'ac-on'},{n:'主卧空调',v:9.4,i:'ac-on'},{n:'热水器',v:7.9,i:'thermo-on'},
+  {n:'冰箱',v:6.2,i:'fridge-on'},{n:'客厅主灯',v:3.1,i:'bulb-on'},{n:'电视',v:2.8,i:'tv-on'},
+  {n:'次卧空调',v:2.4,i:'ac-on'},{n:'其他',v:3.8,i:'plug-on'}
+];
+
+const S = {
+  tab:'home', room:null, sheet:null, sc:null, resetScroll:false,
+  sn:{temp:24.5, hum:48, aqi:32},
+  devices:[
+    {id:'l1', name:'客厅主灯', room:'客厅', type:'light', on:true, bri:70, color:'#FFB36B', w:42},
+    {id:'l2', name:'落地灯', room:'客厅', type:'light', on:true, bri:40, color:'#FFF4E0', w:18},
+    {id:'ac1',name:'空调', room:'客厅', type:'ac', on:true, temp:26, mode:'制冷', w:1400},
+    {id:'tv', name:'电视', room:'客厅', type:'switch', on:false, w:120},
+    {id:'curt',name:'窗帘', room:'客厅', type:'switch', on:false, w:20},
+    {id:'l3', name:'卧室灯', room:'主卧', type:'light', on:false, bri:60, color:'#CFE6FF', w:30},
+    {id:'ac2',name:'空调', room:'主卧', type:'ac', on:false, temp:26, mode:'睡眠', w:900},
+    {id:'l4', name:'次卧灯', room:'次卧', type:'light', on:true, bri:55, color:'#B68CFF', w:30},
+    {id:'ac3',name:'空调', room:'次卧', type:'ac', on:false, temp:27, mode:'除湿', w:900},
+    {id:'l5', name:'厨房吊灯', room:'厨房', type:'light', on:false, bri:80, color:'#FFF4E0', w:40},
+    {id:'lamp',name:'玄关灯', room:'玄关', type:'light', on:false, bri:50, color:'#FFF4E0', w:12},
+    {id:'lk', name:'前门锁', room:'玄关', type:'lock', locked:false, w:5}
+  ],
+  autos:[
+    {id:'a1',name:'傍晚点亮客厅',trig:'每天 18:30',act:'客厅主灯 亮度 60%',on:true,ic:'bulb-on'},
+    {id:'a2',name:'睡前检查',trig:'每天 23:00',act:'关闭全部灯 · 上锁',on:true,ic:'moon-on'},
+    {id:'a3',name:'离家安防',trig:'离家时',act:'关闭空调 · 上锁 · 关窗帘',on:true,ic:'leave-on'},
+    {id:'a4',name:'太热降温',trig:'室内温度高于 28°C',act:'空调 制冷 24°',on:false,ic:'thermo-on'},
+    {id:'a5',name:'门没锁提醒',trig:'门锁未锁超过 10 分钟',act:'发送通知给我',on:true,ic:'lock-on'}
+  ],
+  members:[
+    {n:'陈默',r:'管理员',s:'在家',c:'#8fcfe8',out:false},
+    {n:'林溪',r:'成员',s:'外出 · 3.2 km',c:'#e9a6c8',out:true},
+    {n:'小北',r:'儿童账号',s:'在家',c:'#a9d69c',out:false}
+  ],
+  msgs:[
+    {k:'unlock-on',t:'18:42',ti:'前门已解锁',b:'林溪 使用指纹解锁前门',u:true},
+    {k:'wind',t:'16:05',ti:'空气质量良好',b:'PM2.5 18 μg/m³，无需开启净化',u:false},
+    {k:'bolt-on',t:'11:20',ti:'本周用电报告已生成',b:'较上周下降 8%，空调是主要用电',u:true},
+    {k:'clock-on',t:'昨天',ti:'客厅灯已自动关闭',b:'由「睡前检查」在 23:10 执行',u:false}
+  ]
+};
+
+const dev = id => S.devices.find(d => d.id === id);
+const isOn = d => d.type === 'lock' ? d.locked : d.on;
+const dIcon = d => d.type === 'light' ? 'bulb-on' : d.type === 'ac' ? 'ac-on' : d.type === 'lock' ? (d.locked ? 'lock-on' : 'unlock-on') : (d.id === 'tv' ? 'tv-on' : 'curtain-on');
+const AIR = {制冷:'#8cc9f5', 制热:'#ff9d63'};
+/* 图标底色就是设备此刻给出的颜色：灯的光色和亮度、空调的冷暖 */
+const tile = d => {
+  const lit = d.type !== 'lock' && d.on;
+  const c = d.type === 'light' ? d.color : d.type === 'ac' ? AIR[d.mode] || '#c3d3df' : '#dfe3e6';
+  return `<div class="tile ${lit ? 'lit' : ''}" ${lit ? `style="--c:${c};--p:${d.type === 'light' ? d.bri : 100}"` : ''}>${icon(dIcon(d))}</div>`;
+};
+const sw = (on, act, id, name) => `<button class="switch" role="switch" aria-checked="${on}" data-act="${act}" data-id="${id}" aria-label="${esc(name)} 开关"></button>`;
+
+let toastT = 0;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 1600);
+}
+
+function rowDev(d, inRoom){
+  const on = isOn(d);
+  const sub = d.type === 'light' ? (on ? '亮度 ' + d.bri + '%' : '已关闭')
+    : d.type === 'ac' ? (on ? d.temp + '° ' + d.mode : '已关闭')
+    : d.type === 'lock' ? (d.locked ? '已上锁' : '未上锁')
+    : (on ? '开启' : '关闭');
+  const ctl = d.type === 'lock' ? icon('right', 'chev') : sw(d.on, 'toggle', d.id, d.name);
+  return `<div class="row">${tile(d)}<button class="main open" data-act="open" data-id="${d.id}"><span class="t">${esc(d.name)}</span><span class="s facts">${inRoom === true ? facts(sub) : facts(d.room, sub)}</span></button>${ctl}</div>`;
+}
+
+/* ---------- 房子 ----------
+   五扇窗是五个房间，六盏灯按各自的颜色和亮度亮着。只读 S.devices，不带任何自己的数据。 */
+const PANE = {客厅:[50,222,164,74], 主卧:[232,134,64,50], 次卧:[314,134,60,50], 厨房:[302,224,72,42], 玄关:[272,224,13,72]};
+const LAMP = {l1:[104,238,120], l2:[190,256,52], l3:[264,146,56], l4:[344,146,54], l5:[338,236,58], lamp:[278,230,50]};
+const bulb = d => `color-mix(in oklab,${d.color} 34%,#fff)`;
+const glow = d => d.on ? .3 + .7 * d.bri / 100 : 0;
+const seen = {};
+function house(){
+  const lights = S.devices.filter(d => d.type === 'light');
+  const beam = (d, body) => `<g class="beam" data-lamp="${d.id}" style="opacity:${seen[d.id] ?? glow(d)}">${body}</g>`;
+  const box = r => { const [x, y, w, h] = PANE[r]; return `x="${x}" y="${y}" width="${w}" height="${h}" rx="3"`; };
+  const bloom = lights.map(d => { const [x, y, w, h] = PANE[d.room]; return beam(d, `<rect x="${x - 8}" y="${y - 6}" width="${w + 16}" height="${h + 14}" rx="12" fill="${d.color}" opacity=".5"/>`); }).join('');
+  const spill = lights.filter(d => PANE[d.room][1] + PANE[d.room][3] > 290).map(d => { const [x, , w] = PANE[d.room]; return beam(d, `<path d="M${x} 296h${w}l${w > 40 ? 30 : 16} 18H${x - (w > 40 ? 30 : 16)}Z" fill="${d.color}" opacity=".55"/>`); }).join('');
+  const inside = {
+    客厅: `<path d="M66 296v-15a7 7 0 0 1 7-7h2v-5a6 6 0 0 1 6-6h40a6 6 0 0 1 6 6v5h2a7 7 0 0 1 7 7v15Z" fill="#0c0f14" opacity=".62"/><path d="M190 262v34M184 296h12" stroke="#0c0f14" stroke-width="2" opacity=".62"/>`,
+    主卧: `<path d="M232 184v-9a6 6 0 0 1 6-6h34a6 6 0 0 1 6 6v9Z" fill="#0c0f14" opacity=".5"/>`,
+    次卧: `<path d="M332 184v-9a6 6 0 0 1 6-6h36v15Z" fill="#0c0f14" opacity=".5"/>`,
+    厨房: `<path d="M302 266v-9h72v9Z" fill="#0c0f14" opacity=".5"/>`, 玄关: ''
+  };
+  const body = {
+    l1: '<path d="M104 222v12" stroke="#0c0f14" stroke-opacity=".5"/><path d="M92 241a12 8 0 0 1 24 0Z"/>',
+    l2: '<path d="M184 252h12l4 11h-20Z"/>',
+    l5: '<path d="M322 224v8M338 224v8M354 224v8" stroke="#0c0f14" stroke-opacity=".5"/><path d="M317 237a5 5 0 0 1 10 0ZM333 237a5 5 0 0 1 10 0ZM349 237a5 5 0 0 1 10 0Z"/>'
+  };
+  const rooms = ROOMS.map((r, i) => `<clipPath id="pane${i}"><rect ${box(r)}/></clipPath><g clip-path="url(#pane${i})"><rect ${box(r)} fill="url(#pane)"/>${
+    lights.filter(d => d.room === r).map(d => { const [x, y, q] = LAMP[d.id]; return beam(d, `${d.id === 'l2' ? '' : `<rect ${box(r)} fill="${d.color}" opacity=".62"/>`}<circle cx="${x}" cy="${y}" r="${q}" fill="url(#hot-${d.id})"/><g style="fill:${bulb(d)}">${body[d.id] || ''}</g>`); }).join('')
+  }${inside[r]}<rect ${box(r)} fill="url(#dusk)"/></g>`).join('');
+  return `<svg viewBox="0 0 390 312" aria-hidden="true">
+    <defs>
+      <linearGradient id="air" x1="0" y1="0" x2="0" y2="1"><stop style="stop-color:var(--sky-1)"/><stop offset=".42" style="stop-color:var(--sky-2)"/><stop offset=".8" style="stop-color:var(--sky-3)"/></linearGradient>
+      <linearGradient id="up" x1="0" y1="0" x2="1" y2="1"><stop style="stop-color:var(--wall-1)"/><stop offset="1" style="stop-color:var(--wall-2)"/></linearGradient>
+      <linearGradient id="pane" x1="0" y1="0" x2=".5" y2="1"><stop style="stop-color:var(--glass-1)"/><stop offset="1" style="stop-color:var(--glass-2)"/></linearGradient>
+      <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#0c0f14" stop-opacity="0"/><stop offset="1" stop-color="#0c0f14" stop-opacity=".34"/></linearGradient>
+      <linearGradient id="eave" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+      <linearGradient id="yard" x1="0" y1="0" x2="0" y2="1"><stop style="stop-color:var(--ground);stop-opacity:0"/><stop offset=".62" style="stop-color:var(--ground)"/></linearGradient>
+      ${lights.map(d => `<radialGradient id="hot-${d.id}"><stop style="stop-color:${bulb(d)}" stop-opacity=".95"/><stop offset=".22" stop-color="${d.color}" stop-opacity=".8"/><stop offset="1" stop-color="${d.color}" stop-opacity="0"/></radialGradient>`).join('')}
+      <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+      <filter id="edge" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="2.500"/></filter>
+    </defs>
+    <rect width="390" height="298" fill="url(#air)"/>
+    <path d="M0 226c26-14 44-30 78-28 30 2 52 16 90 14 40-2 50-26 96-26 50 0 76 20 126 16v110H0Z" style="fill:var(--far)" opacity=".75"/>
+    <rect y="294" width="390" height="24" style="fill:var(--ground)"/>
+    <path d="M214 110h176v98H214Z" fill="url(#up)"/><path d="M214 113h176v13H214Z" fill="url(#eave)"/>
+    <path d="M204 104h186v9H204Z" style="fill:var(--slab)"/><path d="M204 104.500h186" style="stroke:var(--edge)"/>
+    <path d="M34 206h356v90H34Z" fill="url(#up)"/><path d="M34 209h356v14H34Z" fill="url(#eave)"/>
+    <path d="M20 200h370v9H20Z" style="fill:var(--slab)"/><path d="M20 200.500h370" style="stroke:var(--edge)"/>
+    <g filter="url(#soft)">${bloom}</g>
+    <path d="M234 224h35v72h-35Z" style="fill:var(--wood)"/><path d="M234 224h35v12h-35Z" fill="url(#eave)"/><path d="M263 256v12" stroke="#e8edf2" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+    ${rooms}
+    <path d="M159.500 222v74M272.500 134v50M344.500 134v50M338.500 224v42" style="stroke:var(--slab)" stroke-width="2"/>
+    <g filter="url(#edge)">${spill}</g>
+    <rect y="296" width="390" height="22" fill="url(#yard)"/>
+  </svg>`;
+}
+/* 灯从上一次的亮度过渡到现在的亮度，所以点“离家”能看见屋子一盏盏暗下去 */
+function lightUp(){
+  const view = $('#view');
+  if (!view.querySelector('.beam')) return;
+  view.offsetWidth;
+  view.querySelectorAll('.beam').forEach(b => { b.style.opacity = glow(dev(b.dataset.lamp)); });
+  S.devices.forEach(d => { if (d.type === 'light') seen[d.id] = glow(d); });
+}
+
+/* ---------- Views ---------- */
+const top_ = (title, sub, more = '') => `<header class="top"><h1>${title}</h1><div class="s">${sub}</div>${more}</header>`;
+
+function vHome(){
+  const lights = S.devices.filter(d => d.type === 'light');
+  const on = lights.filter(d => d.on);
+  const lk = S.devices.find(d => d.type === 'lock');
+  const h = new Date().getHours();
+  const g = h < 11 ? '早上好' : h < 18 ? '下午好' : '晚上好';
+  const date = new Date().toLocaleDateString('zh-CN', {month:'long', day:'numeric', weekday:'long'});
+  const active = S.devices.filter(d => d.type !== 'lock' && isOn(d));
+  return `
+  <section class="house">${house()}
+    ${top_(g, date, '<div class="face">陈</div>')}
+    <div class="num">${S.sn.temp.toFixed(1)}<small>°C</small></div>
+    <div class="feel facts">${facts('室内温度', '舒适')}</div>
+  </section>
+  <section class="group stat">
+    <div class="cell"><div class="k s">${icon('wind')}空气质量</div><div class="v">优<i class="good"></i></div><div class="side s">AQI ${S.sn.aqi}<br>PM2.5 18</div></div>
+    <div class="cell"><div class="k s">${icon('drop-on')}湿度</div><div class="v">${S.sn.hum}<small>%</small></div><div class="side bar"><i style="width:${S.sn.hum}%"></i></div></div>
+    <div class="cell"><div class="k s">${icon('bulb-on')}灯光</div><div class="v">${on.length}<small>/ ${lights.length} 盏</small></div></div>
+    <button class="cell ${lk.locked ? '' : 'bad'}" data-act="open" data-id="${lk.id}"><span class="k s">${icon(lk.locked ? 'lock-on' : 'unlock-on')}门锁</span><span class="v">${lk.locked ? '已上锁' : '未上锁'}</span>${icon('right')}</button>
+  </section>
+  <div class="sec"><h2>一键场景</h2><span class="s">点一下即执行</span></div>
+  <div class="scenes">${SCENES.map(s => `
+    <button class="scene ${S.sc === s.k ? 'hot' : ''}" data-act="scene" data-v="${s.k}">${icon(s.i)}${s.n}</button>`).join('')}
+  </div>
+  <div class="sec"><h2>正在开启</h2><span class="s">${active.length} 项</span></div>
+  <div class="group">${active.length ? active.map(rowDev).join('') : '<div class="empty">家里现在没有开启的设备</div>'}</div>`;
+}
+
+/* 房间里的灯照出来的光 */
+const tint = c => `oklch(from ${c} l calc(c + .035) h)`;   /* 压暗以后不发灰 */
+function roomLight(r, h, k = 74){
+  const on = S.devices.filter(d => d.room === r && d.type === 'light' && d.on);
+  return on.map((d, i) => `radial-gradient(${h} at ${on.length > 1 ? (i ? 92 : 56) : 68}% -14%,color-mix(in oklab,${tint(d.color)} ${Math.round(glow(d) * k)}%,transparent),transparent 74%)`).join(',');
+}
+
+/* iPhone 时钟后面那一条，跟着房间的灯光走 */
+function topColor(){
+  const [d] = S.tab === 'rooms' && S.room ? S.devices.filter(d => d.room === S.room && d.type === 'light' && d.on).sort((a, b) => b.bri - a.bri) : [];
+  return d ? `color-mix(in oklab,${tint(d.color)} ${Math.round(glow(d) * 46)}%,var(--ground))` : 'var(--sky-1)';
+}
+
+function vRooms(){
+  if (S.room) {
+    const list = S.devices.filter(d => d.room === S.room);
+    const l = roomLight(S.room, '86% 90%', 60);
+    return `<div class="sky"></div>${l ? `<div class="sky" style="background:${l}"></div>` : ''}
+    <div class="backline"><button class="back" data-act="back">${icon('left')}房间</button></div>
+    <div${l ? ' class="lamplit"' : ''}>${top_(esc(S.room), `${list.length} 台设备`)}</div>
+    <div class="group">${list.map(d => rowDev(d, true)).join('')}</div>`;
+  }
+  return `<div class="sky"></div>
+  ${top_('房间', `${ROOMS.length} 个空间`)}
+  <div class="rooms">${ROOMS.map(r => {
+    const ds = S.devices.filter(d => d.room === r);
+    const n = ds.filter(isOn).length;
+    const l = roomLight(r, '92% 110%');
+    return `<button class="room ${l ? 'lit' : ''}" data-act="room" data-v="${r}">${l ? `<span class="light" style="background:${l}"></span>` : ''}
+      ${icon(ROOM_ICON[r])}
+      <span><span class="v" style="display:block">${r}</span><span class="s facts">${facts(`${ds.length} 台设备`, `${n} 项开启`)}</span></span>
+    </button>`;
+  }).join('')}</div>`;
+}
+
+function vAuto(){
+  const running = S.autos.filter(a => a.on).length;
+  return `<div class="sky"></div>
+  ${top_('自动化', `${running} 条正在运行`)}
+  <div class="group">${S.autos.map(a => `
+    <div class="row rule ${a.on ? '' : 'off'}">
+      <div class="tile">${icon(a.ic)}</div>
+      <div class="main"><div class="t">${esc(a.name)}</div><div class="flow"><span>${esc(a.trig)}</span><span>${esc(a.act)}</span></div></div>
+      ${sw(a.on, 'autotog', a.id, a.name)}
+    </div>`).join('')}
+  </div>
+  <button class="btn soft" data-act="newauto" style="margin-top:16px">${icon('plus')}新建自动化</button>
+  <p class="s" style="margin-top:12px;text-align:center;text-wrap:balance">例如「每天 23:00 关灯并上锁」「离家时关闭空调」。</p>`;
+}
+
+function vEnergy(){
+  const total = DAILY.reduce((a, b) => a + b, 0);
+  const max = Math.max(...DAILY);
+  const maxDay = DAILY.indexOf(max);
+  const eMax = Math.max(...ENERGY.map(e => e.v));
+  const top = ENERGY.reduce((a, b) => b.v > a.v ? b : a);
+  return `<div class="sky"></div>
+  ${top_('用电', '12.21 – 12.27')}
+  <section class="week">
+    <div>本周用电</div>
+    <div class="num">${total.toFixed(1)}<small>kWh</small></div>
+    <div class="s facts">${facts('较上周少用 8%', `约 ${Math.round(total * 0.6)} 元`)}</div>
+  </section>
+  <div class="sec"><h2>每日用电</h2><span class="s">周${WD[maxDay]}最高</span></div>
+  <div class="group bars" role="img" aria-label="每日用电柱状图">${DAILY.map((v, i) => `
+    <div class="s ${i === maxDay ? 'hi' : ''}"><span>${v}</span><i style="height:${Math.round(v / max * 126)}px"></i><span>周${WD[i]}</span></div>`).join('')}
+  </div>
+  <div class="sec"><h2>设备用电排行</h2><span class="s">本周 kWh</span></div>
+  <div class="group">${ENERGY.slice().sort((a, b) => b.v - a.v).map((e, i) => `
+    <div class="row rank"><span class="s">${i + 1}</span><div class="tile">${icon(e.i)}</div>
+      <div class="main"><div class="line"><span class="t">${e.n}</span><span class="end">${e.v.toFixed(1)} <span class="s">kWh</span></span></div><div class="bar"><i style="width:${(e.v / eMax * 100).toFixed(1)}%"></i></div></div>
+    </div>`).join('')}
+  </div>
+  <div class="group tip"><div class="tile">${icon('bolt-on')}</div>
+    <div><b>${esc(top.n)}</b>最费电，占本周 ${(top.v / total * 100).toFixed(0)}%。把它的目标温度从 26° 调到 27°，每周约省 1.5 度电。</div>
+  </div>`;
+}
+
+function vMe(){
+  return `<div class="sky"></div>
+  ${top_('我的', '家庭中心')}
+  <section class="group home">
+    <div class="prof"><div class="face">陈</div><div><div class="v">陈默的家</div><div class="s facts">${facts('管理员', '归家 家庭版')}</div></div></div>
+    <div class="stats">
+      <div><span class="v">${S.devices.length}</span><span class="s">设备</span></div>
+      <div><span class="v">${ROOMS.length}</span><span class="s">房间</span></div>
+      <div><span class="v">${S.members.length}</span><span class="s">成员</span></div>
+    </div>
+  </section>
+  <div class="sec"><h2>家庭成员</h2><span class="s">${S.members.length} 人</span></div>
+  <div class="group people">${S.members.map(m => `
+    <div><div class="face ${m.out ? 'out' : ''}" style="--c:${m.c}">${esc(m.n.slice(0, 1))}</div><div class="t">${esc(m.n)}</div><div class="s">${esc(m.r)}</div><div class="s ${m.out ? '' : 'in'}">${esc(m.s)}</div></div>`).join('')}
+  </div>
+  <div class="sec"><h2>消息</h2><span class="s">${S.msgs.filter(m => m.u).length} 条未读</span></div>
+  <div class="group">${S.msgs.map(m => `
+    <div class="row msg ${m.u ? '' : 'read'}"><div class="tile">${icon(m.k)}</div>
+      <div class="main"><div class="t">${esc(m.ti)}</div><div class="s">${esc(m.b)}</div></div>
+      <div class="end s">${m.t}${m.u ? '<i class="unread" role="img" aria-label="未读"></i>' : ''}</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+/* ---------- Sheets ---------- */
+const sheetHead = (d, state, ctl) => `<div class="head">${d.type === 'lock' ? '' : tile(d)}<div class="main"><div class="v">${esc(d.name)}</div><div class="s facts">${facts(...[d.room, state].filter(Boolean))}</div></div>${ctl || ''}</div>`;
+
+function sheetDevice(d){
+  const ctl = d.type === 'lock' ? '' : sw(d.on, 'toggle', d.id, d.name);
+  if (d.type === 'light') return sheetHead(d, d.on ? '已开启' : '已关闭', ctl) + `
+    <div class="lead"><div class="num"><span id="briNum">${d.bri}</span><small>%</small></div><div class="s">亮度</div></div>
+    <input class="range" type="range" min="1" max="100" value="${d.bri}" data-role="bri" data-id="${d.id}" aria-label="亮度" style="--c:${d.color};--v:${d.bri}">
+    <div class="s lbl">颜色</div>
+    <div class="colors">${COLORS.map(c => `<button style="background:${c[1]}" aria-pressed="${d.color === c[1]}" data-act="color" data-id="${d.id}" data-c="${c[1]}" aria-label="${c[0]}"></button>`).join('')}</div>
+    <div class="s power">功率 ${d.w} W</div>`;
+  if (d.type === 'ac') return sheetHead(d, d.on ? d.mode : '已关闭', ctl) + `
+    <div class="lead"><div class="dial">
+      <button data-act="temp" data-id="${d.id}" data-d="-1" aria-label="降温">${icon('minus')}</button>
+      <div class="num">${d.temp}<small>°C</small></div>
+      <button data-act="temp" data-id="${d.id}" data-d="1" aria-label="升温">${icon('plus')}</button></div>
+      <div class="s facts" style="justify-content:center">${facts('目标温度', `室温 ${S.sn.temp.toFixed(1)}°`)}</div></div>
+    <div class="s lbl">模式</div>
+    <div class="modes">${MODES.map(m => `<button aria-pressed="${d.mode === m}" data-act="mode" data-id="${d.id}" data-m="${m}">${m}</button>`).join('')}</div>`;
+  if (d.type === 'lock') return sheetHead(d) + `
+    <div class="bolted ${d.locked ? '' : 'bad'}">${icon(dIcon(d))}<div class="v">${d.locked ? '已上锁' : '未上锁'}</div></div>
+    <button class="btn ${d.locked ? 'soft' : ''}" data-act="lock" data-id="${d.id}">${d.locked ? '解锁' : '一键上锁'}</button>`;
+  return sheetHead(d, d.on ? '开启' : '关闭', ctl) + `<div class="s power" style="margin-top:0">功率 ${d.w} W</div>`;
+}
+
+function sheetNewAuto(){
+  return `
+  <h2>新建自动化</h2>
+  <div class="form">
+    <label class="field"><span>名称</span><input type="text" id="an" placeholder="例如：晚上十点关灯" maxlength="12"></label>
+    <label class="field"><span>触发条件</span><select id="at"><option>每天定时</option><option>日落时</option><option>离家时</option><option>室内温度高于</option><option>有人回家</option></select>${icon('updown')}</label>
+    <label class="field" id="atm-row"><span>执行时间</span><span class="when" id="atm-word">22:00</span>${icon('updown')}<input type="time" id="atm" value="22:00"></label>
+    <label class="field"><span>执行动作</span><select id="aa"><option>关闭全部灯</option><option>打开客厅灯</option><option>空调制冷 24°</option><option>上锁</option><option>发送通知</option></select>${icon('updown')}</label>
+  </div>
+  <button class="btn" data-act="saveauto">保存</button>`;
+}
+
+let from = null, clearT = 0;   /* from：用键盘打开面板时，关掉后焦点回到原处 */
+function renderSheet(){
+  const layer = $('#sheet'), box = layer.querySelector('.sheet'), was = layer.classList.contains('show');
+  layer.classList.toggle('show', !!S.sheet);
+  $('#view').inert = $('#tabbar').inert = !!S.sheet;
+  clearTimeout(clearT);
+  if (!S.sheet) {
+    if (was) {
+      clearT = setTimeout(() => { box.innerHTML = ''; }, 320);
+      const back = from && document.querySelector(from);
+      if (back) back.focus({preventScroll:true});
+    }
+    return;
+  }
+  const d = S.sheet.type === 'newauto' ? null : dev(S.sheet.id);
+  box.setAttribute('aria-label', d ? d.name : '新建自动化');
+  box.innerHTML = `<button class="grab" data-act="close" aria-label="关闭"></button>${d ? sheetDevice(d) : sheetNewAuto()}`;
+  if (!was) { box.scrollTop = 0; box.focus({preventScroll:true}); }
+}
+
+/* ---------- Scenes ---------- */
+function runScene(k){
+  const each = f => S.devices.forEach(f);
+  const R = {
+    home: () => each(d => {
+      if (d.type === 'light' && d.room === '客厅') { d.on = true; d.bri = 70; }
+      if (d.id === 'ac1') { d.on = true; d.temp = 25; d.mode = '制冷'; }
+      if (d.type === 'lock') d.locked = false;
+      if (d.id === 'curt') d.on = false;
+    }),
+    away: () => each(d => {
+      if (d.type === 'lock') d.locked = true;
+      else if (d.type === 'light' || d.type === 'ac') d.on = false;
+      else if (d.id === 'tv') d.on = false;
+      else if (d.id === 'curt') d.on = true;
+    }),
+    sleep: () => each(d => {
+      if (d.type === 'lock') d.locked = true;
+      else if (d.id === 'ac2') { d.on = true; d.temp = 26; d.mode = '睡眠'; }
+      else if (d.type === 'light' || d.type === 'ac') d.on = false;
+      else if (d.id === 'tv') d.on = false;
+      else if (d.id === 'curt') d.on = true;
+    }),
+    movie: () => each(d => {
+      if (d.type === 'light') { d.on = d.room === '客厅'; if (d.on) d.bri = 10; }
+      if (d.id === 'tv') d.on = true;
+      if (d.id === 'curt') d.on = true;
+    })
+  };
+  R[k]();
+  S.sc = k;
+  clearTimeout(runScene.t);
+  runScene.t = setTimeout(() => { S.sc = null; if (S.tab === 'home') render(); }, 2200);
+  toast(`已执行「${SCENES.find(s => s.k === k).n}」`);
+  render();
+}
+
+/* ---------- Render ---------- */
+const scroller = () => getComputedStyle($('#view')).overflowY === 'auto' ? $('#view') : document.scrollingElement;
+/* 重画之后，键盘焦点回到同一个控件上 */
+const pathOf = e => {
+  const box = e && e.closest('#view,#sheet');
+  if (!box || !(e.dataset.act || e.dataset.role)) return null;
+  return `#${box.id} ` + Object.entries(e.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join('');
+};
+function render(){
+  document.querySelectorAll('#tabbar button').forEach(b => b.dataset.v === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  const view = $('#view'), sc = scroller(), y = sc.scrollTop, focus = pathOf(document.activeElement);
+  view.innerHTML = {home: vHome, rooms: vRooms, auto: vAuto, energy: vEnergy, me: vMe}[S.tab]();
+  sc.scrollTop = S.resetScroll ? 0 : y;
+  S.resetScroll = false;
+  document.documentElement.style.setProperty('--top', topColor());
+  lightUp();
+  renderSheet();
+  const again = focus && document.querySelector(focus);
+  if (again && again !== document.activeElement) again.focus({preventScroll:true});
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  switch (a) {
+    case 'tab': S.tab = el.dataset.v; S.room = null; S.resetScroll = true; render(); break;
+    case 'room': S.room = el.dataset.v; S.resetScroll = true; render(); break;
+    case 'back': S.room = null; render(); break;
+    case 'scene': runScene(el.dataset.v); break;
+    case 'toggle': {
+      const d = dev(id);
+      if (d.type === 'lock') d.locked = !d.locked; else d.on = !d.on;
+      if (d.on && d.type === 'light' && d.bri < 5) d.bri = 50;
+      render(); break;
+    }
+    case 'open': from = e.detail ? null : pathOf(el); S.sheet = {id}; renderSheet(); break;
+    case 'close': S.sheet = null; renderSheet(); break;
+    case 'color': { const d = dev(id); d.color = el.dataset.c; d.on = true; render(); break; }
+    case 'temp': { const d = dev(id); d.temp = Math.min(30, Math.max(16, d.temp + Number(el.dataset.d))); d.on = true; render(); break; }
+    case 'mode': { const d = dev(id); d.mode = el.dataset.m; d.on = true; render(); break; }
+    case 'lock': { const d = dev(id); d.locked = !d.locked; toast(d.locked ? '门已上锁' : '门已解锁'); render(); break; }
+    case 'autotog': { const x = S.autos.find(v => v.id === id); x.on = !x.on; render(); break; }
+    case 'newauto': from = e.detail ? null : pathOf(el); S.sheet = {type: 'newauto'}; renderSheet(); break;
+    case 'saveauto': {
+      const name = $('#an').value.trim() || '新自动化';
+      const t = $('#at').value, tm = $('#atm').value, act = $('#aa').value;
+      const trig = t === '每天定时' ? `每天 ${tm}` : t === '室内温度高于' ? '室内温度高于 28°C' : t;
+      S.autos.unshift({id: 'a' + Date.now(), name, trig, act, on: true, ic: 'clock-on'});
+      S.sheet = null;
+      toast(`已新建「${name}」`);
+      render(); break;
+    }
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) { S.sheet = null; renderSheet(); } });
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'atm') $('#atm-word').textContent = e.target.value;
+  if (e.target.id === 'at') {   /* 只有“每天定时”用得到时间 */
+    const off = e.target.value !== '每天定时';
+    $('#atm-row').classList.toggle('off', off);
+    $('#atm').disabled = off;
+  }
+  if (e.target.dataset.role !== 'bri') return;
+  const d = dev(e.target.dataset.id);
+  d.bri = Number(e.target.value);
+  if (!d.on) d.on = true;
+  e.target.style.setProperty('--v', d.bri);
+  const n = $('#briNum'); if (n) n.textContent = d.bri;
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.role === 'bri') render();
+});
+
+/* 天空滚走以后，时钟后面换成底色 */
+addEventListener('scroll', () => document.documentElement.classList.toggle('down', scrollY > 60), {passive:true});
+
+/* ---------- Init ---------- */
+$('#tabbar').innerHTML = TABS.map(t => `<button data-act="tab" data-v="${t.k}">${icon(t.i, 'thin')}${icon(t.i + '-on', 'solid')}<span>${t.n}</span></button>`).join('');
+render();
+</script>
+</body>
+</html>

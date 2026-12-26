@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>牛角巷 · 潮汕牛肉火锅｜广州两家店</title>
+<meta name="description" content="牛角巷潮汕牛肉火锅，牛肉每天现宰、清晨到店。部位口感、涮煮秒数、菜单价格、门店地址、在线订位，一页看全。">
+<style>
+:root{
+  --ink:#1d0c07;
+  --broth:#3b1510;
+  --broth-2:#552016;
+  --chili:#c8372d;
+  --chili-2:#e5574b;
+  --gold:#e3ad52;
+  --paper:#fbf4e6;
+  --sand:#f2e4c9;
+  --card:#fffaf0;
+  --muted:#7b6253;
+  --line:#e9d7b9;
+  --shadow:0 10px 30px rgba(59,21,16,.12);
+  --serif:"Noto Serif SC","Songti SC","STSong","Source Han Serif SC",Georgia,serif;
+  --sans:"PingFang SC","Noto Sans SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.7;font-size:16px}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.25;letter-spacing:.02em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.eyebrow{font-size:13px;letter-spacing:.28em;color:var(--chili);font-weight:600;text-transform:uppercase}
+.section{padding:88px 0}
+.section-head{margin-bottom:40px;max-width:640px}
+.section-head h2{font-size:clamp(28px,4vw,40px);margin:10px 0 12px}
+.section-head p{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 26px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .15s,background .2s,box-shadow .2s;text-decoration:none;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--chili);color:#fff;box-shadow:0 8px 20px rgba(200,55,45,.35)}
+.btn-primary:hover{background:var(--chili-2)}
+.btn-ghost{border:1.5px solid currentColor;color:var(--paper)}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-dark{background:var(--broth);color:var(--paper)}
+.btn-dark:hover{background:var(--broth-2)}
+.btn-small{padding:8px 16px;font-size:14px}
+
+/* ---------- Nav ---------- */
+.nav{position:sticky;top:0;z-index:50;background:rgba(29,12,7,.92);backdrop-filter:blur(10px);color:var(--paper)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:.08em}
+.logo-mark{width:36px;height:36px;flex:0 0 36px}
+.nav-links{display:flex;gap:26px;font-size:15px}
+.nav-links a{text-decoration:none;opacity:.85;transition:opacity .2s,color .2s}
+.nav-links a:hover{opacity:1;color:var(--gold)}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-cta{flex:0 0 auto}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;background:
+  radial-gradient(900px 500px at 80% 20%,rgba(227,173,82,.28),transparent 60%),
+  radial-gradient(700px 500px at 10% 90%,rgba(200,55,45,.35),transparent 60%),
+  linear-gradient(160deg,#2a0d08 0%,#3b1510 55%,#1d0c07 100%);color:var(--paper);padding:84px 0 96px}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(40px,6.4vw,76px);margin:14px 0 18px;line-height:1.12}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero-lead{font-size:18px;opacity:.88;max-width:520px;margin-bottom:30px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px;font-size:14px}
+.hero-tags span{border:1px solid rgba(227,173,82,.45);padding:5px 14px;border-radius:999px;color:#f3d9a5}
+.hero-art{position:relative;aspect-ratio:1/1;max-width:500px;justify-self:center;width:100%}
+.pot-svg{width:100%;height:100%;animation:bob 6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.steam path{fill:none;stroke:rgba(255,236,200,.55);stroke-width:5;stroke-linecap:round;animation:rise 3.2s ease-in infinite;opacity:0}
+.steam path:nth-child(2){animation-delay:1s}
+.steam path:nth-child(3){animation-delay:2s}
+@keyframes rise{0%{opacity:0;transform:translateY(20px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-60px)}}
+.swirl{transform-origin:center;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* live queue strip */
+.live{background:var(--card);color:var(--ink);box-shadow:var(--shadow);border-radius:20px;padding:18px 22px;margin-top:-54px;position:relative;z-index:2}
+.live-in{display:grid;grid-template-columns:auto 1fr 1fr;gap:18px;align-items:center}
+.live-title{font-family:var(--serif);font-size:18px;font-weight:700}
+.live-title small{display:block;font-family:var(--sans);font-weight:400;font-size:12px;color:var(--muted)}
+.queue{display:flex;align-items:center;gap:14px;padding:4px 0}
+.queue-num{font-family:var(--serif);font-size:38px;font-weight:700;color:var(--chili);min-width:72px;line-height:1}
+.queue-num small{font-size:14px;color:var(--muted);font-family:var(--sans);margin-left:2px}
+.queue-meta{font-size:14px;color:var(--muted)}
+.queue-meta b{color:var(--ink);font-weight:600;display:block}
+.dot{width:9px;height:9px;border-radius:50%;background:#2e9d5b;display:inline-block;margin-right:6px;box-shadow:0 0 0 4px rgba(46,157,91,.18);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(46,157,91,0)}}
+.refresh{font-size:13px;color:var(--chili);text-decoration:underline;text-underline-offset:3px;margin-left:auto}
+
+/* ---------- Beef promise ---------- */
+.promise{background:var(--broth);color:var(--paper)}
+.promise .eyebrow{color:var(--gold)}
+.promise .section-head p{color:rgba(251,244,230,.7)}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative;margin-top:10px}
+.timeline::before{content:"";position:absolute;top:26px;left:12%;right:12%;height:2px;background:linear-gradient(90deg,var(--gold),var(--chili));opacity:.6}
+.tl-item{text-align:center;padding:0 12px;position:relative}
+.tl-clock{width:54px;height:54px;margin:0 auto 14px;border-radius:50%;background:var(--ink);border:2px solid var(--gold);display:grid;place-items:center;font-family:var(--serif);font-weight:700;color:var(--gold);font-size:16px;position:relative;z-index:1}
+.tl-item h3{font-size:19px;margin-bottom:6px}
+.tl-item p{font-size:14px;opacity:.75}
+.tl-time{font-size:24px;font-family:var(--serif);color:var(--gold);font-weight:700}
+.now-badge{display:inline-block;margin-top:10px;font-size:13px;padding:4px 12px;border-radius:999px;background:rgba(227,173,82,.16);color:var(--gold)}
+.promise-note{margin-top:38px;padding:22px 26px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(227,173,82,.25);display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.promise-note p{flex:1 1 360px;opacity:.9}
+.promise-note strong{color:var(--gold)}
+
+/* ---------- Cuts ---------- */
+.cuts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.cut{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.cut:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.cut-visual{height:132px;position:relative;overflow:hidden;background:var(--c1)}
+.cut-visual svg{width:100%;height:100%}
+.cut-body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+.cut-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cut-body h3{font-size:22px}
+.cut-tag{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--sand);color:var(--broth);white-space:nowrap}
+.cut-texture{font-size:14.5px;color:var(--muted);margin:10px 0 14px}
+.cut-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat{background:var(--paper);border-radius:14px;padding:10px 12px}
+.stat span{display:block;font-size:12px;color:var(--muted)}
+.stat b{font-family:var(--serif);font-size:17px;color:var(--broth)}
+.cut-timer{margin-top:auto;display:flex;align-items:center;gap:12px}
+.timer-face{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--chili);min-width:64px;font-variant-numeric:tabular-nums}
+.timer-face.done{color:#2e9d5b}
+.cut-timer .btn{flex:1}
+.cut.cooking{border-color:var(--chili)}
+.cut.cooking .cut-visual::after{content:"";position:absolute;inset:0;background:rgba(255,236,200,.18);animation:flash .9s infinite}
+@keyframes flash{50%{opacity:0}}
+.cut-note{font-size:13px;color:var(--muted);margin-top:8px}
+
+/* ---------- Menu ---------- */
+.menu{background:var(--sand)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
+.tab{padding:10px 20px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-weight:600;font-size:15px;transition:all .2s}
+.tab:hover{border-color:var(--chili)}
+.tab[aria-selected="true"]{background:var(--chili);border-color:var(--chili);color:#fff}
+.menu-panel{display:grid;grid-template-columns:1fr 1fr;gap:14px 40px}
+.dish{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px dashed #d6bd97;align-items:flex-start}
+.dish h4{font-family:var(--serif);font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dish p{font-size:14px;color:var(--muted)}
+.dish .price{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--chili);white-space:nowrap}
+.dish .price small{font-size:12px;color:var(--muted);font-weight:400}
+.hot{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--chili);color:#fff;font-family:var(--sans);font-weight:600}
+.menu-foot{margin-top:28px;font-size:14px;color:var(--muted)}
+.menu-cta{margin-top:30px;text-align:center}
+.menu-cta .btn{margin:6px}
+
+/* ---------- Stores ---------- */
+.stores-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.store{background:var(--card);border-radius:24px;border:1px solid var(--line);padding:28px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:16px}
+.store-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.store h3{font-size:24px}
+.store-open{font-size:13px;padding:4px 12px;border-radius:999px;background:#e5f4ea;color:#23804a;font-weight:600}
+.store-open.closed{background:#f4e3e1;color:var(--chili)}
+.info{display:grid;gap:12px}
+.info-row{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.info-row i{font-style:normal;width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-size:13px}
+.info-row b{display:block;font-weight:600}
+.info-row span{color:var(--muted);font-size:14px}
+.store-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.hours-table{width:100%;border-collapse:collapse;font-size:14px}
+.hours-table td{padding:6px 0;border-bottom:1px dashed var(--line)}
+.hours-table td:last-child{text-align:right;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,160%);background:var(--ink);color:var(--paper);padding:12px 22px;border-radius:999px;font-size:15px;box-shadow:var(--shadow);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);z-index:100;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+
+/* ---------- Booking ---------- */
+.booking{background:linear-gradient(160deg,#2a0d08,#3b1510 60%,#1d0c07);color:var(--paper)}
+.booking .eyebrow{color:var(--gold)}
+.booking .section-head p{color:rgba(251,244,230,.7)}
+.book-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:start}
+.book-side ul{list-style:none;display:grid;gap:14px;margin-top:20px}
+.book-side li{padding-left:28px;position:relative;opacity:.9}
+.book-side li::before{content:"";position:absolute;left:0;top:9px;width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.book-side .hint{margin-top:26px;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.06);font-size:14px;opacity:.85}
+form.book-form{background:var(--paper);color:var(--ink);border-radius:24px;padding:30px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.field label{font-size:14px;font-weight:600}
+.field input,.field select{padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;width:100%;font-size:16px;transition:border-color .2s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--chili)}
+.field.invalid input,.field.invalid select{border-color:var(--chili);background:#fff5f3}
+.err{font-size:13px;color:var(--chili);min-height:0;display:none}
+.field.invalid .err{display:block}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{padding:9px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:15px;min-width:64px;transition:all .15s}
+.seg button[aria-pressed="true"]{background:var(--broth);color:var(--paper);border-color:var(--broth)}
+.seg button:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.book-submit{width:100%;margin-top:8px;padding:15px}
+.book-note{font-size:13px;color:var(--muted);margin-top:12px;text-align:center}
+.book-ok{display:none;text-align:center;padding:30px 10px}
+.book-ok.show{display:block}
+.book-ok .big{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:#e5f4ea;color:#23804a;display:grid;place-items:center;font-size:36px}
+.book-ok h3{font-size:26px;margin-bottom:8px}
+.book-ok .code{display:inline-block;margin:12px 0 18px;font-family:var(--serif);font-size:22px;letter-spacing:.15em;padding:8px 18px;border-radius:12px;background:var(--sand)}
+
+/* ---------- Reviews ---------- */
+.reviews-top{display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin-bottom:34px}
+.score{font-family:var(--serif);font-size:64px;font-weight:700;color:var(--chili);line-height:1}
+.score small{font-size:18px;color:var(--muted)}
+.stars{color:var(--gold);font-size:22px;letter-spacing:3px}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.review{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.review .stars{font-size:16px}
+.review p{font-size:15px;line-height:1.85}
+.review-by{display:flex;align-items:center;gap:10px;margin-top:auto;font-size:14px}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:var(--c)}
+.review-by small{display:block;color:var(--muted);font-size:12px}
+.reviews-more{text-align:center;margin-top:30px}
+.review-form{margin-top:36px;background:var(--card);border:1px dashed #d1b78c;border-radius:20px;padding:24px;display:none}
+.review-form.show{display:block}
+.review-form textarea{width:100%;min-height:90px;padding:12px;border-radius:12px;border:1.5px solid var(--line);margin:10px 0;font-size:15px;resize:vertical}
+.rate-pick{display:flex;gap:6px;font-size:26px;cursor:pointer;color:#d8c4a2}
+.rate-pick span.on{color:var(--gold)}
+
+/* ---------- Footer ---------- */
+footer{background:var(--ink);color:rgba(251,244,230,.75);padding:56px 0 110px;font-size:14px}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
+footer h4{font-family:var(--serif);color:var(--paper);font-size:18px;margin-bottom:10px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--gold)}
+.foot-bottom{margin-top:36px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);font-size:13px}
+
+/* ---------- Mobile floating bar ---------- */
+.mobile-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--broth);padding:10px 14px;gap:10px;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+.mobile-bar a{flex:1}
+
+/* ---------- Responsive ---------- */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;text-align:left}
+  .hero-art{max-width:360px;margin:0 auto;order:-1}
+  .cuts-grid{grid-template-columns:repeat(2,1fr)}
+  .reviews-grid{grid-template-columns:repeat(2,1fr)}
+  .live-in{grid-template-columns:1fr 1fr}
+  .live-title{grid-column:1/-1}
+  .timeline{grid-template-columns:1fr 1fr;row-gap:34px}
+  .timeline::before{display:none}
+  .book-grid{grid-template-columns:1fr}
+  .stores-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  body{font-size:15px}
+  .section{padding:64px 0}
+  .nav-links{display:none}
+  .nav-cta .btn{padding:8px 14px;font-size:14px}
+  .hero{padding:52px 0 70px}
+  .hero-lead{font-size:16px}
+  .hero-actions .btn{flex:1 1 100%}
+  .live{margin-top:-40px;padding:16px}
+  .live-in{grid-template-columns:1fr}
+  .queue-num{font-size:32px}
+  .cuts-grid,.reviews-grid,.menu-panel{grid-template-columns:1fr}
+  .field-row{grid-template-columns:1fr}
+  form.book-form{padding:22px}
+  .foot-grid{grid-template-columns:1fr}
+  .mobile-bar{display:flex}
+  footer{padding-bottom:96px}
+  .toast{bottom:84px}
+}
+@media (max-width:420px){
+  .timeline{grid-template-columns:1fr}
+  .timeline::before{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Nav ===== -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a href="#top" class="logo" aria-label="牛角巷首页">
+      <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="#c8372d"/>
+        <path d="M9 22c0 6 5 9 11 9s11-3 11-9H9z" fill="#fbf4e6"/>
+        <path d="M12 16c2-4 14-4 16 0" fill="none" stroke="#e3ad52" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M14 13c1-2 2-2 3-3M22 13c1-2 2-2 3-3" stroke="#e3ad52" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      </svg>
+      牛角巷
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#beef">牛肉</a>
+      <a href="#menu">菜单</a>
+      <a href="#stores">门店</a>
+      <a href="#book">订位</a>
+      <a href="#reviews">评价</a>
+    </nav>
+    <div class="nav-cta"><a href="#book" class="btn btn-primary btn-small">在线订位</a></div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ===== Hero ===== -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Chaoshan Beef Hotpot · Guangzhou</div>
+      <h1>一锅牛肉，<em>清晨现宰</em><br>当天到店</h1>
+      <p class="hero-lead">潮汕手打牛肉，每天清晨宰牛、冷链直送。薄如纸的肉片，七八秒一涮，入口弹牙、鲜甜回甘。广州两家店，欢迎你来。</p>
+      <div class="hero-actions">
+        <a href="#book" class="btn btn-primary">立即订位</a>
+        <a href="#menu" class="btn btn-ghost">看菜单和价格</a>
+      </div>
+      <div class="hero-tags">
+        <span>每天现宰</span><span>手打牛肉丸</span><span>牛骨慢熬 8 小时</span><span>免费加汤</span>
+      </div>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <svg class="pot-svg" viewBox="0 0 400 400">
+        <defs>
+          <radialGradient id="broth" cx="50%" cy="40%" r="60%">
+            <stop offset="0" stop-color="#ffb35c"/>
+            <stop offset=".55" stop-color="#b8402a"/>
+            <stop offset="1" stop-color="#5a1a12"/>
+          </radialGradient>
+          <linearGradient id="potg" x1="0" x2="1">
+            <stop offset="0" stop-color="#8a5a2b"/>
+            <stop offset=".5" stop-color="#c79a57"/>
+            <stop offset="1" stop-color="#6a3f1d"/>
+          </linearGradient>
+        </defs>
+        <g class="steam">
+          <path d="M150 110 q-14 -22 0 -44 q14 -22 0 -44"/>
+          <path d="M200 100 q-14 -22 0 -44 q14 -22 0 -44"/>
+          <path d="M250 110 q-14 -22 0 -44 q14 -22 0 -44"/>
+        </g>
+        <ellipse cx="200" cy="200" rx="160" ry="158" fill="#2a0d08" opacity=".5"/>
+        <ellipse cx="200" cy="200" rx="150" ry="150" fill="url(#potg)"/>
+        <ellipse cx="200" cy="200" rx="128" ry="128" fill="#3b1510"/>
+        <g class="swirl">
+          <ellipse cx="200" cy="200" rx="118" ry="118" fill="url(#broth)"/>
+          <g fill="none" stroke="#ffd98a" stroke-width="3" opacity=".7" stroke-linecap="round">
+            <path d="M120 180 q20 -16 40 0 t40 0"/>
+            <path d="M180 230 q20 -16 40 0 t40 0"/>
+            <path d="M130 240 q16 -12 32 0"/>
+          </g>
+          <g fill="#ffe2b3" opacity=".78">
+            <path d="M150 160 q14 -6 28 4 q-12 8 -28 -4z"/>
+            <path d="M235 150 q14 -6 28 4 q-12 8 -28 -4z"/>
+            <path d="M205 250 q14 -6 28 4 q-12 8 -28 -4z"/>
+            <path d="M265 225 q10 -4 20 3 q-9 6 -20 -3z"/>
+          </g>
+        </g>
+        <rect x="70" y="332" width="260" height="24" rx="12" fill="#1d0c07"/>
+        <rect x="150" y="356" width="100" height="18" rx="9" fill="#1d0c07" opacity=".7"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Live queue -->
+  <div class="wrap">
+    <div class="live" id="queue" aria-live="polite">
+      <div class="live-in">
+        <div class="live-title">现在排队<small>数据每 30 秒更新一次</small></div>
+        <div class="queue" data-store="a">
+          <div class="queue-num"><span data-q="a">--</span><small>桌</small></div>
+          <div class="queue-meta"><b id="qname-a">天河店</b><span id="qwait-a">约 -- 分钟</span></div>
+        </div>
+        <div class="queue" data-store="b">
+          <div class="queue-num"><span data-q="b">--</span><small>桌</small></div>
+          <div class="queue-meta"><b id="qname-b">越秀店</b><span id="qwait-b">约 -- 分钟</span></div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span><span class="dot"></span><span id="qupdated">正在获取…</span></span>
+        <a href="#" class="refresh" id="qrefresh">刷新排队</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Beef promise ===== -->
+<section class="section promise" id="beef">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Our Beef</div>
+      <h2>牛肉怎么来，我们讲给你听</h2>
+      <p>每天的牛，都是当天的牛。从宰杀到上桌，我们只做一件事：让肉保持最新鲜的样子。</p>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-clock">05:30</div>
+        <h3>牛只进场检验</h3>
+        <p>检疫合格的黄牛进场，专人核验后入圈静养。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-clock">06:00</div>
+        <h3>清晨现宰</h3>
+        <p>当场宰杀，当场分割，每头牛按部位分开保存。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-clock">07:30</div>
+        <h3>冷链到店</h3>
+        <p>0–4°C 冷链车直送两家店，全程有记录。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-clock">10:30</div>
+        <h3>开餐切配</h3>
+        <p>师傅现场切薄，午市开餐前备齐当天的肉。</p>
+      </div>
+    </div>
+    <div class="promise-note">
+      <p><strong>当天没到的肉，不上桌。</strong> 晚市如果肉卖完，我们会直接告诉你，而不是拿昨天的给你。每天的到店时间会写在门口，也会在这里更新。</p>
+      <a href="#cuts" class="btn btn-primary btn-small">看各部位口感</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Cuts ===== -->
+<section class="section" id="cuts" style="background:var(--paper)">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Cuts &amp; Timing</div>
+      <h2>每个部位，什么口感，涮几秒</h2>
+      <p>秒数是我们师傅调出来的基准。想要更嫩就短一点，想要更有嚼劲就久一点。点击“开始涮”，计时器会帮你盯着。</p>
+    </div>
+    <div class="cuts-grid" id="cutsGrid"></div>
+    <p class="cut-note" style="margin-top:18px">* 秒数以切薄约 1.5 mm 为准，汤底沸腾时下肉效果最好。</p>
+  </div>
+</section>
+
+<!-- ===== Menu ===== -->
+<section class="section menu" id="menu">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Menu &amp; Price</div>
+      <h2>菜单与价格</h2>
+      <p>价格为人民币，含税。主食与小食可单点，适合一家人多点几样分着吃。</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="菜单分类" id="menuTabs">
+      <button class="tab" role="tab" aria-selected="true" data-cat="beef">牛肉</button>
+      <button class="tab" role="tab" aria-selected="false" data-cat="veg">蔬菜与配菜</button>
+      <button class="tab" role="tab" aria-selected="false" data-cat="snack">小食</button>
+      <button class="tab" role="tab" aria-selected="false" data-cat="drink">饮品</button>
+    </div>
+    <div class="menu-panel" id="menuPanel" role="tabpanel"></div>
+    <p class="menu-foot">* 牛肉以份计，每份约 150 g。锅底可选：清汤（免费）、沙茶辣汤、番茄汤、菌汤（+8 元）。</p>
+    <div class="menu-cta">
+      <a href="#book" class="btn btn-primary">订一桌，把这些都点上</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Stores ===== -->
+<section class="section" id="stores" style="background:var(--paper)">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Two Stores</div>
+      <h2>两家店，都在好找的地方</h2>
+      <p>营业时间和地址以下方为准。节假日有调整，会在对应门店卡片里更新。</p>
+    </div>
+    <div class="stores-grid" id="storesGrid"></div>
+  </div>
+</section>
+
+<!-- ===== Booking ===== -->
+<section class="section booking" id="book">
+  <div class="wrap book-grid">
+    <div class="book-side">
+      <div class="eyebrow">Reservation</div>
+      <h2 style="font-size:clamp(28px,4vw,40px);margin:10px 0 12px">在线订位</h2>
+      <p style="opacity:.75">选门店、日期、时间和人数，提交后会生成订位号。</p>
+      <ul>
+        <li>每次 10 分钟内有效，超时请致电门店</li>
+        <li>6 人及以上请在备注里写明，我们会安排大桌</li>
+        <li>到店后报订位号或姓名即可入座</li>
+      </ul>
+      <div class="hint">需要临时改时间？直接打门店电话，比在线改更快。</div>
+    </div>
+
+    <div>
+      <form class="book-form" id="bookForm" novalidate>
+        <div class="field">
+          <label for="bStore">门店</label>
+          <select id="bStore" required></select>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="bDate">日期</label>
+            <input type="date" id="bDate" required>
+            <span class="err" id="errDate">请选择日期</span>
+          </div>
+          <div class="field">
+            <label for="bPeople">人数</label>
+            <select id="bPeople">
+              <option value="1">1 人</option><option value="2" selected>2 人</option><option value="3">3 人</option>
+              <option value="4">4 人</option><option value="5">5 人</option><option value="6">6 人</option>
+              <option value="8">8 人</option><option value="10">10 人及以上</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>用餐时间</label>
+          <div class="seg" id="bTimes"></div>
+          <span class="err" id="errTime">请选择一个时间段</span>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="bName">称呼</label>
+            <input type="text" id="bName" placeholder="例如：陈先生" maxlength="20" autocomplete="name">
+            <span class="err" id="errName">请填写称呼</span>
+          </div>
+          <div class="field">
+            <label for="bPhone">手机号</label>
+            <input type="tel" id="bPhone" placeholder="11 位手机号" maxlength="13" inputmode="numeric" autocomplete="tel">
+            <span class="err" id="errPhone">请填写正确的 11 位手机号</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="bNote">备注（选填）</label>
+          <input type="text" id="bNote" placeholder="忌口、生日、靠窗位……" maxlength="60">
+        </div>
+        <button type="submit" class="btn btn-primary book-submit">提交订位</button>
+        <p class="book-note">提交即表示同意我们按订位信息联系你。</p>
+      </form>
+
+      <div class="book-ok" id="bookOk" role="status">
+        <div class="big">✓</div>
+        <h3>订位已记下</h3>
+        <p id="okText"></p>
+        <div class="code" id="okCode"></div>
+        <p style="opacity:.8;font-size:14px">到店报订位号即可。如需更改，请致电门店。</p>
+        <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-small" id="bookAgain" style="color:var(--paper)">再订一桌</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Reviews ===== -->
+<section class="section" id="reviews" style="background:var(--sand)">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Guest Reviews</div>
+      <h2>客人怎么说</h2>
+    </div>
+    <div class="reviews-top">
+      <div>
+        <div class="score">4.9<small> / 5</small></div>
+      </div>
+      <div>
+        <div class="stars" aria-label="5 星中 4.9 星">★★★★★</div>
+        <div style="color:var(--muted);font-size:14px">来自 826 条评价 · 两家店合计</div>
+      </div>
+      <button class="btn btn-dark btn-small" id="reviewToggle" style="margin-left:auto">我也来写一条</button>
+    </div>
+    <div class="reviews-grid" id="reviewsGrid"></div>
+    <div class="reviews-more"><button class="btn btn-ghost btn-small" id="moreReviews" style="color:var(--broth);border-color:var(--broth)">看更多评价</button></div>
+
+    <div class="review-form" id="reviewForm">
+      <strong style="font-family:var(--serif);font-size:18px">你的评价</strong>
+      <div class="rate-pick" id="ratePick" role="radiogroup" aria-label="打分">
+        <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+      </div>
+      <textarea id="reviewText" placeholder="牛肉什么口感？哪道菜最值得推荐？"></textarea>
+      <button class="btn btn-primary btn-small" id="reviewSend">提交评价</button>
+      <span style="font-size:13px;color:var(--muted);margin-left:10px">评价会先经店长审核后显示</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>牛角巷</h4>
+        <p>潮汕牛肉火锅 · 广州两店<br>每天现宰，清晨到店。</p>
+      </div>
+      <div>
+        <h4>快速入口</h4>
+        <p><a href="#book">在线订位</a><br><a href="#menu">菜单价格</a><br><a href="#cuts">牛肉部位</a><br><a href="#stores">门店信息</a></p>
+      </div>
+      <div>
+        <h4>联系我们</h4>
+        <p>天河店 020-0000-0001<br>越秀店 020-0000-0002<br>工作日 11:00–23:00</p>
+      </div>
+    </div>
+    <div class="foot-bottom">© 牛角巷潮汕牛肉火锅 · 广州</div>
+  </div>
+</footer>
+
+<div class="mobile-bar" role="navigation" aria-label="快捷操作">
+  <a href="#menu" class="btn btn-ghost btn-small" style="color:var(--paper)">看菜单</a>
+  <a href="#book" class="btn btn-primary btn-small">立即订位</a>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============ 配置区：改这里就能更新全站信息 ============ */
+var STORES = [
+  {
+    id: 'a', name: '天河店', full: '牛角巷 · 天河店',
+    addr: '广州市天河区 ×××路 ×号（请替换为真实地址）',
+    hours: [['周一至周日','11:00 – 23:00'],['午市（供应）','11:00 – 14:30'],['晚市（供应）','17:00 – 23:00']],
+    phone: '020-0000-0001', tables: 14, base: 6
+  },
+  {
+    id: 'b', name: '越秀店', full: '牛角巷 · 越秀店',
+    addr: '广州市越秀区 ×××街 ×号（请替换为真实地址）',
+    hours: [['周一至周日','11:30 – 23:30'],['午市（供应）','11:30 – 14:30'],['晚市（供应）','17:30 – 23:30']],
+    phone: '020-0000-0002', tables: 10, base: 4
+  }
+];
+var TIME_SLOTS = ['11:00','11:30','12:00','12:30','13:00','17:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00'];
+var CUTS = [
+  { name:'眼肉', tag:'最嫩 · 入口即化', color:'#c8372d', c1:'#e8736a',
+    texture:'纹理细密，油花均匀。口感滑嫩，咬下去几乎没有筋感，适合第一次吃潮汕牛肉的朋友。',
+    sec:'7–9 秒', temp:'沸汤即下', pick:'适合：喜欢嫩、不爱嚼的你' },
+  { name:'上脑', tag:'最香 · 油脂丰润', color:'#b8402a', c1:'#f0a07a',
+    texture:'脂肪最丰富的部位，入口有奶香。涮久一点油脂会化开，汤底也会更醇。',
+    sec:'8–10 秒', temp:'稍微等汤滚', pick:'适合：喜欢肉香、油润的你' },
+  { name:'牛肋条', tag:'有嚼劲 · 弹牙', color:'#9a3320', c1:'#d98a5c',
+    texture:'带一点筋和脂，嚼起来有劲道，是很多老食客的最爱。',
+    sec:'15–20 秒', temp:'汤要滚，多涮一会', pick:'适合：爱吃有嚼劲的牛肉' },
+  { name:'牛腱', tag:'清甜 · 爽脆', color:'#7a2a1b', c1:'#c4775a',
+    texture:'牛腱肉紧实，切成薄片后口感清爽，咬下有脆感，回甘明显。',
+    sec:'12–15 秒', temp:'汤滚后下', pick:'适合：喜欢清爽、不油腻的你' },
+  { name:'牛肚', tag:'脆 · 爽口', color:'#6b3024', c1:'#b98067',
+    texture:'牛肚（毛肚）经过清洗处理，涮后脆爽不腥，适合搭配香菜和沙茶酱。',
+    sec:'5–8 秒', temp:'汤开即下，别久煮', pick:'适合：喜欢脆口、爱吃内脏的你' },
+  { name:'牛展', tag:'鲜甜 · 不腻', color:'#a5452f', c1:'#e2a07e',
+    texture:'牛展肉纤维细，鲜味足，没有多余油脂，口感干净，适合多吃几轮。',
+    sec:'8–10 秒', temp:'沸汤即下', pick:'适合：吃得多、想慢慢吃的你' }
+];
+var MENU = {
+  beef: [
+    { n:'手打牛肉丸', d:'当天手打，弹牙爽口', p:'48', u:'份（6粒）', hot:true },
+    { n:'鲜切眼肉', d:'入口即化，适合首推', p:'98', u:'份' },
+    { n:'鲜切上脑', d:'油脂丰润，奶香明显', p:'88', u:'份' },
+    { n:'牛肋条', d:'嚼劲十足，老食客最爱', p:'78', u:'份' },
+    { n:'牛腱', d:'清甜爽脆，回甘明显', p:'68', u:'份' },
+    { n:'牛肚', d:'脆爽不腥，搭配沙茶酱', p:'58', u:'份' },
+    { n:'牛展', d:'鲜甜不腻，干净利落', p:'62', u:'份' },
+    { n:'牛肉拼盘（6 种）', d:'六个部位一次吃齐', p:'268', u:'份', hot:true }
+  ],
+  veg: [
+    { n:'潮式牛肉粿条', d:'鲜汤打底，粿条滑软', p:'28', u:'碗' },
+    { n:'鲜菜拼盘', d:'菜心、生菜、菠菜当季直送', p:'36', u:'份' },
+    { n:'手工豆腐', d:'火锅里吸足汤汁', p:'18', u:'份' },
+    { n:'菌菇拼盘', d:'鲜菇四种，汤底回甘', p:'38', u:'份' },
+    { n:'红薯粉丝', d:'煮软，吸饱牛油香', p:'16', u:'份' },
+    { n:'鱼丸拼盘', d:'手工鱼丸，弹牙', p:'32', u:'份' }
+  ],
+  snack: [
+    { n:'沙茶牛肉炒饭', d:'镬气十足，牛油香', p:'36', u:'份', hot:true },
+    { n:'潮式炸牛肉丸', d:'外脆里嫩', p:'28', u:'份' },
+    { n:'牛油葱花饼', d:'趁热吃，外酥内软', p:'18', u:'份' },
+    { n:'牛杂煲', d:'牛杂慢炖，咸香下饭', p:'48', u:'份' }
+  ],
+  drink: [
+    { n:'柠檬凉茶', d:'清爽解腻', p:'12', u:'杯' },
+    { n:'陈皮酸梅汤', d:'解辣开胃', p:'12', u:'杯' },
+    { n:'鲜榨橙汁', d:'现榨，不加糖', p:'22', u:'杯' },
+    { n:'汽水 / 可乐', d:'罐装冰镇', p:'8', u:'罐' },
+    { n:'米酒（小坛）', d:'温热饮用，回甘', p:'58', u:'坛' }
+  ]
+};
+var REVIEWS = [
+  { name:'陈', c:'#c8372d', store:'天河店', rate:5, date:'上周六', text:'眼肉真的很嫩，七八秒一涮，入口就化。牛肉丸也是手打的，弹牙。下次还来。' },
+  { name:'林', c:'#7a2a1b', store:'越秀店', rate:5, date:'三天前', text:'中午去的，肉很新鲜，师傅切得很薄。牛肋条嚼劲很足，配沙茶酱刚好。' },
+  { name:'Lisa', c:'#e3ad52', store:'天河店', rate:5, date:'上个月', text:'第一次吃潮汕牛肉火锅，服务员会耐心教怎么涮，每个部位该煮多久都讲了。' },
+  { name:'黄', c:'#9a3320', store:'越秀店', rate:4, date:'上个月', text:'汤底不油，清甜。等位的时候店员有给我们倒茶。就是周末晚上人挺多，建议提前订。' },
+  { name:'周', c:'#6b3024', store:'天河店', rate:5, date:'两周前', text:'带爸妈来吃，老人家都说牛腱很爽口。菜单上的菌菇拼盘也不错，汤底很鲜。' },
+  { name:'吴', c:'#b8402a', store:'越秀店', rate:5, date:'三周前', text:'牛肉拼盘六种一次吃齐，分量够两个人吃饱。价格合理，环境干净。' },
+  { name:'何', c:'#a5452f', store:'天河店', rate:4, date:'一个月前', text:'牛肚很脆，不腥。炒饭也很香，镬气很足，吃完还想再来一份。' },
+  { name:'郑', c:'#8a5a2b', store:'越秀店', rate:5, date:'上周', text:'订位很方便，到店直接入座，不用排很久。生日来的，店员还送了小甜点。' }
+];
+/* ============ 工具函数 ============ */
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function toast(msg){
+  var t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove('show')},2600);
+}
+function pad(n){return (n<10?'0':'')+n}
+function stars(n){var s='';for(var i=0;i<5;i++)s+=i<n?'★':'☆';return s}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ============ 排队（模拟数据：接入真实排队系统时替换 fetchQueue） ============ */
+var queueState = {};
+function seedQueue(){
+  STORES.forEach(function(s){
+    var hr=new Date().getHours();
+    var busy = (hr>=11&&hr<=14)||(hr>=17&&hr<=20) ? 1 : 0.35;
+    queueState[s.id]=Math.max(0, Math.round((s.base+Math.random()*6)*busy));
+  });
+}
+function fetchQueue(){
+  STORES.forEach(function(s){
+    var v=queueState[s.id]+Math.round(Math.random()*4-2);
+    queueState[s.id]=Math.max(0,Math.min(s.tables+6,v));
+  });
+  renderQueue();
+  STORES.forEach(function(s){ var el=document.getElementById('sq-'+s.id); if(el) el.textContent=queueState[s.id]+' 桌'; });
+}
+function renderQueue(){
+  STORES.forEach(function(s){
+    var n=queueState[s.id];
+    $('[data-q="'+s.id+'"]').textContent=n;
+    var mins = n===0 ? '现在可直接入座' : '约 '+(n*12)+' 分钟';
+    $('#qwait-'+s.id).textContent=mins;
+    $('#qname-'+s.id).textContent=s.name;
+  });
+  var d=new Date();
+  $('#qupdated').textContent='更新于 '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+}
+
+/* ============ 部位卡片与计时器 ============ */
+var timers = {};
+function cutSVG(c){
+  // 纹理示意：一片带纹理的肉
+  return '<svg viewBox="0 0 300 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+    '<defs><linearGradient id="g'+c.name+'" x1="0" x2="1"><stop offset="0" stop-color="'+c.c1+'"/><stop offset="1" stop-color="'+c.color+'"/></linearGradient></defs>'+
+    '<rect width="300" height="132" fill="#f7e7d1"/>'+
+    '<path d="M30 70 Q60 20 150 28 Q250 30 270 70 Q250 110 150 108 Q60 112 30 70Z" fill="url(#g'+c.name+')" opacity=".92"/>'+
+    '<g stroke="#fff3df" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".6">'+
+    '<path d="M60 70 q30 -14 60 0 t60 0 t60 0"/><path d="M70 90 q25 -10 50 0 t50 0"/><path d="M90 50 q25 -8 50 2"/>'+
+    '</g></svg>';
+}
+function renderCuts(){
+  $('#cutsGrid').innerHTML = CUTS.map(function(c,i){
+    return '<article class="cut" id="cut'+i+'">'+
+      '<div class="cut-visual" style="--c1:'+c.c1+'">'+cutSVG(c)+'</div>'+
+      '<div class="cut-body">'+
+        '<div class="cut-top"><h3>'+c.name+'</h3><span class="cut-tag">'+c.tag+'</span></div>'+
+        '<p class="cut-texture">'+c.texture+'</p>'+
+        '<div class="cut-stats">'+
+          '<div class="stat"><span>建议涮煮</span><b>'+c.sec+'</b></div>'+
+          '<div class="stat"><span>下肉时机</span><b style="font-size:14px">'+c.temp+'</b></div>'+
+        '</div>'+
+        '<div class="cut-timer">'+
+          '<div class="timer-face" id="tf'+i+'" aria-live="off">'+(parseInt(c.sec,10))+'s</div>'+
+          '<button class="btn btn-dark btn-small" data-timer="'+i+'" aria-label="'+c.name+'开始计时">开始涮</button>'+
+        '</div>'+
+        '<p class="cut-note">'+c.pick+'</p>'+
+      '</div></article>';
+  }).join('');
+}
+function parseRange(s){
+  var m=s.match(/(\d+)\D+(\d+)/);
+  return m?[+m[1],+m[2]]:[8,8];
+}
+function toggleTimer(i){
+  var c=CUTS[i], card=$('#cut'+i), btn=$('[data-timer="'+i+'"]'), face=$('#tf'+i);
+  if(timers[i]){ // 停止
+    clearInterval(timers[i].h); timers[i]=null;
+    card.classList.remove('cooking'); btn.textContent='开始涮'; face.classList.remove('done');
+    face.textContent=parseRange(c.sec)[0]+'s';
+    return;
+  }
+  var r=parseRange(c.sec), left=r[1]; // 按上限计时，给你留足时间
+  var total=left;
+  timers[i]={h:null};
+  card.classList.add('cooking'); btn.textContent='停止';
+  face.textContent=left+'s'; face.classList.remove('done');
+  timers[i].h=setInterval(function(){
+    left--;
+    if(left>0){ face.textContent=left+'s'; }
+    else {
+      clearInterval(timers[i].h); timers[i]=null;
+      face.textContent='好了'; face.classList.add('done');
+      card.classList.remove('cooking'); btn.textContent='再涮一次';
+      toast(c.name+' 可以捞起来了');
+    }
+  },1000);
+}
+
+/* ============ 菜单 ============ */
+function renderMenu(cat){
+  $$('#menuTabs .tab').forEach(function(t){ t.setAttribute('aria-selected', t.dataset.cat===cat?'true':'false') });
+  $('#menuPanel').innerHTML = MENU[cat].map(function(d){
+    return '<div class="dish"><div><h4>'+escapeHtml(d.n)+(d.hot?' <span class="hot">推荐</span>':'')+'</h4><p>'+escapeHtml(d.d)+'</p></div>'+
+      '<div class="price">¥'+d.p+' <small>/ '+d.u+'</small></div></div>';
+  }).join('');
+}
+
+/* ============ 门店 ============ */
+function isOpenNow(){
+  var h=new Date().getHours();
+  return h>=11 && h<23;
+}
+function renderStores(){
+  $('#storesGrid').innerHTML = STORES.map(function(s){
+    var open = isOpenNow();
+    return '<div class="store">'+
+      '<div class="store-head"><h3>'+s.full+'</h3><span class="store-open'+(open?'':' closed')+'">'+(open?'营业中':'休息中')+'</span></div>'+
+      '<div class="info">'+
+        '<div class="info-row"><i>📍</i><div><b>地址</b><span>'+escapeHtml(s.addr)+'</span></div></div>'+
+        '<div class="info-row"><i>📞</i><div><b>电话</b><span>'+s.phone+'</span></div></div>'+
+        '<div class="info-row"><i>🪑</i><div><b>现在排队</b><span id="sq-'+s.id+'">'+queueState[s.id]+' 桌</span></div></div>'+
+      '</div>'+
+      '<table class="hours-table" aria-label="'+s.name+'营业时间">'+
+        s.hours.map(function(h){return '<tr><td>'+h[0]+'</td><td>'+h[1]+'</td></tr>'}).join('')+
+      '</table>'+
+      '<div class="store-actions">'+
+        '<button class="btn btn-dark btn-small" data-copy="'+s.id+'">复制地址</button>'+
+        '<a class="btn btn-ghost btn-small" style="color:var(--broth);border-color:var(--broth)" href="tel:'+s.phone+'">打电话</a>'+
+        '<a class="btn btn-primary btn-small" href="#book" data-pick-store="'+s.id+'">在这家订位</a>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+  // 门店下拉
+  $('#bStore').innerHTML = STORES.map(function(s){return '<option value="'+s.id+'">'+s.full+'</option>'}).join('');
+}
+
+/* ============ 订位 ============ */
+var selectedTime = null;
+function renderTimes(){
+  var wrap=$('#bTimes'); wrap.innerHTML='';
+  TIME_SLOTS.forEach(function(t){
+    var b=document.createElement('button');
+    b.type='button'; b.textContent=t; b.setAttribute('aria-pressed','false'); b.dataset.t=t;
+    wrap.appendChild(b);
+  });
+}
+function setField(id, bad){
+  var f=$('#'+id).closest('.field');
+  if(f){ f.classList.toggle('invalid', !!bad); }
+}
+function validateBooking(){
+  var ok=true;
+  var date=$('#bDate').value;
+  var dateBad=!date;
+  if(!dateBad){
+    var today=new Date(); today.setHours(0,0,0,0);
+    var d=new Date(date+'T00:00:00');
+    if(d<today) dateBad=true;
+  }
+  $('#bDate').closest('.field').classList.toggle('invalid',dateBad);
+  if(dateBad) ok=false;
+  var timeBad=!selectedTime;
+  $('#bTimes').parentNode.classList.toggle('invalid',timeBad);
+  if(timeBad) ok=false;
+  var nameBad=$('#bName').value.trim().length<1;
+  $('#bName').closest('.field').classList.toggle('invalid',nameBad);
+  if(nameBad) ok=false;
+  var phoneBad=!/^1\d{10}$/.test($('#bPhone').value.trim());
+  $('#bPhone').closest('.field').classList.toggle('invalid',phoneBad);
+  if(phoneBad) ok=false;
+  return ok;
+}
+function bookingCode(){
+  var c='NJX', chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for(var i=0;i<5;i++) c+=chars[Math.floor(Math.random()*chars.length)];
+  return c;
+}
+function initBooking(){
+  renderTimes();
+  var d=new Date(); d.setDate(d.getDate()+1);
+  $('#bDate').min=new Date().toISOString().slice(0,10);
+  $('#bDate').value=d.toISOString().slice(0,10);
+  $('#bDate').min=new Date().toISOString().slice(0,10);
+  $('#bTimes').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||b.disabled) return;
+    selectedTime=b.dataset.t;
+    $$('#bTimes button').forEach(function(x){x.setAttribute('aria-pressed', x===b?'true':'false')});
+    $('#bTimes').parentNode.classList.remove('invalid');
+  });
+  $('#bookForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!validateBooking()){ toast('请把带红色提示的信息填完整'); return; }
+    var s=STORES.filter(function(x){return x.id===$('#bStore').value})[0];
+    var code=bookingCode();
+    var rec={code:code, store:s.full, date:$('#bDate').value, time:selectedTime,
+      people:$('#bPeople').value, name:$('#bName').value.trim(), phone:$('#bPhone').value.trim(),
+      note:$('#bNote').value.trim(), at:new Date().toISOString()};
+    try{
+      var list=JSON.parse(localStorage.getItem('njx_bookings')||'[]');
+      list.push(rec); localStorage.setItem('njx_bookings',JSON.stringify(list));
+    }catch(err){}
+    $('#okText').textContent=rec.date+' '+rec.time+' · '+rec.people+' 人 · '+s.full;
+    $('#okCode').textContent='订位号 '+code;
+    $('#bookForm').style.display='none';
+    $('#bookOk').classList.add('show');
+    toast('订位已记下，到店报订位号即可');
+    $('#bookOk').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  $('#bookAgain').addEventListener('click',function(){
+    $('#bookOk').classList.remove('show');
+    $('#bookForm').style.display='';
+    $('#bookForm').reset();
+    selectedTime=null; renderTimes();
+    initBookingDate();
+  });
+  ['#bName','#bPhone'].forEach(function(sel){
+    $(sel).addEventListener('input',function(){ $(sel).closest('.field').classList.remove('invalid'); });
+  });
+  $('#bDate').addEventListener('change',function(){ $('#bDate').closest('.field').classList.remove('invalid'); });
+}
+function initBookingDate(){
+  var d=new Date(); d.setDate(d.getDate()+1);
+  $('#bDate').value=d.toISOString().slice(0,10);
+}
+/* 从门店卡片“在这家订位”带入门店 */
+function bindDelegates(){
+  document.addEventListener('click',function(e){
+    var pick=e.target.closest('[data-pick-store]');
+    if(pick){ $('#bStore').value=pick.dataset.pickStore; }
+    var copy=e.target.closest('[data-copy]');
+    if(copy){
+      var s=STORES.filter(function(x){return x.id===copy.dataset.copy})[0];
+      var txt=s.full+' '+s.addr;
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){toast('地址已复制')},function(){toast(txt)});
+      } else { toast(txt); }
+    }
+    var tm=e.target.closest('[data-timer]');
+    if(tm){ toggleTimer(+tm.dataset.timer); }
+    var tab=e.target.closest('#menuTabs .tab');
+    if(tab){ renderMenu(tab.dataset.cat); }
+  });
+  $('#qrefresh').addEventListener('click',function(e){ e.preventDefault(); fetchQueue(); toast('排队已刷新'); });
+}
+
+/* ============ 评价 ============ */
+var reviewShown=3;
+function renderReviews(){
+  var list=REVIEWS.slice(0,reviewShown);
+  $('#reviewsGrid').innerHTML = list.map(function(r){
+    return '<div class="review"><div class="stars" aria-label="'+r.rate+' 星">'+stars(r.rate)+'</div>'+
+      '<p>'+escapeHtml(r.text)+'</p>'+
+      '<div class="review-by"><div class="avatar" style="--c:'+r.c+'">'+escapeHtml(r.name.charAt(0))+'</div>'+
+      '<div>'+escapeHtml(r.name)+'<small>'+r.store+' · '+r.date+'</small></div></div></div>';
+  }).join('');
+  $('#moreReviews').style.display = reviewShown>=REVIEWS.length ? 'none' : '';
+}
+function initReviews(){
+  renderReviews();
+  $('#moreReviews').addEventListener('click',function(){ reviewShown=REVIEWS.length; renderReviews(); });
+  $('#reviewToggle').addEventListener('click',function(){
+    var f=$('#reviewForm'); f.classList.toggle('show');
+    if(f.classList.contains('show')) f.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  var rate=0;
+  function paint(){ $$('#ratePick span').forEach(function(s){ s.classList.toggle('on', +s.dataset.v<=rate); }); }
+  $('#ratePick').addEventListener('click',function(e){
+    var s=e.target.closest('span'); if(!s) return; rate=+s.dataset.v; paint();
+  });
+  $('#reviewSend').addEventListener('click',function(){
+    if(!rate){ toast('先点一下星星打个分吧'); return; }
+    var txt=$('#reviewText').value.trim();
+    if(txt.length<4){ toast('多写几个字，告诉我们你的感受'); return; }
+    $('#reviewText').value=''; rate=0; paint();
+    $('#reviewForm').classList.remove('show');
+    toast('谢谢你的评价，店长审核后会显示');
+  });
+}
+
+/* ============ 启动 ============ */
+document.addEventListener('DOMContentLoaded',function(){});
+(function init(){
+  seedQueue();
+  renderQueue();
+  renderCuts();
+  renderMenu('beef');
+  renderStores();
+  initBooking();
+  initReviews();
+  bindDelegates();
+  setInterval(fetchQueue,30000);
+  // 门店卡片的排队数字跟随刷新
+  setInterval(function(){
+    STORES.forEach(function(s){ var el=$('#sq-'+s.id); if(el) el.textContent=queueState[s.id]+' 桌'; });
+  },30000);
+})();
+</script>
+</body>
+</html>
